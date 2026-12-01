@@ -38,6 +38,15 @@
     cursor: pointer;
   }
 
+  .success {
+    color: #16a34a;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
   .error {
   display: block;
   color: #dc2626;

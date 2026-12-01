@@ -50,9 +50,28 @@
       }
     </div>
 
-    <button type="submit">
-      Anmelden
-    </button>
+    @if (errorMessage()) {
+  <p class="error" role="alert">
+    {{ errorMessage() }}
+  </p>
+}
+
+@if (successMessage()) {
+  <p class="success" role="status">
+    {{ successMessage() }}
+  </p>
+}
+
+<button
+  type="submit"
+  [disabled]="loading()"
+>
+  @if (loading()) {
+    Anmeldung läuft...
+  } @else {
+    Anmelden
+  }
+</button>
 
   </form>
 
