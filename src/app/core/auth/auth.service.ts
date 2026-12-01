@@ -1,11 +1,17 @@
-import { inject, Injectable } from '@angular/core';
+import {
+  inject,
+  Injectable,
+  signal,
+  computed
+} from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import {
   LoginRequest,
   LoginResponse
-} from './auth.models';  
+} from './auth.models';
 
 import {
   ApiResponse
@@ -20,11 +26,29 @@ export class AuthService {
 
   private readonly apiUrl = '/api/auth';
 
-  login(request: LoginRequest): Observable<ApiResponse<LoginResponse>> {
+  private readonly tokenState = signal<string | null>(null);
+
+  readonly token = this.tokenState.asReadonly();
+
+  readonly isAuthenticated = computed(
+    () => this.tokenState() !== null
+  );
+
+  login(
+    request: LoginRequest
+  ): Observable<ApiResponse<LoginResponse>> {
 
     return this.http.post<ApiResponse<LoginResponse>>(
       `${this.apiUrl}/login`,
       request
+    ).pipe(
+      tap(response => {
+        this.tokenState.set(response.data.token);
+      })
     );
+  }
+
+  logout(): void {
+    this.tokenState.set(null);
   }
 }
