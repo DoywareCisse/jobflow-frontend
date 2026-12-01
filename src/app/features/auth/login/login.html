@@ -1,0 +1,59 @@
+<div class="login-container">
+
+  <h1>JobFlow</h1>
+  <h2>Mitarbeiter-Login</h2>
+
+  <form
+    [formGroup]="loginForm"
+    (ngSubmit)="onSubmit()"
+  >
+
+    <div>
+      <label for="phone">Telefonnummer</label>
+
+      <input
+        id="phone"
+        type="tel"
+        formControlName="loginPhone"
+        placeholder="771234567"
+        autocomplete="username"
+      />
+
+      @if (
+        loginForm.controls.loginPhone.touched &&
+        loginForm.controls.loginPhone.invalid
+      ) {
+        <small class="error">
+          Bitte eine gültige Telefonnummer eingeben.
+        </small>
+      }
+    </div>
+
+    <div>
+      <label for="password">Passwort</label>
+
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="Passwort eingeben"
+        autocomplete="current-password" 
+      />
+
+      @if (
+        loginForm.controls.password.touched &&
+        loginForm.controls.password.invalid
+      ) {
+        <small class="error">
+          Das Passwort benötigt mindestens 8 Zeichen.
+        </small>
+      }
+    </div>
+
+    <button type="submit">
+      Anmelden
+    </button>
+
+  </form>
+
+</div>
