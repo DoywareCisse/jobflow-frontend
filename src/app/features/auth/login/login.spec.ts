@@ -1,21 +1,341 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed
+} from '@angular/core/testing';
+
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { of, throwError, Subject } from 'rxjs';
+
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi
+} from 'vitest';
+
 import { Login } from './login';
 
+import { AuthService } from '../../../core/auth/auth.service';
+
+import { LoginResponse } from '../../../core/auth/auth.models';
+
+import { ApiResponse } from '../../../shared/models/api-response';
+
 describe('Login', () => {
-  let component: Login;
+
   let fixture: ComponentFixture<Login>;
+  let component: Login;
+
+  const authServiceMock = {
+    login: vi.fn<AuthService['login']>()
+  };
 
   beforeEach(async () => {
+
+    vi.resetAllMocks();
+
     await TestBed.configureTestingModule({
       imports: [Login],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: authServiceMock
+        }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
+
     component = fixture.componentInstance;
-    await fixture.whenStable();
+
+    fixture.detectChanges();
+
   });
 
-  it('should create', () => {
+  it('should create the component', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should initially have an invalid form', () => {
+
+    expect(component.loginForm.invalid).toBe(true);
+
+  });
+
+  it('should reject an invalid phone number', () => {
+
+    const phone = component.loginForm.controls.loginPhone;
+
+    phone.setValue('123456789');
+
+    expect(phone.invalid).toBe(true);
+
+    expect(phone.hasError('pattern')).toBe(true);
+
+  });
+
+   it('should reject a password shorter than 8 characters', () => {
+
+    const password = component.loginForm.controls.password;
+
+    password.setValue('abc');
+
+    expect(password.invalid).toBe(true);
+
+    expect(password.hasError('minlength')).toBe(true);
+
+  });
+
+  it('should accept valid login credentials', () => {
+
+    component.loginForm.setValue({
+      loginPhone: '771234500',
+      password: 'TestPassword123!'
+    });
+
+    expect(component.loginForm.valid).toBe(true);
+
+  });
+
+  it('should not submit an invalid form', () => {
+
+    // Arrange
+    component.loginForm.setValue({
+      loginPhone: '',
+      password: ''
+    });
+
+    // Act
+    component.onSubmit();
+
+    // Assert
+    expect(authServiceMock.login)
+      .not.toHaveBeenCalled();
+
+    expect(component.loginForm.controls.loginPhone.touched)
+      .toBe(true);
+
+    expect(component.loginForm.controls.password.touched)
+      .toBe(true);
+
+  });
+
+  function fillValidForm(): void {
+
+    component.loginForm.setValue({
+      loginPhone: '771234500',
+      password: 'TestPassword123!'
+    });
+
+  }
+
+  function successfulLoginResponse(): ApiResponse<LoginResponse> {
+
+    return {
+      data: {
+        token: 'test-jwt'
+      }
+    };
+  }
+
+  it('should submit valid credentials to AuthService', () => {
+
+    fillValidForm();
+
+    authServiceMock.login.mockReturnValue(
+      of(successfulLoginResponse())
+    );
+
+    component.onSubmit();
+
+    expect(authServiceMock.login)
+      .toHaveBeenCalledTimes(1);
+
+    expect(authServiceMock.login)
+      .toHaveBeenCalledWith({
+        loginPhone: '771234500',
+        password: 'TestPassword123!'
+      });
+
+  });
+
+  it('should show success message and reset password', () => {
+
+    fillValidForm();
+
+    authServiceMock.login.mockReturnValue(
+      of(successfulLoginResponse())
+    );
+
+    component.onSubmit();
+
+    expect(component.successMessage())
+      .toBe('Anmeldung erfolgreich.');
+
+    expect(component.errorMessage()).toBe('');
+
+    expect(component.loginForm.controls.password.value)
+      .toBe('');
+
+    expect(component.loading()).toBe(false);
+
+  });
+
+it('should show an error when login returns 401', () => {
+
+  fillValidForm();
+
+  authServiceMock.login.mockReturnValue(
+    throwError(() => new HttpErrorResponse({
+      status: 401,
+      statusText: 'Unauthorized'
+    }))
+  );
+
+  component.onSubmit();
+
+  expect(component.errorMessage()).not.toBe('');
+
+  expect(component.successMessage()).toBe('');
+
+  expect(component.loading()).toBe(false);
+
+});
+
+it('should show an error when login returns 429', () => {
+
+  fillValidForm();
+
+  authServiceMock.login.mockReturnValue(
+    throwError(() => new HttpErrorResponse({
+      status: 429,
+      statusText: 'Too Many Requests'
+    }))
+  );
+
+  component.onSubmit();
+
+  expect(component.errorMessage()).not.toBe('');
+
+  expect(component.successMessage()).toBe('');
+
+  expect(component.loading()).toBe(false);
+
+});
+
+it('should manage loading state during login', () => {
+
+  // Arrange
+  fillValidForm();
+
+  const response$ =
+    new Subject<ApiResponse<LoginResponse>>();
+
+  authServiceMock.login.mockReturnValue(response$);
+
+  expect(component.loading()).toBe(false);
+
+  // Act
+  component.onSubmit();
+
+  // Request läuft
+  expect(component.loading()).toBe(true);
+
+  response$.next(successfulLoginResponse());
+
+  expect(component.loading()).toBe(true);
+
+  response$.complete();
+
+  // Assert
+  expect(component.loading()).toBe(false);
+
+});
+
+it('should prevent multiple simultaneous login requests', () => {
+
+  fillValidForm();
+
+  const response$ =
+    new Subject<ApiResponse<LoginResponse>>();
+
+  authServiceMock.login.mockReturnValue(response$);
+
+  component.onSubmit();
+
+  expect(component.loading()).toBe(true);
+
+  // Zweiter Aufruf während des laufenden Requests
+  component.onSubmit();
+
+  component.onSubmit();
+
+  expect(authServiceMock.login)
+    .toHaveBeenCalledTimes(1);
+
+  response$.next(successfulLoginResponse());
+
+  response$.complete();
+
+  expect(component.loading()).toBe(false);
+
+});
+
+it('should submit credentials entered in the DOM', () => {
+
+  authServiceMock.login.mockReturnValue(
+    of(successfulLoginResponse())
+  );
+
+  const compiled = fixture.nativeElement as HTMLElement;
+
+  const phoneInput = compiled.querySelector<HTMLInputElement>(
+    'input[formControlName="loginPhone"]'
+  )!;
+
+  const passwordInput = compiled.querySelector<HTMLInputElement>(
+    'input[formControlName="password"]'
+  )!;
+
+  const form = compiled.querySelector<HTMLFormElement>(
+    'form'
+  )!;
+
+  expect(phoneInput).not.toBeNull();
+  expect(passwordInput).not.toBeNull();
+  expect(form).not.toBeNull();
+
+  // Telefonnummer eingeben
+  phoneInput.value = '771234500';
+
+  phoneInput.dispatchEvent(new Event('input'));
+
+  // Passwort eingeben
+  passwordInput.value = 'TestPassword123!';
+
+  passwordInput.dispatchEvent(new Event('input'));
+
+  fixture.detectChanges();
+
+  expect(component.loginForm.valid).toBe(true);
+
+  // Formular absenden
+  form.dispatchEvent(new Event('submit', {
+    bubbles: true,
+    cancelable: true
+  }));
+
+  expect(authServiceMock.login)
+    .toHaveBeenCalledTimes(1);
+
+  expect(authServiceMock.login)
+    .toHaveBeenCalledWith({
+      loginPhone: '771234500',
+      password: 'TestPassword123!'
+    });
+
+});
+
 });
