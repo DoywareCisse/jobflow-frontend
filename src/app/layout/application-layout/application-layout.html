@@ -20,7 +20,7 @@
 
     <aside class="sidebar">
 
-      <nav>
+      <nav aria-label="Hauptnavigation">
 
         <a
           routerLink="/dashboard"
@@ -29,6 +29,22 @@
           ariaCurrentWhenActive="page"
         >
           Dashboard
+        </a>
+
+        <a
+          routerLink="/employees"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          Mitarbeiter
+        </a>
+
+        <a
+          routerLink="/accounts"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          Konten
         </a>
 
       </nav>

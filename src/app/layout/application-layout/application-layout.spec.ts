@@ -91,4 +91,44 @@ describe('ApplicationLayout', () => {
 
   });
 
+  it('should render the employees navigation link', () => {
+
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const link = compiled.querySelector(
+      'nav a[href="/employees"]'
+    );
+
+    expect(link).not.toBeNull();
+
+    expect(link?.textContent?.trim())
+      .toBe('Mitarbeiter');
+
+  });
+
+  it('should render the accounts navigation link', () => {
+
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const link = compiled.querySelector(
+      'nav a[href="/accounts"]'
+    );
+
+    expect(link).not.toBeNull();
+
+    expect(link?.textContent?.trim())
+      .toBe('Konten');
+
+  });
+
+  it('should render all available navigation links', () => {
+
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    const links = compiled.querySelectorAll('nav a');
+
+    expect(links.length).toBe(3);
+
+  });
+
 });

@@ -2,8 +2,6 @@ import { Routes } from '@angular/router';
 
 import { Login } from './features/auth/login/login';
 
-import { Dashboard } from './features/dashboard/dashboard/dashboard';
-
 import { ApplicationLayout } from './layout/application-layout/application-layout';
 
 import { authGuard } from './core/auth/auth-guard';
@@ -34,7 +32,23 @@ export const routes: Routes = [
 
       {
         path: 'dashboard',
-        component: Dashboard
+        loadComponent: () =>
+          import('./features/dashboard/dashboard/dashboard')
+            .then(m => m.Dashboard)
+      },
+
+      {
+        path: 'employees',
+        loadChildren: () =>
+          import('./features/employees/employees.routes')
+            .then(m => m.employeeRoutes)
+      },
+
+      {
+        path: 'accounts',
+        loadChildren: () =>
+          import('./features/accounts/accounts.routes')
+            .then(m => m.accountRoutes)
       }
 
     ]
