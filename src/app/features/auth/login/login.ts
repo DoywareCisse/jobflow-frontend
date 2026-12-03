@@ -10,6 +10,7 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -23,6 +24,7 @@ export class Login {
   readonly loading = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
+  private readonly router = inject(Router);
 
   loginForm = new FormGroup({
 
@@ -68,13 +70,17 @@ export class Login {
     )
     .subscribe({
 
-      next: response => {
-        this.successMessage.set(
-          'Anmeldung erfolgreich.'
-        );
+      next: () => {
 
-        this.loginForm.controls.password.reset();
-      },
+          this.successMessage.set('Anmeldung erfolgreich.');
+
+          this.loginForm.controls.password.reset();
+
+          void this.router.navigate(['/dashboard'], {
+            replaceUrl: true
+          });
+
+},
 
       error: (err: HttpErrorResponse) => {
 
@@ -111,5 +117,7 @@ export class Login {
         }
       }
     });
-}
+  }
+
+  
 }

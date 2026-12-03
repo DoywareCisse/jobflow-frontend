@@ -1,0 +1,46 @@
+<div class="application-layout">
+
+  <header class="header">
+
+    <strong class="brand">JobFlow</strong>
+
+    <div class="session">
+
+      <span>Angemeldet</span>
+
+      <button type="button" (click)="logout()">
+        Abmelden
+      </button>
+
+    </div>
+
+  </header>
+
+  <div class="application-body">
+
+    <aside class="sidebar">
+
+      <nav>
+
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          Dashboard
+        </a>
+
+      </nav>
+
+    </aside>
+
+    <main class="content">
+
+      <router-outlet />
+
+    </main>
+
+  </div>
+
+</div>

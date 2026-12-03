@@ -1,6 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { provideRouter } from '@angular/router';
+
+import { Router, provideRouter } from '@angular/router';
 
 import {
   describe,
@@ -15,18 +16,28 @@ import { AuthService } from './core/auth/auth.service';
 
 describe('App', () => {
 
-  const isAuthenticated = signal(false);
+  let fixture: ComponentFixture<App>;
+
+  const authenticated = signal(false);
 
   const authServiceMock = {
-    isAuthenticated: isAuthenticated.asReadonly(),
-    logout: vi.fn()
+    isAuthenticated: authenticated.asReadonly()
+  };
+
+  const routerMock = {
+    url: '/dashboard',
+    navigate: vi.fn()
   };
 
   beforeEach(async () => {
 
-    isAuthenticated.set(false);
+    authenticated.set(false);
 
-    vi.clearAllMocks();
+    routerMock.url = '/dashboard';
+
+    vi.resetAllMocks();
+
+    routerMock.navigate.mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
       imports: [App],
@@ -39,67 +50,78 @@ describe('App', () => {
       ]
     }).compileComponents();
 
+    const router = TestBed.inject(Router);
+
+    vi.spyOn(router, 'url', 'get')
+      .mockImplementation(() => routerMock.url);
+
+    vi.spyOn(router, 'navigate')
+      .mockImplementation(routerMock.navigate);
+
   });
+
+  function createApp(): void {
+
+    fixture = TestBed.createComponent(App);
+
+    fixture.detectChanges();
+
+  }
 
   it('should create the app', () => {
 
-    const fixture = TestBed.createComponent(App);
+    createApp();
 
     expect(fixture.componentInstance).toBeTruthy();
 
   });
 
-  it('should render router outlet when unauthenticated', () => {
+  it('should render the root router outlet', () => {
 
-    const fixture = TestBed.createComponent(App);
-
-    fixture.detectChanges();
+    createApp();
 
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('router-outlet'))
-      .not.toBeNull();
-
-    expect(compiled.querySelector('header'))
-      .toBeNull();
+    expect(
+      compiled.querySelector('router-outlet')
+    ).not.toBeNull();
 
   });
 
-  it('should render application content when authenticated', () => {
+  it('should not redirect authenticated users', () => {
 
-    isAuthenticated.set(true);
+    authenticated.set(true);
 
-    const fixture = TestBed.createComponent(App);
+    createApp();
 
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.querySelector('h1')?.textContent)
-      .toContain('Willkommen bei JobFlow');
+    expect(routerMock.navigate).not.toHaveBeenCalled();
 
   });
 
-  it('should call logout when logout button is clicked', () => {
+  it('should redirect when authentication is lost', () => {
 
-    isAuthenticated.set(true);
+    authenticated.set(true);
 
-    const fixture = TestBed.createComponent(App);
+    createApp();
+
+    authenticated.set(false);
 
     fixture.detectChanges();
 
-    const compiled = fixture.nativeElement as HTMLElement;
+    expect(routerMock.navigate).toHaveBeenCalledWith(
+      ['/login'],
+      { replaceUrl: true }
+    );
 
-    const button = compiled.querySelector(
-      'header button'
-    ) as HTMLButtonElement;
+  });
 
-    expect(button).not.toBeNull();
+  it('should not redirect when already on login', () => {
 
-    button.click();
+    routerMock.url = '/login';
 
-    expect(authServiceMock.logout)
-      .toHaveBeenCalledTimes(1);
+    createApp();
+
+    expect(routerMock.navigate).not.toHaveBeenCalled();
 
   });
 
