@@ -2,13 +2,29 @@
 
   <header class="header">
 
-    <strong class="brand">JobFlow</strong>
+    <strong class="brand">
+      JobFlow
+    </strong>
 
     <div class="session">
 
-      <span>Angemeldet</span>
+      @if (currentUser()) {
 
-      <button type="button" (click)="logout()">
+        <div class="user-info">
+
+          <strong>{{ fullName() }}</strong>
+
+          <span class="user-role">
+            {{ role() }}
+          </span>
+
+        </div>
+
+      }
+
+      <button
+        type="button"
+        (click)="logout()">
         Abmelden
       </button>
 
@@ -26,26 +42,31 @@
           routerLink="/dashboard"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-        >
+          ariaCurrentWhenActive="page">
           Dashboard
         </a>
 
-        <a
-          routerLink="/employees"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          Mitarbeiter
-        </a>
+        @if (canViewEmployees()) {
 
-        <a
-          routerLink="/accounts"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          Konten
-        </a>
+          <a
+            routerLink="/employees"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page">
+            Mitarbeiter
+          </a>
+
+        }
+
+        @if (canViewAccounts()) {
+
+          <a
+            routerLink="/accounts"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page">
+            Konten
+          </a>
+
+        }
 
       </nav>
 

@@ -95,4 +95,16 @@
   .session span {
     display: none;
   }
+
+  .user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  letter-spacing: 0.04em;
+}
 }

@@ -2,11 +2,17 @@ import { Routes } from '@angular/router';
 
 import { Login } from './features/auth/login/login';
 
-import { ApplicationLayout } from './layout/application-layout/application-layout';
+import {
+  ApplicationLayout
+} from './layout/application-layout/application-layout';
 
 import { authGuard } from './core/auth/auth-guard';
-
 import { guestGuard } from './core/auth/guest-guard';
+import { roleGuard } from './core/auth/role-guard';
+
+import {
+  ACCESS_POLICY
+} from './core/auth/access-policy';
 
 export const routes: Routes = [
 
@@ -19,6 +25,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ApplicationLayout,
+
     canActivate: [authGuard],
     canActivateChild: [authGuard],
 
@@ -32,6 +39,7 @@ export const routes: Routes = [
 
       {
         path: 'dashboard',
+
         loadComponent: () =>
           import('./features/dashboard/dashboard/dashboard')
             .then(m => m.Dashboard)
@@ -39,6 +47,13 @@ export const routes: Routes = [
 
       {
         path: 'employees',
+
+        canActivate: [roleGuard],
+
+        data: {
+          roles: ACCESS_POLICY.employees
+        },
+
         loadChildren: () =>
           import('./features/employees/employees.routes')
             .then(m => m.employeeRoutes)
@@ -46,11 +61,17 @@ export const routes: Routes = [
 
       {
         path: 'accounts',
+
+       canActivate: [roleGuard],
+
+        data: {
+          roles: ACCESS_POLICY.accounts
+        },
+
         loadChildren: () =>
           import('./features/accounts/accounts.routes')
             .then(m => m.accountRoutes)
       }
-
     ]
   },
 
@@ -58,5 +79,4 @@ export const routes: Routes = [
     path: '**',
     redirectTo: ''
   }
-
 ];

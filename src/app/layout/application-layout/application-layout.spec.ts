@@ -1,4 +1,9 @@
 import {
+  computed,
+  signal
+} from '@angular/core';
+
+import {
   ComponentFixture,
   TestBed
 } from '@angular/core/testing';
@@ -6,129 +11,221 @@ import {
 import { provideRouter } from '@angular/router';
 
 import {
-  describe,
-  it,
-  expect,
   beforeEach,
+  describe,
+  expect,
+  it,
   vi
 } from 'vitest';
 
-import { ApplicationLayout } from './application-layout';
+import {
+  ApplicationLayout
+} from './application-layout';
 
-import { AuthService } from '../../core/auth/auth.service';
+import {
+  AuthService
+} from '../../core/auth/auth.service';
+
+import {
+  CurrentUser,
+  UserRole
+} from '../../core/auth/auth.models';
+
+import {
+  TEST_CURRENT_USER
+} from '../../core/auth/testing/auth.fixtures';
 
 describe('ApplicationLayout', () => {
 
-  let fixture: ComponentFixture<ApplicationLayout>;
-
   let component: ApplicationLayout;
 
+  let fixture: ComponentFixture<ApplicationLayout>;
+
+  const user = signal<CurrentUser | null>(null);
+
   const authServiceMock = {
+
+    currentUser: user.asReadonly(),
+
+    role: computed(() =>
+      user()?.role ?? null
+    ),
+
+    isAuthenticated: computed(() =>
+      user() !== null
+    ),
+
     logout: vi.fn()
   };
 
   beforeEach(async () => {
 
+    user.set({ ...TEST_CURRENT_USER });
+
     vi.clearAllMocks();
 
     await TestBed.configureTestingModule({
+
       imports: [ApplicationLayout],
+
       providers: [
+
         provideRouter([]),
+
         {
           provide: AuthService,
           useValue: authServiceMock
         }
       ]
+
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ApplicationLayout);
+    fixture = TestBed.createComponent(
+      ApplicationLayout
+    );
 
     component = fixture.componentInstance;
 
     fixture.detectChanges();
-
   });
 
-  it('should create the layout', () => {
+  function setRole(role: UserRole): void {
+
+    user.set({
+      ...TEST_CURRENT_USER,
+      role
+    });
+
+    fixture.detectChanges();
+  }
+
+  function findLink(path: string) {
+
+    return fixture.nativeElement.querySelector(
+      `nav a[href="${path}"]`
+    );
+  }
+
+  it('should create', () => {
 
     expect(component).toBeTruthy();
-
   });
 
-  it('should render the child router outlet', () => {
-
-    const compiled = fixture.nativeElement as HTMLElement;
+  it('should render router outlet', () => {
 
     expect(
-      compiled.querySelector('router-outlet')
+      fixture.nativeElement.querySelector(
+        'router-outlet'
+      )
     ).not.toBeNull();
-
   });
 
-  it('should logout when logout button is clicked', () => {
+  it('should logout when clicking logout button', () => {
 
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    const button = compiled.querySelector('button')!;
+    const button =
+      fixture.nativeElement.querySelector(
+        'header button'
+      );
 
     button.click();
 
     expect(authServiceMock.logout)
       .toHaveBeenCalledTimes(1);
-
   });
 
-  it('should render the dashboard navigation link', () => {
+  it('should render dashboard link', () => {
 
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    const link = compiled.querySelector('nav a');
-
-    expect(link?.textContent?.trim()).toBe('Dashboard');
-
-    expect(link?.getAttribute('href')).toBe('/dashboard');
-
+    expect(findLink('/dashboard'))
+      .not.toBeNull();
   });
 
-  it('should render the employees navigation link', () => {
+  it('should render employee link for ADMIN', () => {
 
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    const link = compiled.querySelector(
-      'nav a[href="/employees"]'
-    );
-
-    expect(link).not.toBeNull();
-
-    expect(link?.textContent?.trim())
-      .toBe('Mitarbeiter');
-
+    expect(findLink('/employees'))
+      .not.toBeNull();
   });
 
-  it('should render the accounts navigation link', () => {
+  it('should render account link for ADMIN', () => {
 
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    const link = compiled.querySelector(
-      'nav a[href="/accounts"]'
-    );
-
-    expect(link).not.toBeNull();
-
-    expect(link?.textContent?.trim())
-      .toBe('Konten');
-
+    expect(findLink('/accounts'))
+      .not.toBeNull();
   });
 
-  it('should render all available navigation links', () => {
+  it('should render three navigation links for ADMIN', () => {
 
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    const links = compiled.querySelectorAll('nav a');
+    const links =
+      fixture.nativeElement.querySelectorAll(
+        'nav a'
+      );
 
     expect(links.length).toBe(3);
-
   });
 
+  // Neuer Test 1
+  it('should render current user full name', () => {
+
+    const userInfo =
+      fixture.nativeElement.querySelector(
+        '.user-info strong'
+      );
+
+    expect(userInfo.textContent.trim())
+      .toBe('Moussa Diop');
+  });
+
+  // Neuer Test 2
+  it('should render current user role', () => {
+
+    const roleElement =
+      fixture.nativeElement.querySelector(
+        '.user-role'
+      );
+
+    expect(roleElement.textContent.trim())
+      .toBe('ADMIN');
+  });
+
+  // Neuer Test 3
+  it('should hide account link for MANAGER', () => {
+
+    setRole('MANAGER');
+
+    expect(findLink('/employees'))
+      .not.toBeNull();
+
+    expect(findLink('/accounts'))
+      .toBeNull();
+  });
+
+  // Neuer Test 4
+  it('should hide account link for EMPLOYEE', () => {
+
+    setRole('EMPLOYEE');
+
+    expect(findLink('/employees'))
+      .not.toBeNull();
+
+    expect(findLink('/accounts'))
+      .toBeNull();
+  });
+
+  // Neuer Test 5
+  it('should hide restricted links when session ends', () => {
+
+    user.set(null);
+
+    fixture.detectChanges();
+
+    expect(findLink('/employees'))
+      .toBeNull();
+
+    expect(findLink('/accounts'))
+      .toBeNull();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        '.user-info'
+      )
+    ).toBeNull();
+  });
 });

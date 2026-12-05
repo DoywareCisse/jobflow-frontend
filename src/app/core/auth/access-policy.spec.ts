@@ -1,0 +1,121 @@
+import {
+  describe,
+  expect,
+  it
+} from 'vitest';
+
+import {
+  ACCESS_POLICY,
+  hasAllowedRole
+} from './access-policy';
+
+import { UserRole } from './auth.models';
+
+describe('Access Policy', () => {
+
+  it.each<UserRole>([
+    'ADMIN',
+    'MANAGER',
+    'EMPLOYEE'
+  ])(
+    'should allow %s to view employees',
+    role => {
+
+      expect(
+        hasAllowedRole(
+          role,
+          ACCESS_POLICY.employees
+        )
+      ).toBe(true);
+    }
+  );
+
+  it.each<UserRole>([
+    'ACCOUNTING',
+    'CUSTOMER'
+  ])(
+    'should deny employee access for %s',
+    role => {
+
+      expect(
+        hasAllowedRole(
+          role,
+          ACCESS_POLICY.employees
+        )
+      ).toBe(false);
+    }
+  );
+
+  it('should allow ADMIN to access accounts', () => {
+
+    expect(
+      hasAllowedRole(
+        'ADMIN',
+        ACCESS_POLICY.accounts
+      )
+    ).toBe(true);
+  });
+
+  it.each<UserRole>([
+    'MANAGER',
+    'EMPLOYEE',
+    'ACCOUNTING',
+    'CUSTOMER'
+  ])(
+    'should deny account access for %s',
+    role => {
+
+      expect(
+        hasAllowedRole(
+          role,
+          ACCESS_POLICY.accounts
+        )
+      ).toBe(false);
+    }
+  );
+
+  it('should deny access without a role', () => {
+
+    expect(
+      hasAllowedRole(
+        null,
+        ACCESS_POLICY.accounts
+      )
+    ).toBe(false);
+  });
+
+  it('should deny access with an empty role list', () => {
+
+    expect(
+      hasAllowedRole('ADMIN', [])
+    ).toBe(false);
+  });
+
+  it('should allow ADMIN to manage employees', () => {
+
+    expect(
+      hasAllowedRole(
+        'ADMIN',
+        ACCESS_POLICY.employeeManagement
+      )
+    ).toBe(true);
+  });
+
+  it.each<UserRole>([
+    'MANAGER',
+    'EMPLOYEE',
+    'ACCOUNTING',
+    'CUSTOMER'
+  ])(
+    'should deny employee management for %s',
+    role => {
+
+      expect(
+        hasAllowedRole(
+          role,
+          ACCESS_POLICY.employeeManagement
+        )
+      ).toBe(false);
+    }
+  );
+});

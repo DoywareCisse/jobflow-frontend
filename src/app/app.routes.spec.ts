@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
-import { signal } from '@angular/core';
+import {
+  computed,
+  signal
+} from '@angular/core';
 
 import {
   Router,
@@ -29,6 +32,17 @@ import {
   ApplicationLayout
 } from './layout/application-layout/application-layout';
 
+import {
+  CurrentUser,
+  UserRole
+} from './core/auth/auth.models';
+
+import {
+  TEST_CURRENT_USER
+} from './core/auth/testing/auth.fixtures';
+
+
+
 describe('Application Routing', () => {
 
   let harness: RouterTestingHarness;
@@ -37,21 +51,44 @@ describe('Application Routing', () => {
 
   const authenticated = signal(false);
 
-  const authServiceMock = {
+const selectedRole = signal<UserRole>('ADMIN');
 
-    isAuthenticated: authenticated.asReadonly(),
+const currentUser = computed<CurrentUser | null>(
+  () => authenticated()
+    ? {
+        ...TEST_CURRENT_USER,
+        role: selectedRole()
+      }
+    : null
+);
 
-    login: vi.fn(),
+const authServiceMock = {
 
-    logout: vi.fn(() => {
-      authenticated.set(false);
-    })
+  isAuthenticated:
+    authenticated.asReadonly(),
 
-  };
+  currentUser,
+
+  role: computed(() =>
+    currentUser()?.role ?? null
+  ),
+
+  login: vi.fn(),
+
+  logout: vi.fn(() => {
+    authenticated.set(false);
+  })
+};
 
   beforeEach(async () => {
 
     authenticated.set(false);
+
+    vi.clearAllMocks();
+
+    authenticated.set(false);
+
+    selectedRole.set('ADMIN');
 
     vi.clearAllMocks();
 
@@ -75,6 +112,8 @@ describe('Application Routing', () => {
     harness = await RouterTestingHarness.create();
 
   });
+
+
 
   // Hier kommen unsere Integrationstests.
   it('should allow unauthenticated users to access login', async () => {
@@ -378,6 +417,100 @@ describe('Application Routing', () => {
 
   });
 
-  
+  // RT17
+it('should allow MANAGER to access employees', async () => {
+
+  authenticated.set(true);
+  selectedRole.set('MANAGER');
+
+  await harness.navigateByUrl(
+    '/employees',
+    ApplicationLayout
+  );
+
+  expect(router.url).toBe('/employees');
+
+  expect(
+    harness.routeNativeElement?.querySelector(
+      'app-employee-list'
+    )
+  ).not.toBeNull();
+});
+
+// RT18
+it('should allow EMPLOYEE to access employees', async () => {
+
+  authenticated.set(true);
+  selectedRole.set('EMPLOYEE');
+
+  await harness.navigateByUrl(
+    '/employees',
+    ApplicationLayout
+  );
+
+  expect(router.url).toBe('/employees');
+});
+
+// RT19
+it('should redirect MANAGER from accounts to dashboard', async () => {
+
+  authenticated.set(true);
+  selectedRole.set('MANAGER');
+
+  await harness.navigateByUrl(
+    '/accounts',
+    ApplicationLayout
+  );
+
+  expect(router.url).toBe('/dashboard');
+
+  expect(
+    harness.routeNativeElement?.querySelector(
+      'app-account-list'
+    )
+  ).toBeNull();
+});
+
+// RT20
+it('should redirect EMPLOYEE from accounts to dashboard', async () => {
+
+  authenticated.set(true);
+  selectedRole.set('EMPLOYEE');
+
+  await harness.navigateByUrl(
+    '/accounts',
+    ApplicationLayout
+  );
+
+  expect(router.url).toBe('/dashboard');
+});
+
+// RT21
+it('should redirect CUSTOMER from employees to dashboard', async () => {
+
+  authenticated.set(true);
+  selectedRole.set('CUSTOMER');
+
+  await harness.navigateByUrl(
+    '/employees',
+    ApplicationLayout
+  );
+
+  expect(router.url).toBe('/dashboard');
+});
+
+// RT22
+it('should redirect ACCOUNTING from employees to dashboard', async () => {
+
+  authenticated.set(true);
+  selectedRole.set('ACCOUNTING');
+
+  await harness.navigateByUrl(
+    '/employees',
+    ApplicationLayout
+  );
+
+  expect(router.url).toBe('/dashboard');
+});
 
 });
