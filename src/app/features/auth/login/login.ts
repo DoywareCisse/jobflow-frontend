@@ -48,76 +48,112 @@ export class Login {
 
   onSubmit(): void {
 
+  // 1. Mehrfachanfragen verhindern
   if (this.loading()) {
     return;
   }
 
+  // 2. Alte Meldungen entfernen
   this.errorMessage.set('');
   this.successMessage.set('');
 
+  // 3. Formular validieren
   if (this.loginForm.invalid) {
     this.loginForm.markAllAsTouched();
     return;
   }
 
+  // 4. Request vorbereiten
   const request = this.loginForm.getRawValue();
 
+  // 5. Loading State aktivieren
   this.loading.set(true);
 
+  let loginSucceeded = false;
+
+  // 6. Login ausführen
   this.authService.login(request)
     .pipe(
       finalize(() => this.loading.set(false))
     )
     .subscribe({
 
-      next: () => {
+      next: user => {
 
-          this.successMessage.set('Anmeldung erfolgreich.');
+        loginSucceeded = true;
 
-          this.loginForm.controls.password.reset();
+        this.successMessage.set(
+          `Willkommen, ${user.firstName}!`
+        );
 
-          void this.router.navigate(['/dashboard'], {
-            replaceUrl: true
-          });
+        this.loginForm.controls.password.reset();
 
-},
+        void this.router.navigate(
+          ['/dashboard'],
+          { replaceUrl: true }
+        );
+      },
 
-      error: (err: HttpErrorResponse) => {
+      error: (error: unknown) => {
 
-        switch (err.status) {
+        if (error instanceof HttpErrorResponse) {
 
-          case 400:
-            this.errorMessage.set(
-              'Ungültige Eingaben.'
-            );
-            break;
+          switch (error.status) {
 
-          case 401:
-            this.errorMessage.set(
-              'Anmeldung fehlgeschlagen.'
-            );
-            break;
+            case 400:
+              this.errorMessage.set(
+                'Ungültige Eingabedaten.'
+              );
+              break;
 
-          case 429:
-            this.errorMessage.set(
-              'Zu viele Anmeldeversuche. Bitte später erneut versuchen.'
-            );
-            break;
+            case 401:
+              this.errorMessage.set(
+                'Anmeldung fehlgeschlagen.'
+              );
+              break;
 
-          case 0:
-            this.errorMessage.set(
-              'Keine Verbindung zum Server.'
-            );
-            break;
+            case 403:
+              this.errorMessage.set(
+                'Die Anmeldung konnte nicht abgeschlossen werden.'
+              );
+              break;
 
-          default:
-            this.errorMessage.set(
-              'Ein unerwarteter Fehler ist aufgetreten.'
-            );
+            case 429:
+              this.errorMessage.set(
+                'Zu viele Anmeldeversuche. Bitte warte.'
+              );
+              break;
+
+            case 0:
+              this.errorMessage.set(
+                'Keine Verbindung zum Server.'
+              );
+              break;
+
+            default:
+              this.errorMessage.set(
+                'Ein unerwarteter Fehler ist aufgetreten.'
+              );
+          }
+
+        } else {
+
+          this.errorMessage.set(
+            'Die Anmeldung konnte nicht abgeschlossen werden.'
+          );
+        }
+      },
+
+      complete: () => {
+
+        if (!loginSucceeded) {
+          this.errorMessage.set(
+            'Die Anmeldung wurde abgebrochen.'
+          );
         }
       }
     });
-  }
+}
 
   
 }

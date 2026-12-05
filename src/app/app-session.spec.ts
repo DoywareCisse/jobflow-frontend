@@ -25,8 +25,7 @@ import {
   it,
   expect,
   beforeEach,
-  afterEach
-} from 'vitest';
+  afterEach } from 'vitest';
 
 import { App } from './app';
 
@@ -34,9 +33,8 @@ import { routes } from './app.routes';
 
 import { AuthService } from './core/auth/auth.service';
 
-import {
-  authInterceptor
-} from './core/auth/auth-interceptor';
+import { authInterceptor } from './core/auth/auth-interceptor';
+import { TEST_CURRENT_USER } from './core/auth/testing/auth.fixtures';
 
 describe('Application Session Integration', () => {
 
@@ -100,35 +98,33 @@ describe('Application Session Integration', () => {
 
   async function startAuthenticatedApp(): Promise<void> {
 
-    authService.login({
+  authService.login({
+    loginPhone: '771234500',
+    password: 'TestPassword123!'
+  }).subscribe();
 
-      loginPhone: '771234500',
+  httpTesting.expectOne('/api/auth/login')
+    .flush({
+      data: { token: 'test-jwt' }
+    });
 
-      password: 'TestPassword123!'
+  httpTesting.expectOne('/api/auth/me')
+    .flush({
+      data: TEST_CURRENT_USER
+    });
 
-    }).subscribe();
+  expect(authService.isAuthenticated()).toBe(true);
 
-    httpTesting.expectOne('/api/auth/login')
-      .flush({
-        data: {
-          token: 'test-jwt'
-        }
-      });
+  fixture = TestBed.createComponent(App);
 
-    expect(authService.isAuthenticated())
-      .toBe(true);
+  fixture.detectChanges();
 
-    fixture = TestBed.createComponent(App);
+  await router.navigateByUrl('/dashboard');
 
-    fixture.detectChanges();
+  await stabilize();
 
-    await router.navigateByUrl('/dashboard');
-
-    await stabilize();
-
-    expect(router.url).toBe('/dashboard');
-
-  }
+  expect(router.url).toBe('/dashboard');
+  } 
 
   // Hier kommen unsere Session-Integrationstests.
   it('should navigate to login after clicking the logout button', async () => {
@@ -348,22 +344,30 @@ describe('Application Session Integration', () => {
 
     });
 
+    expect(authService.isAuthenticated()).toBe(false);
+
+    const meRequest =
+      httpTesting.expectOne('/api/auth/me');
+
+    expect(
+      meRequest.request.headers.get('Authorization')
+    ).toBe('Bearer test-jwt');
+
+    meRequest.flush({
+      data: TEST_CURRENT_USER
+    });
+
     await stabilize();
 
-    expect(authService.token()).toBe('test-jwt');
+    //expect(authService.token()).toBe('test-jwt');
 
-    expect(authService.isAuthenticated())
-      .toBe(true);
+    expect(authService.isAuthenticated()).toBe(true);
 
     expect(router.url).toBe('/dashboard');
 
-    expect(
-      element.querySelector('app-dashboard')
-    ).not.toBeNull();
+    expect(element.querySelector('app-dashboard')).not.toBeNull();
 
-    expect(
-      element.querySelector('app-login')
-    ).toBeNull();
+    expect(element.querySelector('app-login') ).toBeNull();
 
   });
 

@@ -22,6 +22,7 @@ import {
 
 import { authInterceptor } from './auth-interceptor';
 import { AuthService } from './auth.service';
+import { TEST_CURRENT_USER } from './testing/auth.fixtures';
 
 describe('AuthInterceptor', () => {
 
@@ -50,20 +51,29 @@ describe('AuthInterceptor', () => {
 
   });
 
-  function login(token = 'test-jwt'): void {
+function login(token = 'test-jwt'): void {
 
-    authService.login({
-      loginPhone: '771234500',
-      password: 'TestPassword123!'
-    }).subscribe();
+  authService.login({
+    loginPhone: '771234500',
+    password: 'TestPassword123!'
+  }).subscribe();
 
-    httpTesting.expectOne('/api/auth/login').flush({
-      data: {
-        token: token
-      }
+  httpTesting.expectOne('/api/auth/login')
+    .flush({
+      data: { token }
     });
 
-  }
+  const meRequest =
+    httpTesting.expectOne('/api/auth/me');
+
+  expect(
+    meRequest.request.headers.get('Authorization')
+  ).toBe(`Bearer ${token}`);
+
+  meRequest.flush({
+    data: TEST_CURRENT_USER
+  });
+}
 
   
   it('should add bearer token to protected requests', () => {
@@ -271,7 +281,35 @@ describe('AuthInterceptor', () => {
   expect(authService.token()).toBe('token-B');
   expect(authService.isAuthenticated()).toBe(true);
 
-});
+  });
+
+  it('should attach token while current user is loading', () => {
+
+    authService.login({
+      loginPhone: '771234500',
+      password: 'TestPassword123!'
+    }).subscribe();
+
+    httpTesting.expectOne('/api/auth/login')
+      .flush({
+        data: { token: 'test-jwt' }
+      });
+
+    expect(authService.isAuthenticated()).toBe(false);
+
+    const request =
+      httpTesting.expectOne('/api/auth/me');
+
+    expect(
+      request.request.headers.get('Authorization')
+    ).toBe('Bearer test-jwt');
+
+    request.flush({
+      data: TEST_CURRENT_USER
+    });
+
+    expect(authService.isAuthenticated()).toBe(true);
+  });
 
   afterEach(() => {
     httpTesting.verify();

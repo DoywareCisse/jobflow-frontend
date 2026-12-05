@@ -19,10 +19,11 @@ import { Login } from './login';
 
 import { AuthService } from '../../../core/auth/auth.service';
 
-import { LoginResponse } from '../../../core/auth/auth.models';
+import { CurrentUser, LoginResponse } from '../../../core/auth/auth.models';
 
 import { ApiResponse } from '../../../shared/models/api-response';
 import { provideRouter, Router } from '@angular/router';
+import { TEST_CURRENT_USER } from '../../../core/auth/testing/auth.fixtures';
 
 describe('Login', () => {
 
@@ -139,13 +140,8 @@ describe('Login', () => {
 
   }
 
-  function successfulLoginResponse(): ApiResponse<LoginResponse> {
-
-    return {
-      data: {
-        token: 'test-jwt'
-      }
-    };
+  function successfulLoginResponse(): CurrentUser {
+    return TEST_CURRENT_USER;
   }
 
   it('should submit valid credentials to AuthService', () => {
@@ -180,7 +176,7 @@ describe('Login', () => {
     component.onSubmit();
 
     expect(component.successMessage())
-      .toBe('Anmeldung erfolgreich.');
+  .toBe(`Willkommen, ${TEST_CURRENT_USER.firstName}!`);
 
     expect(component.errorMessage()).toBe('');
 
@@ -233,63 +229,74 @@ describe('Login', () => {
 
   });
 
-  it('should manage loading state during login', () => {
+ it('should manage loading state during login', () => {
 
-    // Arrange
-    fillValidForm();
+  const response$ = new Subject<CurrentUser>();
 
-    const response$ =
-      new Subject<ApiResponse<LoginResponse>>();
+  authServiceMock.login.mockReturnValue(
+    response$.asObservable()
+  );
 
-    authServiceMock.login.mockReturnValue(response$);
+  fillValidForm();
 
-    expect(component.loading()).toBe(false);
+  expect(component.loading()).toBe(false);
 
-    // Act
-    component.onSubmit();
+  component.onSubmit();
 
-    // Request läuft
-    expect(component.loading()).toBe(true);
+  expect(authServiceMock.login)
+    .toHaveBeenCalledTimes(1);
 
-    response$.next(successfulLoginResponse());
+  // Request läuft
+  expect(component.loading()).toBe(true);
 
-    expect(component.loading()).toBe(true);
+  // Benutzeridentität empfangen
+  response$.next(TEST_CURRENT_USER);
 
-    response$.complete();
+  expect(component.loading()).toBe(true);
 
-    // Assert
-    expect(component.loading()).toBe(false);
+  // Request abgeschlossen
+  response$.complete();
 
-  });
+  expect(component.loading()).toBe(false);
+});
 
-  it('should prevent multiple simultaneous login requests', () => {
+ it('should prevent multiple simultaneous login requests', () => {
 
-    fillValidForm();
+  const loginSubject = new Subject<CurrentUser>();
 
-    const response$ =
-      new Subject<ApiResponse<LoginResponse>>();
+  authServiceMock.login.mockReturnValue(
+    loginSubject.asObservable()
+  );
 
-    authServiceMock.login.mockReturnValue(response$);
+  fillValidForm();
 
-    component.onSubmit();
+  // Erster Login-Aufruf
+  component.onSubmit();
 
-    expect(component.loading()).toBe(true);
+  expect(component.loading()).toBe(true);
 
-    // Zweiter Aufruf während des laufenden Requests
-    component.onSubmit();
+  expect(authServiceMock.login)
+    .toHaveBeenCalledTimes(1);
 
-    component.onSubmit();
+  // Zweiter Aufruf während des laufenden Requests
+  component.onSubmit();
 
-    expect(authServiceMock.login)
-      .toHaveBeenCalledTimes(1);
+  expect(authServiceMock.login)
+    .toHaveBeenCalledTimes(1);
 
-    response$.next(successfulLoginResponse());
+  expect(component.loading()).toBe(true);
 
-    response$.complete();
+  // Backend liefert die Benutzeridentität
+  loginSubject.next(TEST_CURRENT_USER);
 
-    expect(component.loading()).toBe(false);
+  // Observable ist noch nicht abgeschlossen
+  expect(component.loading()).toBe(true);
 
-  });
+  // Request abschließen
+  loginSubject.complete();
+
+  expect(component.loading()).toBe(false);
+});
 
   it('should submit credentials entered in the DOM', () => {
 
