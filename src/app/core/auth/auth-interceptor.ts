@@ -1,48 +1,77 @@
 import { inject } from '@angular/core';
 
 import {
-  HttpInterceptorFn,
-  HttpErrorResponse
+  HttpErrorResponse,
+  HttpInterceptorFn
 } from '@angular/common/http';
 
-import { catchError, throwError } from 'rxjs';
+import {
+  catchError,
+  throwError
+} from 'rxjs';
 
 import { AuthService } from './auth.service';
 
-export const authInterceptor: HttpInterceptorFn =
-  (req, next) => {
+export const authInterceptor: HttpInterceptorFn = (
+  req,
+  next
+) => {
 
-    const authService = inject(AuthService);
+  const authService = inject(AuthService);
 
-    const token = authService.token();
+  const token = authService.token();
 
-    const isApiRequest = req.url.startsWith('/api/');
+  const sessionVersion =
+    authService.getSessionVersion();
 
-    const isLoginRequest =
-      req.url === '/api/auth/login' ||
-      req.url === '/api/auth/customers/login';
+  const isApiRequest =
+    req.url.startsWith('/api/');
 
-    if (!token || !isApiRequest || isLoginRequest) {
-      return next(req);
+  const isLoginRequest =
+    req.url === '/api/auth/login' ||
+    req.url === '/api/auth/customers/login';
+
+  if (
+    !token ||
+    !isApiRequest ||
+    isLoginRequest
+  ) {
+
+    return next(req);
+  }
+
+  const isSessionInitialization =
+    req.url === '/api/auth/me' &&
+    authService.isAuthenticating() &&
+    !authService.isAuthenticated();
+
+  const authRequest = req.clone({
+
+    setHeaders: {
+      Authorization: `Bearer ${token}`
     }
+  });
 
-    const authRequest = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
+  return next(authRequest).pipe(
+
+    catchError((error: HttpErrorResponse) => {
+
+      const belongsToCurrentSession =
+
+        authService.getSessionVersion() ===
+        sessionVersion &&
+        authService.token() === token;
+
+      if (
+        error.status === 401 &&
+        belongsToCurrentSession &&
+        !isSessionInitialization
+      ) {
+
+        authService.logout();
       }
-    });
 
-    return next(authRequest).pipe(
-      catchError((error: HttpErrorResponse) => {
-
-        if (
-          error.status === 401 &&
-          authService.token() === token
-        ) {
-          authService.logout();
-        }
-
-        return throwError(() => error);
-      })
-    );
-  };
+      return throwError(() => error);
+    })
+  );
+};

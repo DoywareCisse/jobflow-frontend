@@ -61,8 +61,7 @@ export class AuthService {
     this.authenticatingState.asReadonly();
 
   readonly isAuthenticated = computed(() =>
-    this.tokenState() !== null &&
-    this.currentUserState() !== null
+    this.tokenState() !== null && this.currentUserState() !== null
   );
 
   readonly role = computed(() =>
@@ -160,5 +159,10 @@ export class AuthService {
     this.currentUserState.set(null);
 
     this.tokenState.set(null);
+  }
+
+  getSessionVersion(): number {
+
+    return this.sessionVersion;
   }
 }
