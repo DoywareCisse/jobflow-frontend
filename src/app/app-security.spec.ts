@@ -102,7 +102,12 @@ describe('Application Security Integration', () => {
 
   afterEach(() => {
 
-    httpTesting.verify();
+    try {
+      httpTesting.verify();
+    } finally {
+      // Keep subsequent tests isolated even when verification throws.
+      TestBed.resetTestingModule();
+    }
   });
 
   function expectAnonymousSession(): void {

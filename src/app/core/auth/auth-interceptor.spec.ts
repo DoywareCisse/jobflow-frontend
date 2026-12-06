@@ -312,7 +312,12 @@ function login(token = 'test-jwt'): void {
   });
 
   afterEach(() => {
-    httpTesting.verify();
+    try {
+      httpTesting.verify();
+    } finally {
+      // Keep subsequent tests isolated even when verification throws.
+      TestBed.resetTestingModule();
+    }
   });
 
 });
