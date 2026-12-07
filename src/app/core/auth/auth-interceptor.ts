@@ -64,8 +64,7 @@ export const authInterceptor: HttpInterceptorFn = (
 
       if (
         error.status === 401 &&
-        belongsToCurrentSession &&
-        !isSessionInitialization
+        belongsToCurrentSession && !isSessionInitialization
       ) {
 
         authService.logout();

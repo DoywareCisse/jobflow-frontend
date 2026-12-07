@@ -21,11 +21,6 @@ export const ACCESS_POLICY = {
   readonly UserRole[]
 >;
 
-export function hasAllowedRole(
-  role: UserRole | null,
-  allowedRoles: readonly UserRole[]
-): boolean {
-
-  return role !== null &&
-    allowedRoles.includes(role);
+export function hasAllowedRole(role: UserRole | null, allowedRoles: readonly UserRole[]): boolean {
+  return role !== null && allowedRoles.includes(role);
 }
