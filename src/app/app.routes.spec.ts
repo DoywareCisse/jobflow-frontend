@@ -41,6 +41,21 @@ import {
   TEST_CURRENT_USER
 } from './core/auth/testing/auth.fixtures';
 
+import { of } from 'rxjs';
+
+import {
+  EmployeeService
+} from './features/employees/services/employee.service';
+
+import {
+  EmployeeResponse,
+  EmployeeDetailResponse
+} from './features/employees/models/employee.models';
+
+import {
+  createTestPage
+} from './features/employees/testing/employee.fixtures';
+
 
 
 describe('Application Routing', () => {
@@ -51,34 +66,50 @@ describe('Application Routing', () => {
 
   const authenticated = signal(false);
 
-const selectedRole = signal<UserRole>('ADMIN');
+  const selectedRole = signal<UserRole>('ADMIN');
 
-const currentUser = computed<CurrentUser | null>(
-  () => authenticated()
-    ? {
-        ...TEST_CURRENT_USER,
-        role: selectedRole()
-      }
-    : null
-);
+  const currentUser = computed<CurrentUser | null>(
+    () => authenticated()
+      ? {
+          ...TEST_CURRENT_USER,
+          role: selectedRole()
+        }
+      : null
+  );
 
-const authServiceMock = {
+  const authServiceMock = {
 
-  isAuthenticated:
-    authenticated.asReadonly(),
+    isAuthenticated:
+      authenticated.asReadonly(),
 
-  currentUser,
+    currentUser,
 
-  role: computed(() =>
-    currentUser()?.role ?? null
-  ),
+    role: computed(() =>
+      currentUser()?.role ?? null
+    ),
 
-  login: vi.fn(),
+    login: vi.fn(),
 
-  logout: vi.fn(() => {
-    authenticated.set(false);
-  })
-};
+    logout: vi.fn(() => {
+      authenticated.set(false);
+    }),
+
+    getSessionVersion: vi.fn(() => 1)
+  };
+
+  const employeeServiceMock = {
+
+    findAll: vi.fn(() =>
+
+      of(createTestPage<EmployeeResponse>([]))
+    ),
+
+    findAllDetails: vi.fn(() =>
+
+      of(createTestPage<EmployeeDetailResponse>([]))
+    )
+  };
+
 
   beforeEach(async () => {
 
@@ -101,6 +132,11 @@ const authServiceMock = {
         {
           provide: AuthService,
           useValue: authServiceMock
+        },
+        
+        {
+          provide: EmployeeService,
+          useValue: employeeServiceMock
         }
 
       ]

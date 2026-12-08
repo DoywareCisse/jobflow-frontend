@@ -1,7 +1,249 @@
-<section>
-  <h1>Mitarbeiterverwaltung</h1>
 
-  <p>
-    Hier werden später die Mitarbeiter von JobFlow angezeigt.
-  </p>
+<section
+  class="employee-page"
+  [attr.aria-busy]="loading()"
+>
+
+  <header class="page-header">
+
+    <div>
+
+      <h1>Mitarbeiterverwaltung</h1>
+
+      <p class="page-description">
+
+        @if (canViewDetails()) {
+
+          Administrative Mitarbeiterübersicht
+
+        } @else {
+
+          Allgemeine Mitarbeiterübersicht
+
+        }
+
+      </p>
+
+    </div>
+
+    @if (canViewEmployees()) {
+
+      <button
+        type="button"
+        class="button button-secondary"
+        [disabled]="loading()"
+        (click)="loadEmployees()"
+      >
+        Aktualisieren
+      </button>
+
+    }
+
+  </header>
+
+
+  @if (!canViewEmployees()) {
+
+    <div
+      class="state-panel error-state"
+      role="alert"
+    >
+      Keine Berechtigung.
+    </div>
+
+  } @else if (loading()) {
+
+    <div
+      class="state-panel loading-state"
+      role="status"
+    >
+
+      <span
+        class="spinner"
+        aria-hidden="true"
+      ></span>
+
+      <p>Mitarbeiter werden geladen …</p>
+
+    </div>
+
+  } @else if (errorMessage(); as message) {
+
+    <div
+      class="state-panel error-state"
+      role="alert"
+    >
+
+      <h2>Fehler beim Laden</h2>
+
+      <p>{{ message }}</p>
+
+      <button
+        type="button"
+        class="button button-primary retry-button"
+        (click)="loadEmployees()"
+      >
+        Erneut versuchen
+      </button>
+
+    </div>
+
+  } @else if (empty()) {
+
+    <div
+      class="state-panel empty-state"
+      role="status"
+    >
+
+      <h2>Keine Mitarbeiter vorhanden</h2>
+
+      <p>
+        Es wurden keine Mitarbeiter gefunden.
+      </p>
+
+    </div>
+
+  } @else if (page(); as currentPage) {
+
+    <div class="employee-card">
+
+      <div class="table-header">
+
+        <h2>Mitarbeiter</h2>
+
+        <span class="employee-count">
+          {{ totalElements() }} Mitarbeiter
+        </span>
+
+      </div>
+
+
+      <div class="table-wrapper">
+
+        <table class="employee-table">
+
+          <caption class="sr-only">
+            Mitarbeiterübersicht
+          </caption>
+
+          <thead>
+
+            <tr>
+
+              <th scope="col">ID</th>
+
+              <th scope="col">Name</th>
+
+              <th scope="col">Telefon</th>
+
+              @if (canViewDetails()) {
+
+                <th scope="col">E-Mail</th>
+
+                <th scope="col">Position</th>
+
+                <th scope="col">Status</th>
+
+              }
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              employee of employees();
+              track employee.id
+            ) {
+
+              <tr>
+
+                <td>{{ employee.id }}</td>
+
+                <td class="employee-name">
+
+                  {{ employee.firstName }}
+                  {{ employee.lastName }}
+
+                </td>
+
+                <td class="phone-cell">
+                  {{ employee.phone }}
+                </td>
+
+                @if (canViewDetails()) {
+
+                  <td>
+                    {{ employee.email ?? '—' }}
+                  </td>
+
+                  <td>
+                    {{ employee.jobTitle ?? '—' }}
+                  </td>
+
+                  <td>
+
+                    @if (
+                      employee.employmentStatus === 'ACTIVE'
+                    ) {
+
+                      <span
+                        class="status-badge status-active"
+                      >
+                        Aktiv
+                      </span>
+
+                    } @else if (
+                      employee.employmentStatus === 'INACTIVE'
+                    ) {
+
+                      <span
+                        class="status-badge status-inactive"
+                      >
+                        Inaktiv
+                      </span>
+
+                    } @else {
+
+                      <span>—</span>
+
+                    }
+
+                  </td>
+
+                }
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <footer class="table-footer">
+
+        <span>
+          {{ currentPage.numberOfElements }}
+          von
+          {{ currentPage.totalElements }}
+          Mitarbeitern
+        </span>
+
+        <span>
+          Seite {{ currentPage.number + 1 }}
+          von {{ currentPage.totalPages }}
+        </span>
+
+      </footer>
+
+    </div>
+
+  }
+
 </section>
