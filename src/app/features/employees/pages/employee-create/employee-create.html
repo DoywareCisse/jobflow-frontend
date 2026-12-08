@@ -1,0 +1,324 @@
+
+<section
+  class="employee-create-page"
+  [attr.aria-busy]="submitting()"
+>
+
+  <header class="page-header">
+
+    <nav aria-label="Brotkrumennavigation">
+
+      <a routerLink="/employees">
+        Mitarbeiter
+      </a>
+
+      <span aria-hidden="true"> / </span>
+
+      <span>Neuer Mitarbeiter</span>
+
+    </nav>
+
+    <h1>Mitarbeiter anlegen</h1>
+
+    <p>
+      Erfasse die persönlichen und beruflichen
+      Informationen des Mitarbeiters.
+    </p>
+
+  </header>
+
+
+  @if (!canCreateEmployee()) {
+
+    <div class="error-panel" role="alert">
+      Keine Berechtigung.
+    </div>
+
+  } @else if (createdEmployee(); as employee) {
+
+    <div class="success-panel" role="status">
+
+      <h2>Mitarbeiter erfolgreich angelegt</h2>
+
+      <p>
+        {{ employee.firstName }}
+        {{ employee.lastName }}
+        wurde erfolgreich gespeichert.
+      </p>
+
+      <p>
+        Mitarbeiter-ID: {{ employee.id }}
+      </p>
+
+      <p>
+        Für diesen Mitarbeiter wurde noch
+        kein Benutzerkonto angelegt.
+      </p>
+
+      <button
+        type="button"
+        class="button button-primary back-button"
+        (click)="backToList()"
+      >
+        Zur Mitarbeiterliste
+      </button>
+
+    </div>
+
+  } @else {
+
+    <form
+      class="form-card"
+      [formGroup]="employeeForm"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+
+      <h2>Persönliche Informationen</h2>
+
+
+      <div class="form-grid">
+
+        <div class="form-field">
+
+          <label for="firstName">
+            Vorname *
+          </label>
+
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            autocomplete="off"
+            required
+            [attr.aria-invalid]="
+              employeeForm.controls.firstName.touched &&
+              employeeForm.controls.firstName.invalid
+            "
+            aria-describedby="firstName-error"
+          >
+
+          <div id="firstName-error">
+
+            @if (
+              employeeForm.controls.firstName.touched &&
+              employeeForm.controls.firstName.invalid
+            ) {
+
+              <p class="field-error">
+                Bitte 2 bis 255 Zeichen eingeben.
+              </p>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="lastName">
+            Nachname *
+          </label>
+
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            autocomplete="off"
+            required
+            [attr.aria-invalid]="
+              employeeForm.controls.lastName.touched &&
+              employeeForm.controls.lastName.invalid
+            "
+            aria-describedby="lastName-error"
+          >
+
+          <div id="lastName-error">
+
+            @if (
+              employeeForm.controls.lastName.touched &&
+              employeeForm.controls.lastName.invalid
+            ) {
+
+              <p class="field-error">
+                Bitte 2 bis 255 Zeichen eingeben.
+              </p>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="phone">
+            Telefonnummer *
+          </label>
+
+          <input
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            formControlName="phone"
+            placeholder="771234567"
+            autocomplete="off"
+            required
+            [attr.aria-invalid]="
+              employeeForm.controls.phone.touched &&
+              employeeForm.controls.phone.invalid
+            "
+            aria-describedby="phone-hint phone-error"
+          >
+
+          <p id="phone-hint" class="field-hint">
+            9 Ziffern, beginnend mit 7,
+            ohne +221.
+          </p>
+
+          <div id="phone-error">
+
+            @if (
+              employeeForm.controls.phone.touched &&
+              employeeForm.controls.phone.invalid
+            ) {
+
+              <p class="field-error">
+                Bitte eine gültige lokale
+                Telefonnummer eingeben.
+              </p>
+
+            }
+
+          </div>
+
+        </div>
+
+
+        <div class="form-field">
+
+          <label for="email">
+            E-Mail-Adresse (optional)
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="off"
+            [attr.aria-invalid]="
+              employeeForm.controls.email.touched &&
+              employeeForm.controls.email.invalid
+            "
+            aria-describedby="email-error"
+          >
+
+          <div id="email-error">
+
+            @if (
+              employeeForm.controls.email.touched &&
+              employeeForm.controls.email.invalid
+            ) {
+
+              <p class="field-error">
+                Bitte eine gültige E-Mail-Adresse
+                mit maximal 255 Zeichen eingeben.
+              </p>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <h2>Berufliche Informationen</h2>
+
+
+      <div class="form-field">
+
+        <label for="jobTitle">
+          Berufsbezeichnung (optional)
+        </label>
+
+        <input
+          id="jobTitle"
+          type="text"
+          formControlName="jobTitle"
+          autocomplete="off"
+          [attr.aria-invalid]="
+            employeeForm.controls.jobTitle.touched &&
+            employeeForm.controls.jobTitle.invalid
+          "
+          aria-describedby="jobTitle-error"
+        >
+
+        <div id="jobTitle-error">
+
+          @if (
+            employeeForm.controls.jobTitle.touched &&
+            employeeForm.controls.jobTitle.invalid
+          ) {
+
+            <p class="field-error">
+              Maximal 255 Zeichen erlaubt.
+            </p>
+
+          }
+
+        </div>
+
+      </div>
+
+
+      <p class="field-hint">
+        * Pflichtfelder
+      </p>
+
+
+      @if (errorMessage(); as message) {
+
+        <div class="error-panel" role="alert">
+          {{ message }}
+        </div>
+
+      }
+
+
+      <footer class="form-actions">
+
+        <button
+          type="button"
+          class="button button-secondary cancel-button"
+          [disabled]="submitting()"
+          (click)="backToList()"
+        >
+          Abbrechen
+        </button>
+
+        <button
+          type="submit"
+          class="button button-primary submit-button"
+          [disabled]="submitting()"
+        >
+
+          @if (submitting()) {
+            Mitarbeiter wird gespeichert …
+          } @else {
+            Mitarbeiter anlegen
+          }
+
+        </button>
+
+      </footer>
+
+    </form>
+
+  }
+
+</section>

@@ -248,4 +248,17 @@
   .table-footer {
     padding: 14px;
   }
+
+  .page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.create-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 }

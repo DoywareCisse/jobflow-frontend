@@ -26,18 +26,33 @@
 
     </div>
 
-    @if (canViewEmployees()) {
+    <div class="page-actions">
 
-      <button
-        type="button"
-        class="button button-secondary"
-        [disabled]="loading()"
-        (click)="loadEmployees()"
-      >
-        Aktualisieren
-      </button>
+      @if (canViewEmployees()) {
 
-    }
+        <button
+          type="button"
+          class="button button-secondary"
+          [disabled]="loading()"
+          (click)="loadEmployees()"
+        >
+          Aktualisieren
+        </button>
+
+      }
+
+      @if (canCreateEmployee()) {
+
+        <a
+          class="button button-primary create-link"
+          routerLink="/employees/create"
+        >
+          + Neuer Mitarbeiter
+        </a>
+
+      }
+
+    </div>
 
   </header>
 

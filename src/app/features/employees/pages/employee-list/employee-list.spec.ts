@@ -59,6 +59,8 @@ import {
   createTestPage
 } from '../../testing/employee.fixtures';
 
+import { provideRouter } from '@angular/router';
+
 
 describe('EmployeeList', () => {
 
@@ -120,7 +122,6 @@ describe('EmployeeList', () => {
       ]))
     );
 
-
     employeeServiceMock.findAllDetails.mockReturnValue(
 
       of(createTestPage([
@@ -128,13 +129,12 @@ describe('EmployeeList', () => {
       ]))
     );
 
-
     await TestBed.configureTestingModule({
 
       imports: [EmployeeList],
 
       providers: [
-
+        provideRouter([]),
         {
           provide: AuthService,
           useValue: authServiceMock
@@ -819,4 +819,42 @@ describe('EmployeeList', () => {
     expect(element().textContent)
       .not.toContain(TEST_EMPLOYEE.phone);
   });
+
+  it('EL29 should display the create link for ADMIN', () => {
+
+  render();
+
+  const link = element().querySelector(
+    '.create-link'
+  );
+
+  expect(link).not.toBeNull();
+
+  expect(link?.getAttribute('href'))
+    .toBe('/employees/create');
+});
+
+
+it('EL30 should hide the create link for MANAGER', () => {
+
+  role.set('MANAGER');
+
+  render();
+
+  expect(
+    element().querySelector('.create-link')
+  ).toBeNull();
+});
+
+
+it('EL31 should hide the create link for EMPLOYEE', () => {
+
+  role.set('EMPLOYEE');
+
+  render();
+
+  expect(
+    element().querySelector('.create-link')
+  ).toBeNull();
+});
 });

@@ -43,6 +43,7 @@ import {
   PageResponse
 } from '../../../../shared/models/page-response';
 
+import { RouterLink } from '@angular/router';
 
 type EmployeeListRow =
   EmployeeResponse &
@@ -68,7 +69,7 @@ type EmployeeListState =
 
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-employee-list',
   styleUrl: './employee-list.scss',
   templateUrl: './employee-list.html',
@@ -153,6 +154,14 @@ export class EmployeeList implements OnInit {
     this.page() !== null &&
     this.employees().length === 0
   );
+
+  readonly canCreateEmployee = computed(() =>
+  this.authService.isAuthenticated() &&
+  hasAllowedRole(
+    this.authService.role(),
+    ACCESS_POLICY.employeeManagement
+  )
+);
 
 
   ngOnInit(): void {

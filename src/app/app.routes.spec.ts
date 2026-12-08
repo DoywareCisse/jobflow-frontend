@@ -549,4 +549,90 @@ it('should redirect ACCOUNTING from employees to dashboard', async () => {
   expect(router.url).toBe('/dashboard');
 });
 
+
+it('RT23 should allow ADMIN to create employees', async () => {
+
+  authenticated.set(true);
+
+  selectedRole.set('ADMIN');
+
+  await harness.navigateByUrl(
+    '/employees/create',
+    ApplicationLayout
+  );
+
+  expect(TestBed.inject(Router).url)
+    .toBe('/employees/create');
+
+  expect(
+    harness.routeNativeElement?.querySelector(
+      'app-employee-create'
+    )
+  ).not.toBeNull();
+});
+
+
+it('RT24 should deny employee creation to MANAGER', async () => {
+
+  authenticated.set(true);
+
+  selectedRole.set('MANAGER');
+
+  await harness.navigateByUrl(
+    '/employees/create',
+    ApplicationLayout
+  );
+
+  expect(TestBed.inject(Router).url)
+    .toBe('/dashboard');
+
+  expect(
+    harness.routeNativeElement?.querySelector(
+      'app-employee-create'
+    )
+  ).toBeNull();
+});
+
+
+it('RT25 should deny employee creation to EMPLOYEE', async () => {
+
+  authenticated.set(true);
+
+  selectedRole.set('EMPLOYEE');
+
+  await harness.navigateByUrl(
+    '/employees/create',
+    ApplicationLayout
+  );
+
+  expect(TestBed.inject(Router).url)
+    .toBe('/dashboard');
+
+  expect(
+    harness.routeNativeElement?.querySelector(
+      'app-employee-create'
+    )
+  ).toBeNull();
+});
+
+
+it('RT26 should redirect anonymous users to login', async () => {
+
+  authenticated.set(false);
+
+  await harness.navigateByUrl(
+    '/employees/create'
+  );
+
+  expect(TestBed.inject(Router).url)
+    .toBe('/login');
+
+  expect(
+    harness.routeNativeElement?.querySelector(
+      'app-employee-create'
+    )
+  ).toBeNull();
+});
+
+
 });
