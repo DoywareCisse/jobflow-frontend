@@ -1,4 +1,4 @@
-<section class="employee-edit-page" [attr.aria-busy]="state().status === 'loading'">
+<section class="employee-edit-page" [attr.aria-busy]="state().status === 'loading' || submitting()">
   <header>
     <nav aria-label="Brotkrümelnavigation">
       <a routerLink="/employees">Mitarbeiter</a> / Bearbeiten
@@ -25,8 +25,18 @@
       <p class="error-state" role="alert">{{ currentState.message }}</p>
     }
     @case ('success') {
-      <form [formGroup]="employeeForm" (ngSubmit)="validateInputs()" novalidate>
-        <p class="form-notice">Du kannst die Eingaben prüfen. Änderungen werden noch nicht gespeichert.</p>
+      @let saveState = submission();
+      @if (saveState.status === 'success') {
+        <div class="success-panel" role="status">
+          <h2>Mitarbeiter erfolgreich gespeichert</h2>
+          <p>{{ saveState.employee.firstName }} {{ saveState.employee.lastName }} wurde aktualisiert.</p>
+          <a routerLink="/employees">Zur Mitarbeiterliste</a>
+        </div>
+      } @else {
+      <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" novalidate>
+        @if (editingSelf()) {
+          <p class="form-notice">Wenn du deine eigene Telefonnummer änderst, wirst du nach erfolgreichem Speichern abgemeldet. Melde dich anschließend mit der neuen Nummer an.</p>
+        }
         <div class="form-grid">
           @for (field of fields; track field.name) {
             @let control = employeeForm.controls[field.name];
@@ -55,11 +65,22 @@
         </div>
         <p class="employment-status">Beschäftigungsstatus: {{ currentState.employee.employmentStatus === 'ACTIVE' ? 'Aktiv' : 'Inaktiv' }}</p>
         <p class="field-hint">* Pflichtfelder</p>
+        @if (saveState.status === 'error') {
+          <p class="error-state save-error" role="alert">{{ saveState.message }}</p>
+        }
+        @if (submitting()) {
+          <p role="status">Änderungen werden gespeichert …</p>
+        }
         <footer>
-          <a routerLink="/employees">Abbrechen</a>
-          <button type="submit">Eingaben prüfen</button>
+          @if (!submitting()) {
+            <a routerLink="/employees">Abbrechen</a>
+          }
+          <button type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Wird gespeichert …' : 'Änderungen speichern' }}
+          </button>
         </footer>
       </form>
+      }
     }
   }
 </section>

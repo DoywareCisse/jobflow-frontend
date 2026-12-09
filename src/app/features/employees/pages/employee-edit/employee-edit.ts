@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subscription, switchMap } from 'rxjs';
 
 import { parseEmployeeRouteId } from '../../employee-route-id';
 import { createEmployeeForm } from '../../employee-form';
 import { EmployeeService } from '../../services/employee.service';
-import { EmployeeDetailResponse } from '../../models/employee.models';
+import { EmployeeDetailResponse, EmployeeResponse, EmployeeUpdateRequest } from '../../models/employee.models';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CurrentUser } from '../../../../core/auth/auth.models';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
@@ -32,6 +32,12 @@ interface EmployeeEditResult {
   state: EmployeeEditState;
 }
 
+type SubmissionState =
+  | { status: 'idle' }
+  | { status: 'submitting' }
+  | { status: 'success'; employee: EmployeeResponse }
+  | { status: 'error'; message: string };
+
 @Component({
   selector: 'app-employee-edit',
   imports: [RouterLink, ReactiveFormsModule],
@@ -43,6 +49,11 @@ export class EmployeeEdit {
   private readonly route = inject(ActivatedRoute);
   private readonly employeeService = inject(EmployeeService);
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
+  private saveSubscription?: Subscription;
+  private readonly submissionResult = signal<{
+    context: EmployeeEditResult; state: SubmissionState;
+  } | null>(null);
 
   readonly employeeForm = createEmployeeForm(inject(NonNullableFormBuilder));
 
@@ -114,11 +125,25 @@ export class EmployeeEdit {
     return { status: 'loading' };
   });
 
+  readonly submission = computed<SubmissionState>(() => {
+    const result = this.submissionResult();
+    return result && this.belongsToCurrentEdit(result.context)
+      ? result.state : { status: 'idle' };
+  });
+
+  readonly submitting = computed(() => this.submission().status === 'submitting');
+
+  readonly editingSelf = computed(() =>
+    this.employeeId() !== null && this.employeeId() === this.authService.currentUser()?.employeeId
+  );
+
   constructor() {
     this.employeeForm.disable({ emitEvent: false });
 
     effect(() => {
       const state = this.state();
+      this.saveSubscription?.unsubscribe();
+      this.submissionResult.set(null);
       if (state.status !== 'success') {
         this.employeeForm.reset(undefined, { emitEvent: false });
         this.employeeForm.disable({ emitEvent: false });
@@ -138,11 +163,76 @@ export class EmployeeEdit {
     });
   }
 
-  validateInputs(): void {
-    if (this.state().status !== 'success' || this.employeeForm.disabled) {
+  onSubmit(): void {
+    const context = this.result();
+    if (!context || context.state.status !== 'success' ||
+        !this.belongsToCurrentEdit(context) || this.employeeForm.disabled ||
+        this.submitting() || this.submission().status === 'success') {
       return;
     }
     this.employeeForm.markAllAsTouched();
+    if (this.employeeForm.invalid || context.id === null) {
+      return;
+    }
+
+    const value = this.employeeForm.getRawValue();
+    const request: EmployeeUpdateRequest = {
+      firstName: value.firstName.trim(),
+      lastName: value.lastName.trim(),
+      phone: value.phone.trim(),
+      email: value.email.trim() || null,
+      jobTitle: value.jobTitle.trim() || null
+    };
+    const selfPhoneChanged = this.editingSelf() &&
+      request.phone !== context.state.employee.phone &&
+      `+221${request.phone}` !== context.state.employee.phone;
+
+    this.submissionResult.set({ context, state: { status: 'submitting' } });
+    this.employeeForm.disable({ emitEvent: false });
+
+    this.saveSubscription = this.employeeService.update(context.id, request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: employee => {
+          if (!this.belongsToCurrentEdit(context)) {
+            return;
+          }
+          this.submissionResult.set({ context, state: { status: 'success', employee } });
+          this.employeeForm.reset(undefined, { emitEvent: false });
+          if (selfPhoneChanged) {
+            this.authService.logout();
+          }
+        },
+        error: (error: unknown) => {
+          if (!this.belongsToCurrentEdit(context)) {
+            return;
+          }
+          this.employeeForm.enable({ emitEvent: false });
+          this.submissionResult.set({ context, state: {
+            status: 'error', message: this.resolveSaveErrorMessage(error)
+          } });
+        }
+      });
+  }
+
+  private belongsToCurrentEdit(context: EmployeeEditResult): boolean {
+    return this.result() === context && this.employeeId() === context.id &&
+      this.belongsToCurrentSession(context.session);
+  }
+
+  private resolveSaveErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 400: return 'Ungültige Eingaben. Bitte überprüfe die Formulardaten.';
+        case 401: return 'Deine Sitzung ist abgelaufen.';
+        case 403: return 'Keine Berechtigung zum Bearbeiten von Mitarbeitern.';
+        case 404: return 'Mitarbeiter nicht gefunden. Bitte überprüfe die Mitarbeiterliste.';
+        case 409: return 'Telefonnummer oder E-Mail-Adresse ist bereits vergeben.';
+        case 0: return 'Keine Verbindung zum Server. Bitte prüfe die gespeicherten Mitarbeiterdaten vor einem erneuten Versuch.';
+        default: return 'Änderungen konnten nicht sicher gespeichert werden. Bitte prüfe die gespeicherten Mitarbeiterdaten vor einem erneuten Versuch.';
+      }
+    }
+    return 'Ein unerwarteter Fehler ist aufgetreten. Bitte prüfe die gespeicherten Mitarbeiterdaten vor einem erneuten Versuch.';
   }
 
   private belongsToCurrentSession(session: EmployeeEditSession): boolean {

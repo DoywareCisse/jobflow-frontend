@@ -4,13 +4,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EmployeeEdit } from './employee-edit';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
 import { TEST_CURRENT_USER } from '../../../../core/auth/testing/auth.fixtures';
-import { TEST_EMPLOYEE_DETAILS } from '../../testing/employee.fixtures';
+import { TEST_EMPLOYEE, TEST_EMPLOYEE_DETAILS } from '../../testing/employee.fixtures';
 
 describe('EmployeeEdit loading', () => {
   let fixture: ComponentFixture<EmployeeEdit>;
@@ -20,12 +20,19 @@ describe('EmployeeEdit loading', () => {
   const role = signal<UserRole | null>('ADMIN');
   const user = signal<CurrentUser | null>(TEST_CURRENT_USER);
   let version = 1;
+  const logout = vi.fn(() => {
+    version++;
+    authenticated.set(false);
+    user.set(null);
+    role.set(null);
+  });
 
   beforeEach(() => {
     authenticated.set(true);
     role.set('ADMIN');
     user.set(TEST_CURRENT_USER);
     version = 1;
+    logout.mockClear();
     params = new BehaviorSubject(convertToParamMap({ id: '42' }));
     TestBed.configureTestingModule({
       imports: [EmployeeEdit],
@@ -34,7 +41,7 @@ describe('EmployeeEdit loading', () => {
         { provide: ActivatedRoute, useValue: { paramMap: params.asObservable() } },
         { provide: AuthService, useValue: {
           isAuthenticated: authenticated.asReadonly(), role: role.asReadonly(),
-          currentUser: user.asReadonly(), getSessionVersion: () => version
+          currentUser: user.asReadonly(), getSessionVersion: () => version, logout
         } }
       ]
     });
@@ -181,7 +188,7 @@ describe('EmployeeEdit loading', () => {
     expect(fixture.componentInstance.employeeForm.dirty).toBe(true);
   });
 
-  it('EF09 should validate on submit without sending a write request', () => {
+  it('EF09 should show invalid field errors on submit without sending a write request', () => {
     loadEmployee();
     enter('firstName', '');
     const button = element().querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -189,18 +196,13 @@ describe('EmployeeEdit loading', () => {
     submit();
     expect(fixture.componentInstance.employeeForm.controls.firstName.touched).toBe(true);
     expect(element().querySelector('#firstName-error .field-error')).not.toBeNull();
-    enter('firstName', 'Updated');
-    submit();
-    expect(fixture.componentInstance.employeeForm.valid).toBe(true);
-    expect(input('firstName').value).toBe('Updated');
-    expect(element().textContent).toContain('Änderungen werden noch nicht gespeichert.');
     http.expectNone(() => true);
   });
 
   it('EF10 should clear edits, touched and dirty state when another employee loads', () => {
     loadEmployee();
     enter('firstName', 'Unsaved');
-    submit();
+    fixture.componentInstance.employeeForm.markAllAsTouched();
     navigate('43');
     const form = fixture.componentInstance.employeeForm;
     expect(form.getRawValue()).toEqual({ firstName: '', lastName: '', phone: '', email: '', jobTitle: '' });
@@ -226,7 +228,7 @@ describe('EmployeeEdit loading', () => {
     const form = fixture.componentInstance.employeeForm;
     expect(form.getRawValue().firstName).toBe('');
     expect(form.disabled).toBe(true);
-    fixture.componentInstance.validateInputs();
+    fixture.componentInstance.onSubmit();
     expect(form.untouched).toBe(true);
     http.expectNone(() => true);
   });
@@ -251,6 +253,280 @@ describe('EmployeeEdit loading', () => {
       .toEqual(['firstName', 'lastName', 'phone', 'email', 'jobTitle']);
     expect(element().querySelector('[formControlName="employmentStatus"]')).toBeNull();
     expect(element().querySelector('a[href="/employees"]')).not.toBeNull();
+  });
+
+  it('EU01 should PUT the complete trimmed request without administrative fields', () => {
+    loadEmployee();
+    enter('firstName', ' Updated ');
+    enter('lastName', ' Example ');
+    enter('phone', ' 771234500 ');
+    enter('email', ' test@example.com ');
+    enter('jobTitle', ' Supervisor ');
+    submit();
+    const request = http.expectOne('/api/employees/42');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      firstName: 'Updated', lastName: 'Example', phone: '771234500',
+      email: 'test@example.com', jobTitle: 'Supervisor'
+    });
+    http.expectNone('/api/admin/employees/42');
+    request.flush({ data: { ...TEST_EMPLOYEE, firstName: 'Updated' } });
+    render();
+    expect(element().querySelector('.success-panel')?.textContent).toContain('Updated');
+    expect(element().querySelector('form')).toBeNull();
+    expect(element().querySelector('.success-panel a')?.getAttribute('href')).toBe('/employees');
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '   '])('EU02 should send null for empty optional values %s', empty => {
+    loadEmployee();
+    enter('email', empty);
+    enter('jobTitle', empty);
+    submit();
+    const request = http.expectOne('/api/employees/42');
+    expect(request.request.body.email).toBeNull();
+    expect(request.request.body.jobTitle).toBeNull();
+    request.flush({ data: TEST_EMPLOYEE_DETAILS });
+  });
+
+  it('EU03 should disable inputs and prevent repeated submissions while saving and after success', () => {
+    loadEmployee();
+    submit();
+    const request = http.expectOne('/api/employees/42');
+    expect(fixture.componentInstance.submitting()).toBe(true);
+    expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
+    expect(input('firstName').disabled).toBe(true);
+    expect(element().querySelector('section')?.getAttribute('aria-busy')).toBe('true');
+    expect(element().querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+    expect(element().querySelector('form footer a')).toBeNull();
+    fixture.componentInstance.onSubmit();
+    http.expectNone('/api/employees/42');
+    request.flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(fixture.componentInstance.submitting()).toBe(false);
+    expect(element().querySelector('.success-panel')).not.toBeNull();
+    fixture.componentInstance.onSubmit();
+    http.expectNone(() => true);
+  });
+
+  it.each([
+    [400, 'Ungültige Eingaben.'], [401, 'Deine Sitzung ist abgelaufen.'],
+    [403, 'Keine Berechtigung zum Bearbeiten'], [404, 'Mitarbeiter nicht gefunden.'],
+    [409, 'bereits vergeben'], [500, 'nicht sicher gespeichert']
+  ] as const)('EU04 should handle HTTP %s and preserve the draft without automatic retry', (status, message) => {
+    loadEmployee();
+    enter('firstName', 'Changed');
+    enter('email', 'changed@example.com');
+    submit();
+    http.expectOne('/api/employees/42').flush({}, { status, statusText: 'Test error' });
+    render();
+    expect(element().querySelector('.save-error')?.textContent).toContain(message);
+    expect(input('firstName').value).toBe('Changed');
+    expect(input('email').value).toBe('changed@example.com');
+    expect(input('firstName').disabled).toBe(false);
+    expect(fixture.componentInstance.submitting()).toBe(false);
+    expect(element().querySelector('.success-panel')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it('EU05 should report uncertain persistence after a network error', () => {
+    loadEmployee();
+    submit();
+    http.expectOne('/api/employees/42').error(new ProgressEvent('error'));
+    render();
+    expect(element().querySelector('.save-error')?.textContent).toContain('Keine Verbindung');
+    expect(element().querySelector('.save-error')?.textContent).toContain('vor einem erneuten Versuch');
+    expect(fixture.componentInstance.employeeForm.enabled).toBe(true);
+    http.expectNone(() => true);
+  });
+
+  it('EU06 should allow an explicit retry after a conflict', () => {
+    loadEmployee();
+    submit();
+    http.expectOne('/api/employees/42').flush({}, { status: 409, statusText: 'Conflict' });
+    render();
+    enter('email', 'available@example.com');
+    submit();
+    expect(element().querySelector('.save-error')).toBeNull();
+    const request = http.expectOne('/api/employees/42');
+    expect(request.request.body.email).toBe('available@example.com');
+    request.flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(element().querySelector('.success-panel')).not.toBeNull();
+  });
+
+  it.each<UserRole>(['MANAGER', 'EMPLOYEE', 'CUSTOMER', 'ACCOUNTING'])(
+    'EU07 should prevent direct submission after role changes to %s', selected => {
+      loadEmployee();
+      role.set(selected);
+      fixture.componentInstance.onSubmit();
+      http.expectNone(() => true);
+      render();
+      expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
+    }
+  );
+
+  it('EU08 should prevent submission before details load or with an invalid route ID', () => {
+    fixture.componentInstance.onSubmit();
+    render();
+    const get = http.expectOne('/api/admin/employees/42');
+    fixture.componentInstance.onSubmit();
+    http.expectNone('/api/employees/42');
+    navigate('invalid');
+    expect(get.cancelled).toBe(true);
+    fixture.componentInstance.onSubmit();
+    http.expectNone(() => true);
+  });
+
+  it('EU09 should cancel PUT and clear submission state on ID changes', () => {
+    loadEmployee();
+    submit();
+    const put = http.expectOne('/api/employees/42');
+    navigate('43');
+    expect(put.cancelled).toBe(true);
+    expect(fixture.componentInstance.submission().status).toBe('idle');
+    http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+    render();
+    expect(fixture.componentInstance.employeeForm.enabled).toBe(true);
+    expect(element().querySelector('.success-panel')).toBeNull();
+  });
+
+  it('EU10 should cancel PUT on component destruction', () => {
+    loadEmployee();
+    submit();
+    const put = http.expectOne('/api/employees/42');
+    fixture.destroy();
+    expect(put.cancelled).toBe(true);
+  });
+
+  it.each(['logout', 'permission', 'identity'])(
+    'EU11 should cancel PUT after %s changes', change => {
+      loadEmployee();
+      submit();
+      const put = http.expectOne('/api/employees/42');
+      if (change === 'logout') { logout(); }
+      else if (change === 'permission') { role.set('MANAGER'); }
+      else { version++; user.set({ ...TEST_CURRENT_USER, accountId: 2 }); }
+      render();
+      expect(put.cancelled).toBe(true);
+      expect(fixture.componentInstance.submission().status).toBe('idle');
+      expect(element().querySelector('.success-panel')).toBeNull();
+      if (change === 'identity') {
+        http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+      }
+    }
+  );
+
+  it.each(['success', 'error'])('EU12 should discard a stale route %s before effects run', outcome => {
+    loadEmployee();
+    submit();
+    const put = http.expectOne('/api/employees/42');
+    params.next(convertToParamMap({ id: '43' }));
+    if (outcome === 'success') { put.flush({ data: TEST_EMPLOYEE_DETAILS }); }
+    else { put.flush({}, { status: 409, statusText: 'Conflict' }); }
+    expect(fixture.componentInstance.submission().status).toBe('idle');
+    render();
+    http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+    render();
+    expect(element().querySelector('.save-error')).toBeNull();
+    expect(element().querySelector('.success-panel')).toBeNull();
+  });
+
+  it.each(['success', 'error'])('EU13 should discard an old session %s before effects run', outcome => {
+    loadEmployee();
+    enter('phone', '771234501');
+    submit();
+    const put = http.expectOne('/api/employees/42');
+    version++;
+    user.set({ ...TEST_CURRENT_USER, accountId: 2 });
+    if (outcome === 'success') { put.flush({ data: TEST_EMPLOYEE_DETAILS }); }
+    else { put.flush({}, { status: 500, statusText: 'Error' }); }
+    expect(fixture.componentInstance.submission().status).toBe('idle');
+    expect(logout).not.toHaveBeenCalled();
+    render();
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(element().querySelector('.save-error')).toBeNull();
+    expect(element().querySelector('.success-panel')).toBeNull();
+  });
+
+  it('EU14 should end the current session after confirmed self phone change', () => {
+    loadEmployee();
+    expect(element().querySelector('.form-notice')?.textContent).toContain('abgemeldet');
+    enter('phone', '771234501');
+    submit();
+    expect(logout).not.toHaveBeenCalled();
+    http.expectOne('/api/employees/42').flush({ data: {
+      ...TEST_EMPLOYEE_DETAILS, phone: '+221771234501'
+    } });
+    expect(logout).toHaveBeenCalledTimes(1);
+    render();
+    expect(element().querySelector('form')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it('EU15 should not log out after failed self phone change', () => {
+    loadEmployee();
+    enter('phone', '771234501');
+    submit();
+    http.expectOne('/api/employees/42').flush({}, { status: 409, statusText: 'Conflict' });
+    render();
+    expect(logout).not.toHaveBeenCalled();
+    expect(input('phone').value).toBe('771234501');
+  });
+
+  it('EU16 should not log out when another employee phone changes', () => {
+    user.set({ ...TEST_CURRENT_USER, employeeId: 1 });
+    loadEmployee();
+    expect(element().querySelector('.form-notice')).toBeNull();
+    enter('phone', '771234501');
+    submit();
+    http.expectOne('/api/employees/42').flush({ data: {
+      ...TEST_EMPLOYEE_DETAILS, phone: '+221771234501'
+    } });
+    render();
+    expect(logout).not.toHaveBeenCalled();
+    expect(element().querySelector('.success-panel')).not.toBeNull();
+  });
+
+  it('EU17 should not log out for an unchanged already local self phone', () => {
+    render();
+    http.expectOne('/api/admin/employees/42').flush({ data: {
+      ...TEST_EMPLOYEE_DETAILS, phone: '771234500'
+    } });
+    render();
+    submit();
+    http.expectOne('/api/employees/42').flush({ data: TEST_EMPLOYEE });
+    render();
+    expect(logout).not.toHaveBeenCalled();
+    expect(element().querySelector('.success-panel')).not.toBeNull();
+  });
+
+  it('EU18 should reset a successful submission when another employee loads', () => {
+    loadEmployee();
+    submit();
+    http.expectOne('/api/employees/42').flush({ data: TEST_EMPLOYEE });
+    render();
+    expect(element().querySelector('.success-panel')).not.toBeNull();
+    navigate('43');
+    http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+    render();
+    expect(element().querySelector('.success-panel')).toBeNull();
+    expect(element().querySelector('form')).not.toBeNull();
+    expect(fixture.componentInstance.employeeForm.enabled).toBe(true);
+    submit();
+    http.expectOne('/api/employees/43').flush({ data: { ...TEST_EMPLOYEE, id: 43 } });
+  });
+
+  it('EU19 should reject a direct submit immediately after logout', () => {
+    loadEmployee();
+    version++;
+    authenticated.set(false);
+    user.set(null);
+    fixture.componentInstance.onSubmit();
+    http.expectNone(() => true);
+    render();
+    expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
   });
 
   it('EE01 should load administrative details with GET and display loading first', () => {
