@@ -527,7 +527,7 @@ describe('EmployeeList', () => {
 
     employeeServiceMock.findAllDetails
       .mockReturnValue(
-        of(createTestPage([
+        of(createTestPage<EmployeeDetailResponse>([
           {
             ...TEST_EMPLOYEE_DETAILS,
             employmentStatus: 'INACTIVE'

@@ -8,7 +8,7 @@ Diese Datei liegt im Frontend-Projekt und ist der laufend gepflegte Projektkonte
 
 Nach jeder Änderung den Implementierungsstand, die ausgeführten Prüfungen und offene Punkte aktualisieren. Nach der Nutzerabnahme den Abnahmestand ergänzen. Implementiert, automatisiert geprüft und manuell abgenommen getrennt dokumentieren. Bei Dokumentationsänderungen genügt eine inhaltliche Prüfung; keine neuen Testergebnisse behaupten. Keine Secrets oder echten personenbezogenen Daten aufnehmen.
 
-### 07.6.1 – bisher umgesetzt und abgenommen
+### 07.6.1 – ID- und Routing-Schritt umgesetzt und abgenommen
 
 - `employee-route-id.ts`: `parseEmployeeRouteId(string | null): number | null` akzeptiert ausschließlich Dezimalziffern und positive sichere Ganzzahlen. Führende Nullen sind erlaubt. Fehlende Werte, Leerzeichen, Vorzeichen, Null, Dezimal-/Exponential-/Hexadezimalschreibweise und unsichere Zahlen werden abgelehnt. 23 Testfälle.
 - Dynamische Lazy-Route `/employees/:id/edit`, nach der statischen `create`-Route. Autorisierung über den bestehenden `roleGuard` und `ACCESS_POLICY.employeeManagement`; kein neuer Guard.
@@ -33,7 +33,22 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-Administrativen Ladefluss in `EmployeeEdit` ergänzen: gültige ID → `findDetailsById(id)` über `switchMap`; ungültige IDs ohne Request behandeln. Loading/Fehler/404/Erfolg anzeigen, alte Daten sofort ausblenden und schnelle Parameterwechsel, Sessionwechsel, Berechtigungsänderung und Destroy absichern. Fehler innerhalb des inneren Streams behandeln, damit spätere Parameterwechsel weiterhin funktionieren. Noch kein PUT/PATCH/DELETE.
+Den freigegebenen Ladefluss einschließlich Kontextänderung committen (Befehle dem Nutzer bereitstellen; Commit nicht automatisch ausführen). Danach kann 07.6.2 (Formular/PUT) mit den nächsten Nutzerzielen vorbereitet werden. Nicht ungefragt mit der Umsetzung beginnen.
+
+### 07.6.1 – administrativer Ladefluss implementiert und freigegeben
+
+- `EmployeeEdit` injiziert zusätzlich `EmployeeService` und `AuthService`. `combineLatest` verbindet die validierte Routen-ID mit `toObservable` eines lokalen Sitzungs-Computed (Benutzerreferenz, Session-Version, aktuelle ADMIN-Berechtigung).
+- `switchMap` ruft ausschließlich `findDetailsById(id)` auf. ID-, Identitäts- und Berechtigungswechsel beenden die alte Subscription. Ungültige IDs und unberechtigte Sitzungen erzeugen keinen HTTP-Request. `toSignal` übernimmt das Cleanup bei Destroy.
+- Zustandsmodell: `loading`, `invalid`, `denied`, `success(employee)`, `error(message)`. Eine zusätzliche Anzeigeprüfung gleicht ID, aktuelle Berechtigung, Benutzerreferenz und Session-Version ab; alte Detaildaten werden auch vor der nächsten Effekt-Ausführung verborgen.
+- `catchError` liegt innerhalb des inneren HTTP-Streams, damit nach HTTP-Fehlern weitere Parameterwechsel funktionieren. Meldungen für 0, 401, 403, 404 und sonstige Serverfehler. Der globale 401-Interceptor bleibt unverändert; Komponententests verwenden bewusst keinen Interceptor, dessen Verhalten separat getestet wird.
+- Responsive, rein lesende Detailanzeige: Vorname, Nachname, Telefon, E-Mail, Position und Beschäftigungsstatus. Nullable Felder zeigen `—`; Ladezustand mit `role="status"`/`aria-busy`, Fehler mit `role="alert"`. Kein Formular, PUT, PATCH oder DELETE und kein automatischer Retry.
+- Abweichung zum ursprünglichen Kontext korrigiert: `EmployeeDetailResponse.employmentStatus` war lokal als `String` deklariert; jetzt der bestehende Union-Typ `EmploymentStatus`. Im bestehenden INACTIVE-Listentest wurde `createTestPage<EmployeeDetailResponse>` explizit typisiert, damit das Literal nicht zu `string` verbreitert wird. Assertions blieben unverändert.
+- Neue Datei `employee-edit.spec.ts`: 31 Testfälle mit echtem HttpClient/HttpTestingController. GET-Vertrag des Admin-Endpunkts, Detaildarstellung, null/INACTIVE, ID- und Rollenmatrix, Fehler und Erholung, schnelle ID-Wechsel, tatsächlicher HTTP-Abbruch, Ausblenden alter Daten, äquivalente IDs, Destroy, Logout, Berechtigungsverlust, ADMIN-Sitzungswechsel und verspätete Erfolgs-/Fehlerantworten.
+- Routing-Testmock um `findDetailsById` ergänzt. Bestehende Router-Harness-Tests einschließlich Komponentenwiederverwendung und Linkklick bleiben erfolgreich.
+- Gezielte Mutation: `switchMap` vorübergehend durch `mergeMap` ersetzt. EE08, EE10, EE13 und EE15 scheiterten an den fachlichen Abbruch-Assertions. Zusätzlich meldete das HTTP-Cleanup bei zwei fehlgeschlagenen Tests offene Folge-Requests. Originalcode anschließend wiederhergestellt; abschließende volle Regression erfolgreich.
+- **Aktuell unabhängig geprüft: 292/292 Tests in 19 Dateien, beide TypeScript-Prüfungen erfolgreich, Produktionsbuild erfolgreich.** Baseline dieses Schritts: 261/261. Ein erster vollständiger Lauf scheiterte nach der Modellkorrektur am oben genannten Testdaten-Typ; nach gezielter Korrektur alles erfolgreich.
+- **Nutzerfreigabe am 9. Dezember 2026:** Nach Implementierung, Prüfergebnissen, manueller Abnahmeanleitung und Auflistung der 31 neuen Testfälle hat der Nutzer den Ladefluss mit „Ok, Genehmigt“ abgenommen. Keine separaten Einzelprotokolle der Browserprüfungen vorhanden; keine zusätzlichen manuellen Ergebnisse ableiten. 07.6.1 fachlich freigegeben; Commit dieses Ladeflusses noch ausstehend.
+- Bewusste Grenze: `getSessionVersion()` ist kein Signal. Reaktive Sitzungserkennung stützt sich auf die vorhandenen Benutzer-/Authentifizierungs-/Rollen-Signale; in den tatsächlichen Login-/Logout-Abläufen ändern diese sich. Version wird zusätzlich beim Anzeigen geprüft. Keine Änderung am globalen AuthService oder an der Speicherstrategie.
 
 Die restlichen Abschnitte bewahren den bisherigen Projektkontext. Angaben zum alten Teststand oder zu damals noch fehlendem lokalen Quellcode sind historische Übergabeinformationen; für den aktuellen Fortschritt gelten die obigen Einträge.
 
@@ -43,7 +58,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Fortsetzung: Lektion 07.6.1 – EmployeeEdit: administrative Mitarbeiterdaten laden.** Sichere ID-Konvertierung, dynamische Route, reaktive ID-Anzeige und ADMIN-Bearbeiten-Links sind umgesetzt und zum Commit freigegeben. Aktuell unabhängig bestätigt: 261/261 Tests in 18 Dateien, beide TypeScript-Prüfungen und Build erfolgreich. 07.5 ist abgeschlossen. Der HTTP-Ladefluss steht noch aus; 07.6.1 ist insgesamt noch nicht abgeschlossen.
+**Aktueller Stand: Lektion 07.6.1 ist umgesetzt, automatisiert geprüft und vom Nutzer freigegeben.** 292/292 Tests in 19 Dateien, beide TypeScript-Prüfungen und Build erfolgreich. Commit des administrativen Ladeflusses noch ausstehend. Nächste Lektion: 07.6.2 EmployeeUpdate; Nutzerziele vor Umsetzung abstimmen. 07.6.2 wurde noch nicht begonnen.
 
 ### Verbindliche Arbeitsweise für Codex
 

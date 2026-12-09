@@ -16,7 +16,7 @@ export interface EmployeeDetailResponse
 
   jobTitle: string | null;
 
-  employmentStatus: String;
+  employmentStatus: EmploymentStatus;
 }
 
 export interface EmployeeCreateRequest {

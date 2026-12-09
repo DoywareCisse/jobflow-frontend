@@ -1,4 +1,4 @@
-<section class="employee-edit-page">
+<section class="employee-edit-page" [attr.aria-busy]="state().status === 'loading'">
   <header>
     <nav aria-label="Brotkrümelnavigation">
       <a routerLink="/employees">Mitarbeiter</a> / Bearbeiten
@@ -6,9 +6,33 @@
     <h1>Mitarbeiter bearbeiten</h1>
   </header>
 
-  @if (employeeId(); as id) {
+  @if (state().status !== 'denied' && employeeId(); as id) {
     <p class="employee-id">Mitarbeiter-ID: {{ id }}</p>
-  } @else {
-    <p class="error-state" role="alert">Ungültige Mitarbeiter-ID.</p>
+  }
+
+  @let currentState = state();
+  @switch (currentState.status) {
+    @case ('denied') {
+      <p class="error-state" role="alert">Keine Berechtigung.</p>
+    }
+    @case ('invalid') {
+      <p class="error-state" role="alert">Ungültige Mitarbeiter-ID.</p>
+    }
+    @case ('loading') {
+      <p role="status">Mitarbeiterdetails werden geladen …</p>
+    }
+    @case ('error') {
+      <p class="error-state" role="alert">{{ currentState.message }}</p>
+    }
+    @case ('success') {
+      <dl class="employee-details">
+        <div><dt>Vorname</dt><dd>{{ currentState.employee.firstName }}</dd></div>
+        <div><dt>Nachname</dt><dd>{{ currentState.employee.lastName }}</dd></div>
+        <div><dt>Telefon</dt><dd>{{ currentState.employee.phone }}</dd></div>
+        <div><dt>E-Mail</dt><dd>{{ currentState.employee.email ?? '—' }}</dd></div>
+        <div><dt>Position</dt><dd>{{ currentState.employee.jobTitle ?? '—' }}</dd></div>
+        <div><dt>Status</dt><dd>{{ currentState.employee.employmentStatus === 'ACTIVE' ? 'Aktiv' : 'Inaktiv' }}</dd></div>
+      </dl>
+    }
   }
 </section>

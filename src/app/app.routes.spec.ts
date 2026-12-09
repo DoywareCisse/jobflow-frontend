@@ -101,6 +101,7 @@ describe('Application Routing', () => {
   };
 
   const employeeServiceMock = {
+    findDetailsById: vi.fn((id: number) => of({ ...TEST_EMPLOYEE_DETAILS, id })),
 
     findAll: vi.fn(() =>
 

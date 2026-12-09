@@ -1,9 +1,34 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { distinctUntilChanged, map } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 
 import { parseEmployeeRouteId } from '../../employee-route-id';
+import { EmployeeService } from '../../services/employee.service';
+import { EmployeeDetailResponse } from '../../models/employee.models';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { CurrentUser } from '../../../../core/auth/auth.models';
+import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
+
+interface EmployeeEditSession {
+  user: CurrentUser | null;
+  version: number;
+  allowed: boolean;
+}
+
+type EmployeeEditState =
+  | { status: 'loading' }
+  | { status: 'invalid' }
+  | { status: 'denied' }
+  | { status: 'success'; employee: EmployeeDetailResponse }
+  | { status: 'error'; message: string };
+
+interface EmployeeEditResult {
+  id: number | null;
+  session: EmployeeEditSession;
+  state: EmployeeEditState;
+}
 
 @Component({
   selector: 'app-employee-edit',
@@ -14,12 +39,81 @@ import { parseEmployeeRouteId } from '../../employee-route-id';
 })
 export class EmployeeEdit {
   private readonly route = inject(ActivatedRoute);
+  private readonly employeeService = inject(EmployeeService);
+  private readonly authService = inject(AuthService);
 
-  readonly employeeId = toSignal(
-    this.route.paramMap.pipe(
-      map(params => parseEmployeeRouteId(params.get('id'))),
-      distinctUntilChanged()
+  private readonly routeId$ = this.route.paramMap.pipe(
+    map(params => parseEmployeeRouteId(params.get('id'))),
+    distinctUntilChanged()
+  );
+
+  readonly employeeId = toSignal(this.routeId$, { initialValue: null });
+
+  private readonly session = computed<EmployeeEditSession>(() => ({
+    user: this.authService.currentUser(),
+    version: this.authService.getSessionVersion(),
+    allowed: this.authService.isAuthenticated() && hasAllowedRole(
+      this.authService.role(), ACCESS_POLICY.employeeManagement
+    )
+  }));
+
+  private readonly result = toSignal(
+    combineLatest([this.routeId$, toObservable(this.session)]).pipe(
+      switchMap(([id, session]) => {
+        const wrap = (state: EmployeeEditState): EmployeeEditResult => ({ id, session, state });
+
+        if (!session.allowed || !this.belongsToCurrentSession(session)) {
+          return of(wrap({ status: 'denied' }));
+        }
+        if (id === null) {
+          return of(wrap({ status: 'invalid' }));
+        }
+
+        return this.employeeService.findDetailsById(id).pipe(
+          map(employee => wrap({ status: 'success', employee })),
+          catchError((error: unknown) => of(wrap({
+            status: 'error', message: this.resolveErrorMessage(error)
+          }))),
+          startWith(wrap({ status: 'loading' }))
+        );
+      })
     ),
     { initialValue: null }
   );
+
+  readonly state = computed<EmployeeEditState>(() => {
+    if (!this.session().allowed) {
+      return { status: 'denied' };
+    }
+    if (this.employeeId() === null) {
+      return { status: 'invalid' };
+    }
+
+    const result = this.result();
+    if (result?.id === this.employeeId() && this.belongsToCurrentSession(result.session)) {
+      return result.state;
+    }
+
+    return { status: 'loading' };
+  });
+
+  private belongsToCurrentSession(session: EmployeeEditSession): boolean {
+    return session.allowed && this.authService.isAuthenticated() &&
+      hasAllowedRole(this.authService.role(), ACCESS_POLICY.employeeManagement) &&
+      session.version === this.authService.getSessionVersion() &&
+      session.user === this.authService.currentUser();
+  }
+
+  private resolveErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 0: return 'Keine Verbindung zum Server.';
+        case 401: return 'Deine Sitzung ist abgelaufen.';
+        case 403: return 'Keine Berechtigung zum Laden der Mitarbeiterdetails.';
+        case 404: return 'Mitarbeiter nicht gefunden.';
+        default: return 'Mitarbeiterdetails konnten nicht geladen werden.';
+      }
+    }
+    return 'Ein unerwarteter Fehler ist aufgetreten.';
+  }
 }
