@@ -3,12 +3,12 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subscription, switchMap } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, map, of, startWith, Subject, Subscription, switchMap } from 'rxjs';
 
 import { parseEmployeeRouteId } from '../../employee-route-id';
 import { createEmployeeForm } from '../../employee-form';
 import { EmployeeService } from '../../services/employee.service';
-import { EmployeeDetailResponse, EmployeeResponse, EmployeeUpdateRequest } from '../../models/employee.models';
+import { EmployeeDetailResponse, EmployeeResponse, EmployeeUpdateRequest, EmploymentStatus } from '../../models/employee.models';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CurrentUser } from '../../../../core/auth/auth.models';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
@@ -20,7 +20,7 @@ interface EmployeeEditSession {
 }
 
 type EmployeeEditState =
-  | { status: 'loading' }
+  | { status: 'loading'; afterStatusChange?: boolean }
   | { status: 'invalid' }
   | { status: 'denied' }
   | { status: 'success'; employee: EmployeeDetailResponse }
@@ -38,6 +38,12 @@ type SubmissionState =
   | { status: 'success'; employee: EmployeeResponse }
   | { status: 'error'; message: string };
 
+type StatusChangeState =
+  | { status: 'idle' }
+  | { status: 'confirming'; target: EmploymentStatus }
+  | { status: 'submitting'; target: EmploymentStatus }
+  | { status: 'error'; message: string };
+
 @Component({
   selector: 'app-employee-edit',
   imports: [RouterLink, ReactiveFormsModule],
@@ -51,6 +57,11 @@ export class EmployeeEdit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private saveSubscription?: Subscription;
+  private statusSubscription?: Subscription;
+  private readonly reloadDetails$ = new Subject<boolean>();
+  private readonly statusChangeResult = signal<{
+    context: EmployeeEditResult; state: StatusChangeState;
+  } | null>(null);
   private readonly submissionResult = signal<{
     context: EmployeeEditResult; state: SubmissionState;
   } | null>(null);
@@ -97,12 +108,17 @@ export class EmployeeEdit {
           return of(wrap({ status: 'invalid' }));
         }
 
-        return this.employeeService.findDetailsById(id).pipe(
+        return this.reloadDetails$.pipe(
+          startWith(false),
+          switchMap(afterStatusChange => this.employeeService.findDetailsById(id).pipe(
           map(employee => wrap({ status: 'success', employee })),
           catchError((error: unknown) => of(wrap({
-            status: 'error', message: this.resolveErrorMessage(error)
+            status: 'error', message: afterStatusChange
+              ? 'Der Beschäftigungsstatus wurde gespeichert, aber die Details konnten nicht neu geladen werden. Bitte öffne den Mitarbeiter erneut.'
+              : this.resolveErrorMessage(error)
           }))),
-          startWith(wrap({ status: 'loading' }))
+          startWith(wrap({ status: 'loading', afterStatusChange }))
+          ))
         );
       })
     ),
@@ -133,6 +149,16 @@ export class EmployeeEdit {
 
   readonly submitting = computed(() => this.submission().status === 'submitting');
 
+  readonly statusChange = computed<StatusChangeState>(() => {
+    const result = this.statusChangeResult();
+    return result && this.belongsToCurrentEdit(result.context)
+      ? result.state : { status: 'idle' };
+  });
+
+  readonly statusBusy = computed(() =>
+    this.statusChange().status === 'confirming' || this.statusChange().status === 'submitting'
+  );
+
   readonly editingSelf = computed(() =>
     this.employeeId() !== null && this.employeeId() === this.authService.currentUser()?.employeeId
   );
@@ -143,7 +169,9 @@ export class EmployeeEdit {
     effect(() => {
       const state = this.state();
       this.saveSubscription?.unsubscribe();
+      this.statusSubscription?.unsubscribe();
       this.submissionResult.set(null);
+      this.statusChangeResult.set(null);
       if (state.status !== 'success') {
         this.employeeForm.reset(undefined, { emitEvent: false });
         this.employeeForm.disable({ emitEvent: false });
@@ -167,7 +195,7 @@ export class EmployeeEdit {
     const context = this.result();
     if (!context || context.state.status !== 'success' ||
         !this.belongsToCurrentEdit(context) || this.employeeForm.disabled ||
-        this.submitting() || this.submission().status === 'success') {
+        this.submitting() || this.statusBusy() || this.submission().status === 'success') {
       return;
     }
     this.employeeForm.markAllAsTouched();
@@ -213,6 +241,79 @@ export class EmployeeEdit {
           } });
         }
       });
+  }
+
+  requestStatusChange(): void {
+    const context = this.result();
+    if (!context || context.state.status !== 'success' || context.id === null ||
+        !this.belongsToCurrentEdit(context) || this.employeeForm.disabled ||
+        this.employeeForm.dirty || this.submitting() || this.statusBusy() ||
+        this.submission().status === 'success') {
+      return;
+    }
+    const target = context.state.employee.employmentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    this.statusChangeResult.set({ context, state: { status: 'confirming', target } });
+    this.employeeForm.disable({ emitEvent: false });
+  }
+
+  cancelStatusChange(): void {
+    const pending = this.statusChangeResult();
+    if (!pending || pending.state.status !== 'confirming' || !this.belongsToCurrentEdit(pending.context)) {
+      return;
+    }
+    this.statusChangeResult.set(null);
+    this.employeeForm.enable({ emitEvent: false });
+  }
+
+  confirmStatusChange(): void {
+    const pending = this.statusChangeResult();
+    if (!pending || pending.state.status !== 'confirming' ||
+        !this.belongsToCurrentEdit(pending.context) || pending.context.id === null ||
+        this.employeeForm.dirty || this.submitting()) {
+      return;
+    }
+    const { context } = pending;
+    const target = pending.state.target;
+    const editingSelf = this.editingSelf();
+    this.statusChangeResult.set({ context, state: { status: 'submitting', target } });
+
+    this.statusSubscription = this.employeeService.updateStatus(pending.context.id, {
+      employmentStatus: target
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        if (!this.belongsToCurrentEdit(context)) {
+          return;
+        }
+        if (editingSelf) {
+          this.authService.logout();
+          return;
+        }
+        this.reloadDetails$.next(true);
+      },
+      error: (error: unknown) => {
+        if (!this.belongsToCurrentEdit(context)) {
+          return;
+        }
+        this.employeeForm.enable({ emitEvent: false });
+        this.statusChangeResult.set({ context, state: {
+          status: 'error', message: this.resolveStatusErrorMessage(error)
+        } });
+      }
+    });
+  }
+
+  private resolveStatusErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 400: return 'Ungültige Statusänderung. Bitte lade die Mitarbeiterdaten erneut.';
+        case 401: return 'Deine Sitzung ist abgelaufen.';
+        case 403: return 'Keine Berechtigung zum Ändern des Beschäftigungsstatus.';
+        case 404: return 'Mitarbeiter nicht gefunden. Bitte überprüfe die Mitarbeiterliste.';
+        case 409: return 'Der Beschäftigungsstatus konnte wegen eines Konflikts nicht geändert werden. Bitte lade die Mitarbeiterdaten erneut.';
+        case 0: return 'Keine Verbindung zum Server. Bitte prüfe den gespeicherten Beschäftigungsstatus vor einem erneuten Versuch.';
+      }
+    }
+    return 'Der Beschäftigungsstatus konnte nicht sicher geändert werden. Bitte prüfe den gespeicherten Status vor einem erneuten Versuch.';
   }
 
   private belongsToCurrentEdit(context: EmployeeEditResult): boolean {

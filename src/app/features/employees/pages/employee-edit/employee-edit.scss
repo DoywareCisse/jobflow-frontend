@@ -102,6 +102,25 @@ button:disabled {
   color: #166534;
 }
 
+.status-panel {
+  margin: 24px 0;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.status-panel h2 {
+  font-size: 1.1rem;
+}
+
+.status-confirmation button {
+  margin: 4px 8px 4px 0;
+}
+
+.cancel-status {
+  color: #334155;
+  background: #e2e8f0;
+}
+
 input:focus-visible, button:focus-visible, a:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;

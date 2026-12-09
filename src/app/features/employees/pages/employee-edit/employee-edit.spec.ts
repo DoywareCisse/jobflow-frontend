@@ -529,6 +529,301 @@ describe('EmployeeEdit loading', () => {
     expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
   });
 
+  function loadOtherEmployee(): void {
+    user.set({ ...TEST_CURRENT_USER, employeeId: 1 });
+    loadEmployee();
+  }
+
+  function click(selector: string): void {
+    element().querySelector<HTMLButtonElement>(selector)!.click();
+    render();
+  }
+
+  it('ET01 should require confirmation and allow cancellation without PATCH', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    expect(element().querySelector('.status-confirmation')?.textContent).toContain('Inaktiv');
+    expect(input('firstName').disabled).toBe(true);
+    expect(element().querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+    http.expectNone(() => true);
+    click('.cancel-status');
+    expect(element().querySelector('.status-confirmation')).toBeNull();
+    expect(input('firstName').disabled).toBe(false);
+    http.expectNone(() => true);
+  });
+
+  it('ET02 should PATCH only the target status and reload server details before displaying it', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    const patch = http.expectOne('/api/employees/42/status');
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.body).toEqual({ employmentStatus: 'INACTIVE' });
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Aktiv');
+    http.expectNone('/api/admin/employees/42');
+    patch.flush({ data: TEST_EMPLOYEE });
+    const get = http.expectOne('/api/admin/employees/42');
+    expect(get.request.method).toBe('GET');
+    render();
+    expect(element().querySelector('form')).toBeNull();
+    expect(element().querySelector('[role="status"]')?.textContent).toContain('gespeichert');
+    get.flush({ data: { ...TEST_EMPLOYEE_DETAILS, employmentStatus: 'INACTIVE' } });
+    render();
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Inaktiv');
+    expect(element().querySelector('.change-status')?.textContent).toContain('Auf Aktiv setzen');
+    expect(fixture.componentInstance.employeeForm.enabled).toBe(true);
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('ET03 should activate an inactive employee using PATCH', () => {
+    user.set({ ...TEST_CURRENT_USER, employeeId: 1 });
+    render();
+    http.expectOne('/api/admin/employees/42').flush({ data: {
+      ...TEST_EMPLOYEE_DETAILS, employmentStatus: 'INACTIVE'
+    } });
+    render();
+    click('.change-status');
+    click('.confirm-status');
+    const patch = http.expectOne('/api/employees/42/status');
+    expect(patch.request.body).toEqual({ employmentStatus: 'ACTIVE' });
+    patch.flush({ data: TEST_EMPLOYEE });
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Aktiv');
+  });
+
+  it('ET04 should trust the refreshed status instead of assuming the requested value', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').flush({ data: TEST_EMPLOYEE });
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Aktiv');
+    expect(element().querySelector('.change-status')?.textContent).toContain('Auf Inaktiv setzen');
+  });
+
+  it('ET05 should prevent duplicate PATCH and concurrent PUT', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    fixture.componentInstance.onSubmit();
+    click('.confirm-status');
+    const patch = http.expectOne('/api/employees/42/status');
+    fixture.componentInstance.confirmStatusChange();
+    fixture.componentInstance.requestStatusChange();
+    fixture.componentInstance.cancelStatusChange();
+    fixture.componentInstance.onSubmit();
+    http.expectNone(() => true);
+    expect(fixture.componentInstance.statusChange().status).toBe('submitting');
+    expect(input('firstName').disabled).toBe(true);
+    patch.flush({ data: TEST_EMPLOYEE });
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+  });
+
+  it('ET06 should block status changes when a draft is dirty without discarding it', () => {
+    loadOtherEmployee();
+    enter('firstName', 'Unsaved');
+    expect(element().querySelector<HTMLButtonElement>('.change-status')?.disabled).toBe(true);
+    fixture.componentInstance.requestStatusChange();
+    fixture.componentInstance.confirmStatusChange();
+    expect(fixture.componentInstance.statusChange().status).toBe('idle');
+    expect(input('firstName').value).toBe('Unsaved');
+    http.expectNone(() => true);
+  });
+
+  it('ET07 should prevent opening status confirmation during a PUT', () => {
+    loadOtherEmployee();
+    submit();
+    const put = http.expectOne('/api/employees/42');
+    fixture.componentInstance.requestStatusChange();
+    fixture.componentInstance.confirmStatusChange();
+    http.expectNone('/api/employees/42/status');
+    expect(fixture.componentInstance.statusChange().status).toBe('idle');
+    put.flush({ data: TEST_EMPLOYEE });
+  });
+
+  it.each([
+    [400, 'Ungültige Statusänderung'], [401, 'Sitzung ist abgelaufen'],
+    [403, 'Keine Berechtigung'], [404, 'Mitarbeiter nicht gefunden'],
+    [409, 'Konflikt'], [500, 'nicht sicher geändert']
+  ] as const)('ET08 should display HTTP %s without optimistic status or automatic retry', (status, message) => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').flush({}, { status, statusText: 'Test error' });
+    render();
+    expect(element().querySelector('.status-error')?.textContent).toContain(message);
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Aktiv');
+    expect(input('firstName').disabled).toBe(false);
+    expect(logout).not.toHaveBeenCalled();
+    http.expectNone(() => true);
+  });
+
+  it('ET09 should report uncertain status persistence after a network error', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').error(new ProgressEvent('error'));
+    render();
+    expect(element().querySelector('.status-error')?.textContent).toContain('Keine Verbindung');
+    expect(element().querySelector('.status-error')?.textContent).toContain('vor einem erneuten Versuch');
+    http.expectNone(() => true);
+  });
+
+  it('ET10 should distinguish confirmed PATCH from a failed detail refresh', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').flush({ data: TEST_EMPLOYEE });
+    http.expectOne('/api/admin/employees/42').flush({}, { status: 500, statusText: 'Error' });
+    render();
+    expect(element().querySelector('[role="alert"]')?.textContent).toContain('wurde gespeichert');
+    expect(element().querySelector('[role="alert"]')?.textContent).toContain('nicht neu geladen');
+    expect(element().querySelector('form')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it.each<UserRole>(['MANAGER', 'EMPLOYEE', 'ACCOUNTING', 'CUSTOMER'])(
+    'ET11 should prevent confirmation after permission changes to %s', selected => {
+      loadOtherEmployee();
+      click('.change-status');
+      role.set(selected);
+      fixture.componentInstance.confirmStatusChange();
+      http.expectNone(() => true);
+      render();
+      expect(element().querySelector('.status-panel')).toBeNull();
+    }
+  );
+
+  it('ET12 should prevent status actions before loading and after logout', () => {
+    fixture.componentInstance.requestStatusChange();
+    fixture.componentInstance.confirmStatusChange();
+    http.expectNone(() => true);
+    loadOtherEmployee();
+    click('.change-status');
+    logout();
+    fixture.componentInstance.confirmStatusChange();
+    http.expectNone(() => true);
+    render();
+    expect(element().querySelector('.status-panel')).toBeNull();
+  });
+
+  it('ET13 should cancel PATCH on route changes and not carry its result to another employee', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    const patch = http.expectOne('/api/employees/42/status');
+    navigate('43');
+    expect(patch.cancelled).toBe(true);
+    http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+    render();
+    expect(fixture.componentInstance.statusChange().status).toBe('idle');
+    expect(element().querySelector('.status-confirmation')).toBeNull();
+  });
+
+  it('ET14 should cancel PATCH on component destruction', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    const patch = http.expectOne('/api/employees/42/status');
+    fixture.destroy();
+    expect(patch.cancelled).toBe(true);
+  });
+
+  it.each(['logout', 'permission', 'identity'])(
+    'ET15 should cancel PATCH after %s changes', change => {
+      loadOtherEmployee();
+      click('.change-status');
+      click('.confirm-status');
+      const patch = http.expectOne('/api/employees/42/status');
+      if (change === 'logout') { logout(); }
+      else if (change === 'permission') { role.set('MANAGER'); }
+      else { version++; user.set({ ...TEST_CURRENT_USER, accountId: 2, employeeId: 1 }); }
+      render();
+      expect(patch.cancelled).toBe(true);
+      expect(fixture.componentInstance.statusChange().status).toBe('idle');
+      if (change === 'identity') {
+        http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+      }
+    }
+  );
+
+  it.each(['success', 'error'])(
+    'ET16 should ignore an old session PATCH %s before effects run', outcome => {
+      loadEmployee();
+      click('.change-status');
+      click('.confirm-status');
+      const patch = http.expectOne('/api/employees/42/status');
+      version++;
+      user.set({ ...TEST_CURRENT_USER, accountId: 2 });
+      if (outcome === 'success') { patch.flush({ data: TEST_EMPLOYEE }); }
+      else { patch.flush({}, { status: 409, statusText: 'Conflict' }); }
+      expect(fixture.componentInstance.statusChange().status).toBe('idle');
+      expect(logout).not.toHaveBeenCalled();
+      render();
+      http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+      render();
+      expect(element().querySelector('.status-error')).toBeNull();
+      http.expectNone(() => true);
+    }
+  );
+
+  it('ET17 should warn and log out after a confirmed self status change without a detail GET', () => {
+    loadEmployee();
+    click('.change-status');
+    expect(element().querySelector('.status-confirmation')?.textContent).toContain('abgemeldet');
+    expect(element().querySelector('.status-confirmation')?.textContent).toContain('keine erneute Anmeldung');
+    click('.confirm-status');
+    expect(logout).not.toHaveBeenCalled();
+    http.expectOne('/api/employees/42/status').flush({ data: TEST_EMPLOYEE });
+    expect(logout).toHaveBeenCalledTimes(1);
+    http.expectNone('/api/admin/employees/42');
+    render();
+    expect(element().querySelector('form')).toBeNull();
+  });
+
+  it('ET18 should keep the current session after a failed self status change', () => {
+    loadEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').flush({}, { status: 409, statusText: 'Conflict' });
+    render();
+    expect(logout).not.toHaveBeenCalled();
+    expect(element().querySelector('.status-error')).not.toBeNull();
+  });
+
+  it('ET19 should cancel a stale detail refresh when the route changes', () => {
+    loadOtherEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').flush({ data: TEST_EMPLOYEE });
+    const get = http.expectOne('/api/admin/employees/42');
+    navigate('43');
+    expect(get.cancelled).toBe(true);
+    http.expectOne('/api/admin/employees/43').flush({}, { status: 500, statusText: 'Error' });
+    render();
+    expect(element().querySelector('[role="alert"]')?.textContent).not.toContain('wurde gespeichert');
+  });
+
+  it.each(['success', 'error'])(
+    'ET20 should ignore a stale route PATCH %s before effects run', outcome => {
+      loadEmployee();
+      click('.change-status');
+      click('.confirm-status');
+      const patch = http.expectOne('/api/employees/42/status');
+      params.next(convertToParamMap({ id: '43' }));
+      if (outcome === 'success') { patch.flush({ data: TEST_EMPLOYEE }); }
+      else { patch.flush({}, { status: 500, statusText: 'Error' }); }
+      expect(logout).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.statusChange().status).toBe('idle');
+      render();
+      http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+      render();
+      expect(element().querySelector('.status-error')).toBeNull();
+      http.expectNone(() => true);
+    }
+  );
+
   it('EE01 should load administrative details with GET and display loading first', () => {
     render();
     expect(element().querySelector('[role="status"]')?.textContent).toContain('werden geladen');

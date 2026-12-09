@@ -1,4 +1,4 @@
-<section class="employee-edit-page" [attr.aria-busy]="state().status === 'loading' || submitting()">
+<section class="employee-edit-page" [attr.aria-busy]="state().status === 'loading' || submitting() || statusChange().status === 'submitting'">
   <header>
     <nav aria-label="Brotkrümelnavigation">
       <a routerLink="/employees">Mitarbeiter</a> / Bearbeiten
@@ -19,7 +19,7 @@
       <p class="error-state" role="alert">Ungültige Mitarbeiter-ID.</p>
     }
     @case ('loading') {
-      <p role="status">Mitarbeiterdetails werden geladen …</p>
+      <p role="status">{{ currentState.afterStatusChange ? 'Beschäftigungsstatus gespeichert. Mitarbeiterdetails werden neu geladen …' : 'Mitarbeiterdetails werden geladen …' }}</p>
     }
     @case ('error') {
       <p class="error-state" role="alert">{{ currentState.message }}</p>
@@ -64,6 +64,34 @@
           }
         </div>
         <p class="employment-status">Beschäftigungsstatus: {{ currentState.employee.employmentStatus === 'ACTIVE' ? 'Aktiv' : 'Inaktiv' }}</p>
+        <section class="status-panel" aria-labelledby="employment-status-heading">
+          <h2 id="employment-status-heading">Beschäftigungsstatus ändern</h2>
+          <p>Der Beschäftigungsstatus ist vom Benutzerkonto-Status getrennt. Eine Änderung beendet bestehende Sitzungen eines verknüpften Kontos.</p>
+          @let change = statusChange();
+          @if (change.status === 'confirming') {
+            <div class="status-confirmation" role="group" aria-labelledby="status-confirmation-heading">
+              <h3 id="status-confirmation-heading">Statusänderung bestätigen</h3>
+              <p>{{ currentState.employee.firstName }} {{ currentState.employee.lastName }} auf „{{ change.target === 'ACTIVE' ? 'Aktiv' : 'Inaktiv' }}“ setzen?</p>
+              @if (editingSelf()) {
+                <p>Du änderst deinen eigenen Status und wirst nach erfolgreicher Änderung abgemeldet. Mit inaktivem Beschäftigungsstatus ist keine erneute Anmeldung möglich.</p>
+              }
+              <button type="button" class="confirm-status" (click)="confirmStatusChange()">Statusänderung bestätigen</button>
+              <button type="button" class="cancel-status" (click)="cancelStatusChange()">Zurück</button>
+            </div>
+          } @else if (change.status === 'submitting') {
+            <p role="status">Beschäftigungsstatus wird geändert …</p>
+          } @else {
+            <button type="button" class="change-status" [disabled]="submitting() || employeeForm.dirty" (click)="requestStatusChange()">
+              {{ currentState.employee.employmentStatus === 'ACTIVE' ? 'Auf Inaktiv setzen' : 'Auf Aktiv setzen' }}
+            </button>
+            @if (change.status === 'error') {
+              <p class="error-state status-error" role="alert">{{ change.message }}</p>
+            }
+            @if (employeeForm.dirty) {
+              <p>Bitte speichere deine Änderungen oder öffne den Mitarbeiter erneut, bevor du den Beschäftigungsstatus änderst.</p>
+            }
+          }
+        </section>
         <p class="field-hint">* Pflichtfelder</p>
         @if (saveState.status === 'error') {
           <p class="error-state save-error" role="alert">{{ saveState.message }}</p>
@@ -72,10 +100,10 @@
           <p role="status">Änderungen werden gespeichert …</p>
         }
         <footer>
-          @if (!submitting()) {
+          @if (!submitting() && !statusBusy()) {
             <a routerLink="/employees">Abbrechen</a>
           }
-          <button type="submit" [disabled]="submitting()">
+          <button type="submit" [disabled]="submitting() || statusBusy()">
             {{ submitting() ? 'Wird gespeichert …' : 'Änderungen speichern' }}
           </button>
         </footer>
