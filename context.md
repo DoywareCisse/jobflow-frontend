@@ -1,0 +1,406 @@
+# JobFlow – Frontend-Kontext für Codex
+
+Stand: 9. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
+
+## Aktueller Übergabestand und laufende Pflege
+
+Diese Datei liegt im Frontend-Projekt und ist der laufend gepflegte Projektkontext. Die ursprüngliche Übergabe aus Downloads wurde übernommen; die historische Backend-Anlage bleibt als Hintergrund erhalten. Quellcode und tatsächlich ausgeführte Prüfungen bleiben maßgeblich.
+
+Nach jeder Änderung den Implementierungsstand, die ausgeführten Prüfungen und offene Punkte aktualisieren. Nach der Nutzerabnahme den Abnahmestand ergänzen. Implementiert, automatisiert geprüft und manuell abgenommen getrennt dokumentieren. Bei Dokumentationsänderungen genügt eine inhaltliche Prüfung; keine neuen Testergebnisse behaupten. Keine Secrets oder echten personenbezogenen Daten aufnehmen.
+
+### 07.6.1 – bisher umgesetzt und abgenommen
+
+- `employee-route-id.ts`: `parseEmployeeRouteId(string | null): number | null` akzeptiert ausschließlich Dezimalziffern und positive sichere Ganzzahlen. Führende Nullen sind erlaubt. Fehlende Werte, Leerzeichen, Vorzeichen, Null, Dezimal-/Exponential-/Hexadezimalschreibweise und unsichere Zahlen werden abgelehnt. 23 Testfälle.
+- Dynamische Lazy-Route `/employees/:id/edit`, nach der statischen `create`-Route. Autorisierung über den bestehenden `roleGuard` und `ACCESS_POLICY.employeeManagement`; kein neuer Guard.
+- Neue OnPush-Komponente `EmployeeEdit` mit TS/HTML/SCSS. `ActivatedRoute.paramMap` → `map(parseEmployeeRouteId)` → `distinctUntilChanged()` → `toSignal(..., { initialValue: null })`. Tatsächlicher Code verwendet im `map` den Zugriff `params.get('id')`. Anzeige der ID oder „Ungültige Mitarbeiter-ID.“; noch kein HTTP-Abruf und kein Formular.
+- Parameterwechsel aktualisieren die ID auch bei wiederverwendeter Komponenteninstanz. `toSignal` übernimmt das Subscription-Cleanup.
+- EmployeeList: `canEditEmployee` prüft Authentifizierung und `employeeManagement`. Nur ADMIN sieht die Aktionsspalte und pro Zeile einen Bearbeiten-Link mit `[routerLink]="['/employees', employee.id, 'edit']"`. Zugänglicher Linkname enthält den Mitarbeiternamen.
+- Tests prüfen sichere IDs, ADMIN-Zugriff, Ablehnung aller anderen Rollen und anonymer Nutzer, Komponentenwiederverwendung, gültige/ungültige Parameterwechsel, zeilenbezogene Links und Ausblenden nach Logout. Ein Router-Harness-Klicktest prüft Navigation von der Liste zur Edit-Seite bei erhaltener Sitzung.
+
+### Verifizierter Stand am 9. Dezember 2026
+
+- Baseline vor 07.6.1: 226/226 Tests in 17 Dateien unabhängig ausgeführt und erfolgreich.
+- Nach ID-Prüfung: 249/249 Tests in 18 Dateien erfolgreich.
+- Nach dynamischer Route: 256/256 Tests erfolgreich.
+- Nach Bearbeiten-Links und Klicktest: **261/261 Tests in 18 Dateien erfolgreich**; beide TypeScript-Prüfungen (`tsconfig.app.json`, `tsconfig.spec.json`) und Produktionsbuild erfolgreich. `git diff --check` ohne Whitespace-Fehler.
+- Der Angular-Compiler scheiterte beim ersten Baseline-Lauf an Sandbox-Dateirechten. Erneute Ausführung mit Genehmigung außerhalb der Sandbox war erfolgreich; das war kein fachlicher Testfehler.
+- Nutzer hat den zuletzt beschriebenen Stand zum Commit freigegeben („super wir können commiten“). Keine getrennten Einzelprotokolle aller manuellen Rollenprüfungen vorhanden. Für diese Teilschritte wurden keine Mutationsexperimente ausgeführt.
+- Commit im Repository bestätigt: `1687825 Add admin-only employee edit route and navigation links`. Arbeitsbaum vor Anlage dieser Kontextdatei sauber. Keine automatischen Commits durch den Agenten.
+
+### Erkenntnis zur manuellen Abnahme
+
+Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-Eingabe in der Adresszeile, Reload oder ein neuer Tab starten die Anwendung neu und führen ohne Sitzung zu `/login`. Die erste manuelle Anleitung zum direkten Öffnen der Edit-URL war deshalb unvollständig. Nach dem Login innerhalb der Anwendung über Mitarbeiterliste → Bearbeiten navigieren; `RouterLink` erhält die Sitzung. Dieses Verhalten nicht durch ungefragte Token-Persistenz ändern.
+
+### Nächster kleiner Implementierungsschritt
+
+Administrativen Ladefluss in `EmployeeEdit` ergänzen: gültige ID → `findDetailsById(id)` über `switchMap`; ungültige IDs ohne Request behandeln. Loading/Fehler/404/Erfolg anzeigen, alte Daten sofort ausblenden und schnelle Parameterwechsel, Sessionwechsel, Berechtigungsänderung und Destroy absichern. Fehler innerhalb des inneren Streams behandeln, damit spätere Parameterwechsel weiterhin funktionieren. Noch kein PUT/PATCH/DELETE.
+
+Die restlichen Abschnitte bewahren den bisherigen Projektkontext. Angaben zum alten Teststand oder zu damals noch fehlendem lokalen Quellcode sind historische Übergabeinformationen; für den aktuellen Fortschritt gelten die obigen Einträge.
+
+## 1. Auftrag und aktueller Stand
+
+JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Senegal. Backend: Java 21, Spring Boot 3.5.14, PostgreSQL, Maven Wrapper, Flyway V1–V18. Frontend: Angular Standalone, TypeScript, SCSS, Signals, RxJS, Reactive Forms, Vitest. Ziel ist eine responsive Mitarbeiteranwendung, später auch ein zentraler Kiosk-Arbeitsplatz.
+
+Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
+
+**Fortsetzung: Lektion 07.6.1 – EmployeeEdit: administrative Mitarbeiterdaten laden.** Sichere ID-Konvertierung, dynamische Route, reaktive ID-Anzeige und ADMIN-Bearbeiten-Links sind umgesetzt und zum Commit freigegeben. Aktuell unabhängig bestätigt: 261/261 Tests in 18 Dateien, beide TypeScript-Prüfungen und Build erfolgreich. 07.5 ist abgeschlossen. Der HTTP-Ladefluss steht noch aus; 07.6.1 ist insgesamt noch nicht abgeschlossen.
+
+### Verbindliche Arbeitsweise für Codex
+
+- Zuerst tatsächliches Repository, git status, package.json, angular.json, tsconfig, aktuelle Dateien und Tests lesen. Dieser Kontext ist eine Übergabe, kein Ersatz für den Quellcode. Die letzten hochgeladenen Archive sind älter als 07.5. Lokale Implementierung hat Vorrang; Abweichungen transparent melden.
+- Keine bestehenden Nutzeränderungen überschreiben, keine veröffentlichten Flyway-Migrationen ändern, keine unnötigen Abhängigkeiten oder Frameworkwechsel. Keine destruktiven Datenbankaktionen.
+- Vor Änderungen Baseline prüfen; danach fokussierte Tests, vollständige Regression, beide TypeScript-Prüfungen und Build. Testanzahl nicht mit Coverage verwechseln.
+- Bei Fehlern Ursache ermitteln statt Assertions abzuschwächen. Mutationen einzeln durchführen und Originalcode wiederherstellen. Keine automatischen Commits ohne Abstimmung.
+- Bestehende Architektur und Namenskonventionen beibehalten. Insbesondere `auth.service.ts` (nicht `auth.ts`).
+
+## 2. Entwicklungsumgebung
+
+Windows PowerShell, Angular CLI, Node beim Nutzer zuletzt v26.13.1, npm 12.2.3. Älterer Frontend-Archivstand: Angular/CLI/build 22.3.0, RxJS 7.8.2, TypeScript ~6.0.2, Vitest 5.1.2, jsdom 31.0.1; tatsächliche Versionen aus package-lock.json prüfen. Testbuilder @angular/build:unit-test. Backend lokal Port 8080, Angular 4200. Relative API-URLs; `proxy.conf.json`: `{ "/api/**": { "target": "http://localhost:8080", "secure": false } }`.
+
+```powershell
+ng serve --proxy-config proxy.conf.json
+ng test --include="**/employee-create.spec.ts" --watch=false
+ng test --watch=false
+npx tsc --noEmit -p tsconfig.app.json
+npx tsc --noEmit -p tsconfig.spec.json
+ng build
+# Backend
+.\mvnw.cmd test
+```
+
+## 3. Frontend-Struktur (vereinbarter Stand)
+
+```text
+src/app/
+  app.ts / app.html / app.scss / app.spec.ts
+  app.config.ts
+  app.routes.ts / app.routes.spec.ts
+  app-session.spec.ts / app-security.spec.ts
+  core/auth/
+    auth.service.ts / auth.spec.ts (aktuellen Testdateinamen prüfen)
+    auth.models.ts
+    auth-interceptor.ts / auth-interceptor.spec.ts
+    auth-guard.ts / guest-guard.ts / role-guard.ts (+ Tests)
+    access-policy.ts (+ Tests)
+    testing/auth.fixtures.ts
+  shared/models/
+    api-response.ts
+    page-response.ts
+  features/employees/
+    employees.routes.ts
+    models/employee.models.ts
+    services/employee.service.ts / employee.service.spec.ts
+    testing/employee.fixtures.ts
+    pages/employee-list/ (ts, html, scss, spec.ts)
+    pages/employee-create/ (ts, html, scss, spec.ts)
+  features/accounts/ (lazy routes, AccountList placeholder)
+  [Login, ApplicationLayout, Dashboard: tatsächliche Pfade im Repository prüfen]
+```
+
+Standalone Components, `inject()`, `ChangeDetectionStrategy.OnPush` bei neuen Fachkomponenten, `@if`/`@for`, Signals für UI-Zustand, RxJS für HTTP. Keine NgRx-Einführung, kein globaler Employee-Cache. `app.config.ts`: provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor])), provideBrowserGlobalErrorListeners().
+
+## 4. Authentifizierung und Autorisierung (07.1)
+
+```ts
+export interface LoginRequest { loginPhone: string; password: string; }
+export interface LoginResponse { token: string; }
+export type AccountType = 'EMPLOYEE' | 'CUSTOMER';
+export type UserRole = 'ADMIN' | 'MANAGER' | 'ACCOUNTING' | 'EMPLOYEE' | 'CUSTOMER';
+export interface CurrentUser {
+  accountId: number; employeeId: number | null; customerId: number | null;
+  accountType: AccountType; firstName: string; lastName: string;
+  role: UserRole; permissions: string[];
+}
+```
+
+Login: POST `/api/auth/login` mit lokaler Telefonnummer (9 Ziffern, beginnt mit 7) und Passwort, Antwort data.token. Anschließend GET `/api/auth/me` mit JWT; erst nach erfolgreicher Identitätsabfrage vollständig authentifiziert. `CurrentUser` nullable IDs werden explizit serialisiert. JWT enthält keine Rolle; Rolle aus /me, nicht aus Token ableiten. JWT nur im Arbeitsspeicher, kein localStorage/sessionStorage; Browser-Reload bedeutet Logout. Keine automatische Wiederanmeldung oder Token-Refresh.
+
+AuthService providedIn root: private Signals tokenState, currentUserState, authenticatingState; readonly token, currentUser, isAuthenticating; computed isAuthenticated, role, permissions. `isAuthenticated = computed(() => this.tokenState() !== null && this.currentUserState() !== null)`. **Wichtig:** ältere separat hochgeladene auth.service.ts enthält eine absichtliche JWT-only-Testmutation; diese NICHT übernehmen. Login via defer, Schutz vor parallelem Login und Login bei bestehender Sitzung, sessionVersion erhöhen, POST → tap token → switchMap GET me → map data → tap user; catchError löscht aktuelle Sitzung, takeUntil(loginCancelled$), finalize nur für aktuelle Version. logout erhöht Version, löscht Token/User, setzt authenticating false und emittiert loginCancelled$. `getSessionVersion(): number` liefert lokale Sitzungsnummer (nicht Backend-Claim).
+
+Interceptor: nur relative `/api/` Requests mit Token, außer `/api/auth/login` und `/api/auth/customers/login`. Authorization Bearer ergänzen. Token und Session-Version bei Request erfassen. HTTP 401 führt nur bei gleicher aktueller Sitzung und nicht während GET /me der Login-Initialisierung zum Logout. Fehler unverändert weiterreichen. 403 ist kein Logout. Alte 401 dürfen neue Sitzung auch bei identischem JWT nicht beenden.
+
+```ts
+export const ACCESS_POLICY = {
+  employees: ['ADMIN', 'MANAGER', 'EMPLOYEE'],
+  accounts: ['ADMIN'],
+  employeeManagement: ['ADMIN']
+} as const satisfies Record<string, readonly UserRole[]>;
+export function hasAllowedRole(role: UserRole | null, allowedRoles: readonly UserRole[]): boolean {
+  return role !== null && allowedRoles.includes(role);
+}
+```
+
+Routing: `/login` guestGuard; ApplicationLayout unter path '' mit authGuard und canActivateChild authGuard; default redirect dashboard; dashboard lazy; employees lazy routes mit roleGuard/data.roles employees; accounts analog accounts; wildcard redirect ''. roleGuard: nicht authentifiziert → /login; fehlende/leere Rollenliste oder unzulässige Rolle → /dashboard; sonst true. Dashboard ist allgemeiner authentifizierter Platzhalter. Layout zeigt Name, Rolle, Logout und rollenabhängige Links. Root App effect navigiert bei Logout zum Login. Backend bleibt tatsächliche Sicherheitsgrenze. Frontend-Rollenchecks sind UX und Defense-in-depth, keine Autorisierungsgarantie.
+
+Login Reactive Form: loginPhone required/pattern /^7\d{8}$/, password required/minLength(8); loading guard, Erfolg begrüßt Nutzer und navigiert dashboard replaceUrl, Fehler 400/401/403/429/0/default, finalize loading false, abgebrochene Anmeldung behandeln. Passwort nach Erfolg zurücksetzen.
+
+## 5. Employee API und Modelle (07.2)
+
+```ts
+export interface ApiResponse<T> { data: T; }
+export interface PageResponse<T> {
+  content: T[]; number: number; size: number; totalElements: number;
+  totalPages: number; numberOfElements: number; first: boolean; last: boolean; empty: boolean;
+}
+export type EmploymentStatus = 'ACTIVE' | 'INACTIVE';
+export interface EmployeeResponse { id: number; firstName: string; lastName: string; phone: string; }
+export interface EmployeeDetailResponse extends EmployeeResponse {
+  email: string | null; jobTitle: string | null; employmentStatus: EmploymentStatus;
+}
+export interface EmployeeCreateRequest {
+  firstName: string; lastName: string; phone: string; email: string | null; jobTitle: string | null;
+}
+export interface EmployeeUpdateRequest {
+  firstName: string; lastName: string; phone: string; email: string | null; jobTitle: string | null;
+}
+export interface EmploymentStatusUpdateRequest { employmentStatus: EmploymentStatus; }
+```
+
+ApiResponse bewusst minimal; Backend liefert zusätzlich status, message, timestamp, bei Fehlern ggf. errors (Feld→Meldung), data kann bei Fehler fehlen. Spring Page enthält zusätzlich pageable und sort, Frontend ignoriert diese bewusst. Reale Postman-Antworten bestätigten alle neun Page-Felder sowie explizit email:null und jobTitle:null (Detail ID 4, ACTIVE). INACTIVE ist definierter Enum-Wert, nicht aus dieser Antwort beobachtet. TypeScript-Interfaces validieren JSON nicht zur Laufzeit. IDs als number setzen sichere JS-Integer voraus.
+
+| ID | Methode / Pfad | Service-Methode | data-Typ | Rolle |
+|---|---|---|---|---|
+| EMP-API-01 | POST /api/employees | create(request) | EmployeeResponse | ADMIN |
+| 02 | GET /api/employees?page=0&size=20 | findAll(page=0,size=20) | PageResponse<EmployeeResponse> | ADMIN/MANAGER/EMPLOYEE |
+| 03 | GET /api/employees/{id} | findById(id) | EmployeeResponse | dieselben |
+| 04 | PUT /api/employees/{id} | update(id,request) | EmployeeResponse | ADMIN |
+| 05 | PATCH /api/employees/{id}/status | updateStatus(id,request) | EmployeeResponse | ADMIN |
+| 06 | DELETE /api/employees/{id} | archive(id) | string "OK" | ADMIN |
+| 07 | GET /api/employees/search?q=... | search(query) | EmployeeResponse[] | ADMIN/MANAGER/EMPLOYEE |
+| 08 | GET /api/admin/employees?page=0&size=20 | findAllDetails(page=0,size=20) | PageResponse<EmployeeDetailResponse> | ADMIN |
+| 09 | GET /api/admin/employees/{id} | findDetailsById(id) | EmployeeDetailResponse | ADMIN |
+
+Alle erfolgreichen Employee-Operationen HTTP 200, auch POST. Seite nullbasiert, size 1–100, Standard 20, sort id ASC. Admin-Detaildaten nur über Admin-Endpunkte. Kein Admin-Suchendpoint. Suche unpaginiert; Backend sucht Vorname/Nachname/E-Mail (case-insensitive) und Telefonnummer, keine archivierten Datensätze. Nicht aus normalen Suchresultaten administrative Details erfinden.
+
+Create/Update: Namen NotBlank, 2–255 Zeichen; phone /^7\d{8}$/ lokal; email optional Email/max255; jobTitle optional max255. Antwort phone +221 plus lokale Nummer. PUT ersetzt alle Felder einschließlich nullable Werte, kein Partial. Backend normalisiert Namen/E-Mail und Telefonnummer; Create initial ACTIVE. Kein accountId, role, password, id oder employmentStatus im Create-Request. POST/PUT/PATCH liefern nur Basisdaten; bei Bedarf Admin-Details neu laden.
+
+HTTP 400 Validierung, 401 ungültige Sitzung, 403 fehlende Berechtigung, 404 nicht gefunden, 409 Konflikt/Duplikat, 500 unerwarteter Fehler, 0 clientseitiger Netzwerkfehler. Duplikate auch gegenüber archivierten Identitäten möglich; Backend verbindlich. Keine automatische Wiederholung von Schreiboperationen.
+
+## 6. EmployeeService (07.3)
+
+ProvidedIn root, inject HttpClient, apiUrl '/api/employees', adminApiUrl '/api/admin/employees'. Alle neun Methoden aus Tabelle liefern Observable des data-Typs, HTTP generisch `ApiResponse<T>`, `.pipe(map(response => response.data))`. HttpParams immutable: `.set('page',page).set('size',size)` bzw. `.set('q',query)`. Kein Rollencheck, keine Subscription, keine Fehlerunterdrückung, keine Retry- oder Cache-Logik im Service. AuthInterceptor fügt JWT hinzu. Cold Observables: jeder Subscribe löst neuen Request aus. Component besitzt Subscription und UI-Zustand.
+
+24 HTTP-Tests: Erstellung, cold observable, alle Methoden/URLs/Verben/Bodies, Standard/custom pagination, Suchparameter und leere Resultate, Admin-Endpunkte, leere Page, 400/401/403/404/409/500, Netzwerkfehler, unsubscribe/cancel, doppelte Subscription. Fixtures TEST_EMPLOYEE, TEST_EMPLOYEE_DETAILS, TEST_CREATE_REQUEST, TEST_UPDATE_REQUEST, createTestPage<T> (Namen lokal prüfen).
+
+## 7. EmployeeList (07.4)
+
+Route /employees, lazy EmployeeList. ADMIN nutzt findAllDetails; MANAGER/EMPLOYEE findAll. Kein Abruf administrativer Daten für andere Rollen. Anzeige Basisdaten (ID, Vorname, Nachname, Telefon), administrative Spalten email/jobTitle/employmentStatus nur ADMIN. Loading, Fehler, leere Liste, Erfolg, Aktualisieren; erste Seite 0/20. Pagination und Suche erst 07.7. Signals/computed, Lifecycle- und Session-Schutz, veraltete Responses nicht übernehmen. Konkrete Implementierung aus aktuellem employee-list.ts lesen, nicht anhand dieser Beschreibung ersetzen.
+
+07.5 ergänzt RouterLink, `canCreateEmployee` computed (isAuthenticated && hasAllowedRole(role, ACCESS_POLICY.employeeManagement)), `.create-link` nur ADMIN, routerLink='/employees/create'. `canViewEmployees()`, `loadEmployees()`, `loading()` wurden in vorheriger Anleitung verwendet; aktuelle Namen prüfen. 28 Tests aus 07.4, +3 Link-Tests EL29–31 in 07.5. Router-Provider für Component-Tests.
+
+## 8. EmployeeCreate (07.5)
+
+`employees.routes.ts`: path '' pathMatch full lazy EmployeeList; path 'create' lazy EmployeeCreate mit canActivate [roleGuard] und data.roles ACCESS_POLICY.employeeManagement. Elternroute bleibt für alle drei Mitarbeiterrollen. Kein neuer adminGuard.
+
+EmployeeCreate: NonNullableFormBuilder, ReactiveFormsModule, RouterLink, OnPush. Form mit fünf string-Controls firstName,lastName,phone,email,jobTitle. Validatoren auf getrimmte Werte (lokaler trimmedValidator-Adapter für wertbasierte Angular Validators; nicht universell). required/minLength2/maxLength255 für Namen, required/pattern für phone, email/maxLength255 für email, maxLength255 für jobTitle. buildRequest verwendet getRawValue(), trim aller Felder, optionale leere Strings → null.
+
+Private Signal-State als discriminated union: idle | submitting | success(employee: EmployeeResponse) | error(message: string). Computed submitting, createdEmployee, errorMessage, canCreateEmployee. onSubmit: bei submitting oder bereits success return; ADMIN-Berechtigung prüfen; idle setzen; markAllAsTouched; invalid → kein POST; Request und lokale sessionVersion erfassen; submitting setzen; Form disable; service.create().pipe(takeUntilDestroyed(destroyRef)).subscribe. Erfolg nur für aktuelle berechtigte Sitzung übernehmen, Form reset (bleibt deaktiviert), success mit Employee-ID. Fehler: Form enable, Eingaben behalten, Fehlermeldung nach Status. Alte Session-Antworten/Fehler verwerfen, Form reset/enable, idle. backToList navigiert /employees, während submitting return.
+
+Template: Breadcrumb, Pflichtfelder, Feldfehler erst touched, aria-invalid/aria-describedby, formGroup/formControlName/ngSubmit, novalidate. Submit bei invalid nicht deaktivieren, damit markAllAsTouched Fehler zeigen kann; während submitting deaktivieren. Erfolgspanel mit Name und ID, Hinweis kein Benutzerkonto erstellt, Button zurück. Keine automatische Navigation nach Erfolg (neuer Datensatz möglicherweise nicht auf erster Seite). Responsive SCSS, zwei Spalten Desktop, eine mobil <=768px. Fehler 409 verständlich, 400 allgemein, 0/500 warnen vor unklarem Schreibresultat und empfehlen Liste zu prüfen. Kein automatischer POST-Retry; Abbruch einer Subscription garantiert keinen Backend-Rollback.
+
+36 Tests EC01–36: Initialisierung/ungültiges Formular, Pflichtfelder/Whitespace/Längen/Telefon/E-Mail, optionale Felder, exakter Body/trim/null, MANAGER/EMPLOYEE/anonym abgelehnt, submitting/Mehrfachsubmit/Erfolg/erneuter Submit verhindert, 400/403/409/500/0, Eingaben behalten/erneuter Versuch, Destroy-Unsubscribe, alte Session-Erfolge und Fehler verwerfen, Abbrechen/Erfolgsnavigation, echte DOM-Input- und Submit-Events. Test-Mocks mit Signals und Subject/Observable/of/throwError. 12 Mutationen vorgesehen (Validatoren, null, Rolle, Guards, 409, Reset, Lifecycle, Session, Route).
+
+Bekannte Grenzen: kein Feldmapping von Backend errors; kein Unsaved Changes Guard; Sidebar/Breadcrumb können trotz laufendem POST navigieren; kein vollständiger reaktiver Form-Reset bei Identitätswechsel innerhalb derselben Instanz; kein Employee-Idempotency-Key; kein vollständiger Schutz bei Observable-Completion ohne next/error (bei normalem HttpClient-Erfolg nicht erwartet). Angular/Jakarta E-Mail-Validatoren können abweichen. Keine ungefragte Großrefaktorierung, aber bei Weiterentwicklung bewusst prüfen.
+
+## 9. Testarchitektur und bereits gelöste Fehler
+
+Baseline-Verlauf: 132 (07.1.6), 156 (07.3), 183 (07.4), 226 (07.5). 07.5 +36 Create, +3 List, +4 Routing. 26 Routing-Tests insgesamt. RT23 ADMIN /employees/create erlaubt, RT24 MANAGER und RT25 EMPLOYEE → dashboard, RT26 anonym → login.
+
+**Routing-Harness-Fix:** In app.routes.spec.ts wird RouterTestingHarness bereits im beforeEach erzeugt. RT23–26 dürfen NICHT nochmals `RouterTestingHarness.create()` aufrufen. Bestehenden harness verwenden. Fehler war `Only one harness should be created per test.` Alle vier Tests nach Korrektur laut Nutzer erfolgreich. Für verschachtelte Routen ist ApplicationLayout der aktivierte Root-Typ; Kindkomponente im routeNativeElement prüfen. Aktuelles Setup vor neuen Tests lesen.
+
+**HTTP-Teardown-Fix:** Bei JWT-Mutation blieb /api/auth/me offen, httpTesting.verify() warf Exception und weitere Tests scheiterten durch fehlendes Reset. In HTTP-Specs exception-sicheres Cleanup beibehalten:
+
+```ts
+afterEach(() => {
+  try { httpTesting.verify(); }
+  finally { TestBed.resetTestingModule(); }
+});
+```
+
+Zusätzlich vorhandenes Cleanup erhalten. provideHttpClient() vor provideHttpClientTesting(). verify() prüft unmatched Requests; auch gematchte Requests explizit flushen/error/cancel. Keine Fehler verschlucken. JWT-only-Mutation muss ST01 und ST03 scheitern lassen; ST03 wegen Initialisierungslogik im Interceptor. Ohne Mutation 14/14 Security-Tests. Andere Security-Tests: Login/me Fehler, Logout cancels me, 401 vs 403, alte 401 bei gleicher/anderer JWT, Permissions löschen, Accounts-Route. TestBed-Isolation nicht durch willkürliche Änderungen an Produktionscode reparieren.
+
+Mutationstest-Standard: genau eine Änderung, erwartete fachliche Assertion muss fehlschlagen, Original wiederherstellen, abschließende volle Regression. TypeScript-Mutationen separat mit tsc. Keine Tests behaupten, die nicht ausgeführt wurden. Tests mit Test-ID und klarer fachlicher Aussage; DOM und Request-Vertrag prüfen, nicht nur truthy.
+
+## 10. Nächste Schritte – Modul 07.6 in fünf Einheiten
+
+### 07.6.1 EmployeeEdit – Daten laden (JETZT)
+
+- Aktuelle EmployeeList, employees.routes.ts, AuthService, Service und Testsetup lesen; Baseline bestätigen.
+- ADMIN-only Edit-Route mit dynamischer ID (Vorschlag `/employees/:id/edit`, vor Umsetzung bestehende Konvention prüfen). Statische create-Route nicht versehentlich als ID behandeln. Edit-Link nur ADMIN.
+- ActivatedRoute/paramMap verstehen; ID als positive sichere Ganzzahl validieren, ungültige IDs ohne Request behandeln. Nicht blind Number(null) verwenden. Route-Parameteränderungen innerhalb derselben Komponenteninstanz berücksichtigen (switchMap oder gleichwertiger Ansatz).
+- findDetailsById verwenden, niemals findById für administrative Bearbeitung. Loading/error/not found/success; keine alten Daten beim ID-/Sitzungswechsel anzeigen. Destroy und veraltete Antworten absichern. HTTP 404/403/0/500; 401 Interceptor beachten.
+- Erst Datenladefluss und Anzeige absichern, noch kein PUT/PATCH/DELETE. Tests für ID, Rolle, Laden, Fehler, Parameterwechsel, Session, Destroy, Routing, Link. Testanzahl erst nach Implementierung festlegen.
+
+### 07.6.2 EmployeeUpdate
+
+Reactive Form mit Details vorbelegen; null → ''; +221 bei bestätigtem Format entfernen, lokales 9-stelliges Format validieren; patchValue vs setValue erklären. Gemeinsame Create/Edit-Validatoren nur bei sinnvoller kleiner Extraktion. PUT vollständiger EmployeeUpdateRequest, keine Statusänderung im Body. Loading/Fehler/Erfolg, Konflikte, Doppel-Submit, Session/Lifecycle, bei Bedarf Details neu laden. Telefonänderung kann Backend-Session des verknüpften Kontos invalidieren. Selbstbearbeitung als ADMIN berücksichtigen.
+
+### 07.6.3 Employment Status
+
+PATCH /api/employees/{id}/status mit `{employmentStatus:'ACTIVE'|'INACTIVE'}`. Beschäftigungsstatus ist nicht Account-Status. Backend erhöht bei Änderung Session-Version eines verknüpften Kontos; alte JWT ungültig. Statusantwort enthält Status nicht, Admin-Details nachladen. Keine optimistische Statusannahme ohne Serverbestätigung. Bestätigung, Konflikte, Selbständerung und Sitzungsfolgen prüfen.
+
+### 07.6.4 Archive
+
+DELETE /api/employees/{id} ist Soft Archive, nicht physisches Löschen. ADMIN-only, Bestätigungsdialog, keine offenen/laufenden Aufträge, sonst 409. Verknüpftes aktives Konto wird deaktiviert, Session-Version erhöht; BLOCKED usw. nicht überschreiben. Erfolgsantwort data 'OK'. Liste neu laden/navigieren, keine archivierten Datensätze in normalen Listen. Restore später separat nach Backend-Vertrag.
+
+### 07.6.5 Integration & Security
+
+Vollständige Regression, Mutationstests, manuelle Browser/Postman-Abnahme mit synthetischen Daten. ADMIN/MANAGER/EMPLOYEE/anonym, alte JWT, Selbständerung, Netzwerkunterbrechung, 404/409, keine vertraulichen Details für Nicht-ADMIN. Git-Diff und Commit nach Abstimmung.
+
+### Danach
+
+07.7 Pagination & Search (serverseitige Pagination, Suchzustand, Debounce/Cancellation, keine erfundene Admin-Suche); 07.8 Integration & Acceptance; 08 Account Management. Employee-Profil und Benutzerkonto getrennt. Nur ADMIN erstellt Mitarbeiterkonten via POST /api/accounts/employees mit employeeId,password,role MANAGER oder EMPLOYEE; ADMIN-Rolle dort verboten. Erster ADMIN per Flyway V10 Bootstrap, keine öffentliche Registrierung.
+
+## 11. Übergreifende offene Architekturthemen
+
+Runtime-DTO-Validierung fehlt; AuthService prüft null, malformed undefined könnte problematisch sein. Kein automatisches Refresh von Identität/Rollen, keine vollständige reaktive Revalidierung aktiver Routen, kein Inaktivitätslock, kein globaler Session-Cancellation-Mechanismus für alle Fachrequests. Root App effect nutzt router.url (kein Signal), mögliche konkurrierende Initialnavigation prüfen falls relevant. Keine E2E-Framework-Einführung bisher. Keine Offline-Synchronisierung. Backend bleibt maßgeblich. Kiosk später: Logo-Ruhebildschirm, persönliche Logins, keine fremden Entwürfe, Inaktivität sperrt Sitzung.
+
+## 12. Quellen- und Verifikationsstand
+
+Diese Übergabe beruht auf dem Gespräch bis 07.5, dem ursprünglichen Backend-Kontext (30.11.2026) und den separat bereitgestellten Auth-Dateien. Die Auth-Datei mit JWT-only-Mutation ist historisch, nicht als aktueller Produktionsstand zu verwenden. Der aktuelle lokale Angular-Stand nach 07.5 liegt hier nicht als vollständiger Quellcode vor. Alle konkreten Signaturen und Tests vor Änderungen im Repository abgleichen. Keine unabhängige Kompilierung oder Testausführung für diese Übergabe. Die folgende Anlage bewahrt den ursprünglichen fachlichen Backend-Kontext; historische Aussagen über noch fehlendes /me und Frontend sind durch die oben dokumentierte Entwicklung überholt.
+
+---
+
+# Anlage: Ursprünglicher Backend-Projektkontext (historisch)
+
+# Jobflow - Projektkontext
+
+Stand: 30. November 2026. Diese Datei beschreibt den aktuellen vereinbarten Stand.
+Code und Tests bleiben massgeblich. Keine Passwoerter, Hashes oder JWT-Secrets hier ablegen.
+
+## Fachmodell und Rollen
+
+- Ein Kunde hat mehrere Auftraege. Jeder Auftrag hat genau einen Kunden und einen
+  annehmenden Mitarbeiter (acceptedByEmployee); dies ist keine Arbeitszuweisung.
+- Admin und Manager nehmen Auftraege an, korrigieren sie und bearbeiten Rechnungen.
+  Der annehmende Mitarbeiter muss der angemeldete aktive Mitarbeiter sein.
+- Normale Mitarbeiter duerfen Auftraege und Rechnungen lesen, aber nicht aendern.
+- Nur Admin darf Jobs/Katalogpreise anlegen oder aendern und Datensaetze archivieren.
+  ADMIN, MANAGER und EMPLOYEE lesen den Job-Katalog; CUSTOMER nicht.
+- Kunden sehen nur eigene Auftraege, Rechnungen und ihr eigenes Profil.
+- Auftrag und genau eine Rechnung entstehen gemeinsam in einer Transaktion.
+- Auftrag enthaelt mindestens eine Position; der Client sendet nur jobId und quantity.
+  Preis und Einheit uebernimmt der Server aus dem Katalog. Mitgesendete alte Preis-
+  oder Einheitfelder haben keine Wirkung. Waehrung in Antworten: FCFA.
+- Einheiten: piece = positive ganze Mengen; kg = positive Dezimalmengen mit bis zu
+  drei Nachkommastellen. Katalogpreise erlauben bis zu zwei Nachkommastellen.
+- Bestehende Positionen behalten bei Mengenaenderungen ihre gespeicherten Preise und
+  Einheiten. Neue Leistungen uebernehmen den aktuellen Katalogpreis. Das Entfernen
+  einer Leistung und spaetere erneute Hinzufuegen behandelt sie als neue Position.
+- Rechnungen speichern Kundendaten, annehmenden Mitarbeiter, Positionen und Preise
+  als historischen Stand; spaetere Stamm-/Katalogaenderungen schreiben ihn nicht um.
+- NORMAL: Annahmedatum plus drei Kalendertage; alle sieben Tage zaehlen.
+  EXPRESS: sofort; 50 Prozent Zuschlag auf die gesamte Zwischensumme.
+- Statusfolge: OPEN -> IN_PROGRESS -> COMPLETED -> COLLECTED. Vor Fertigstellung
+  ist CANCELLED moeglich. Nach Fertigstellung/Storno sind Inhalte gesperrt.
+- Zahlung sofort oder spaeter. paid wird aus amountPaid >= totalAmount abgeleitet,
+  nicht separat gespeichert. Rechnung 0/0 ist gedeckt. Negative Zahlungen und
+  Ueberzahlungen sind unzulaessig. Betragssenkung unter amountPaid wird abgelehnt.
+- Stornierung erhaelt historische Betraege und Zahlung; Saldo ist null. Es gibt
+  bisher keinen Rueckerstattungs- oder separaten Teilzahlungsprozess.
+- Auftrag und Rechnung werden gemeinsam archiviert/wiederhergestellt. Unbezahlte,
+  nicht stornierte Rechnungen verhindern die Archivierung beider.
+- Restore verlangt einen nicht archivierten Kunden und aktiven, nicht archivierten
+  Mitarbeiter. Offene/laufende Auftraege verhindern Mitarbeiterarchivierung.
+
+## API-Vertrag fuer das Frontend
+
+- POST /api/auth/login: Mitarbeiter/Admin/Manager; lokale 9-stellige Nummer ohne
+  +221 und Klartextpasswort. Antwort data.token. JWT_SECRET ist kein Passwort.
+- POST /api/accounts/employees: nur Admin; employeeId bezeichnet den Kontoinhaber.
+  Erlaubte neue Rollen EMPLOYEE oder MANAGER. ADMIN wird hier mit HTTP 400 abgelehnt.
+- POST /api/customers legt nur das Kundenprofil an. Ein Kundenkonto entsteht
+  automatisch bei der ersten Rechnung; kein separater Registrierungsendpunkt.
+- POST /api/auth/customers/login: lokale Nummer und freigegebene Rechnungsnummer.
+  Archivierte/stornierte/gesperrte Rechnungsnummern erlauben keinen neuen Login.
+- POST /api/assignments: acceptedByEmployeeId bezeichnet den Annehmenden.
+  employeeId bleibt Eingabealias und veraltetes Antwortfeld fuer Bestandsclients.
+  Die Kontoanlage verwendet weiterhin employeeId, nicht acceptedByEmployeeId.
+- Normale Antworten verwenden data, paginierte Listen meist data.content.
+  Archivlisten und Rechnungshistorie verwenden direkt content. Anlegen liefert 200;
+  Aktionen ohne Antwortobjekt liefern 200 mit leerem Body.
+- Login-Antwort liefert derzeit nur den Token. Ein Benutzerinfo-Endpunkt, eine
+  Browser-CORS-/Proxy-Konfiguration und Frontend-Sitzungshandhabung sind vor der
+  durchgaengigen Browserintegration noch zu pruefen/ergaenzen.
+
+## Wiederholungssichere Auftragsannahme
+
+POST /api/assignments akzeptiert den optionalen Header Idempotency-Key (UUID).
+Ohne Header bleibt die bisherige Erstellung ohne Wiederholungsschutz bestehen.
+Das Frontend erzeugt die UUID einmal je Vorgang und behaelt UUID und Request-Body
+bei Netzwerkfehlern. Fuer einen neuen Vorgang eine neue UUID verwenden.
+
+- Gleiche Kennung und gleicher Inhalt: HTTP 200 mit urspruenglicher Antwort und
+  denselben Auftrags-/Rechnungs-IDs; auch bei parallel eintreffenden Wiederholungen.
+- Gleiche Kennung mit anderem fachlichem Inhalt: HTTP 409, keine weitere Anlage.
+- Ungueltige UUID: HTTP 400, keine Anlage.
+- Fehlgeschlagene Annahme: Auftrag, Rechnung, Zahlung und Kennung werden gemeinsam
+  zurueckgerollt. Derselbe Vorgang kann nach Behebung des Fehlers erneut gesendet werden.
+- Kennungen gelten pro Konto-ID, bleiben nach Neustart erhalten und laufen nicht
+  automatisch ab. Die urspruengliche Antwort bleibt ein Annahmesnapshot. Den aktuellen
+  Stand bei Bedarf mit GET /api/assignments/{id} laden.
+- V18: gespeicherte Ergebnisse und 64 Datenbank-Sperrzeilen; Schutz gilt ueber mehrere
+  App-Instanzen. Keine Wiederverwendung fremder Entwuerfe bei Benutzerwechsel.
+- Zwischenspeicherung der Formulare und Verhinderung mehrfacher Klicks sind zusaetzlich
+  im kuenftigen Frontend umzusetzen; das Backend implementiert diese UI-Funktionen nicht.
+
+## Technik, Einrichtung und Migration
+
+- Java 21, Spring Boot 3.5.14, Maven Wrapper, PostgreSQL und Flyway V1 bis V18.
+- Veroeffentlichte Migrationen unveraendert lassen. Ein Flyway-Callback schuetzt
+  lange Mitarbeiternamen beim Upgrade ueber V13; V14 erweitert das Namensfeld.
+- V15 serialisiert rollenuebergreifende Telefonidentitaeten mit einer Sperrzeile.
+- V16 ergaenzt Job-Einheiten. Bestehende Jobs erhalten piece; Gewichtsleistungen
+  muss Admin vor neuen Annahmen auf kg stellen. Alte Positionssnapshots bleiben erhalten.
+- V17 verlangt Auftragszuordnung und nicht leere Rechnungsnummern, verhindert negative
+  Zahlungen/Ueberzahlung und entfernt die redundante paid-Spalte. Inkonsistente Altdaten
+  stoppen das Upgrade; keine erfundenen Zuordnungen, Nummern oder Zahlungen.
+- V18 implementiert Wiederholungsschutz fuer die Annahme.
+- Pflichtvariablen: DB_PASSWORD, JWT_SECRET, BOOTSTRAP_ADMIN_FIRST_NAME,
+  BOOTSTRAP_ADMIN_LAST_NAME, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_PHONE,
+  BOOTSTRAP_ADMIN_PASSWORD_HASH. DB_USERNAME hat Standard postgres.
+  SPRING_DATASOURCE_URL kann die Verbindungs-URL ueberschreiben.
+- Bootstrap-Telefonnummer normalisiert mit +221; Hash ist BCrypt zum bekannten
+  Klartextpasswort. Bootstrap-Werte roh uebergeben; Apostrophe werden sicher maskiert.
+- V10 erstellt den ersten Admin einmalig. Bootstrap ist keine automatische Wiederherstellung
+  nach Tabellenloeschung. Fuer vollstaendige Abnahme eine neue leere Testdatenbank verwenden;
+  alte flyway_schema_history nicht uebernehmen und keine einzelnen Eintraege loeschen.
+- Manuelles Leeren interner Sperrtabellen zerstoert notwendige Referenzdaten.
+  Das PostgreSQL-Testprofil stellt diese fuer automatisierte Tests wieder bereit;
+  die normale Anwendung tut das nicht automatisch.
+- JWT prueft Konto-ID und Session-Version sowie Kontostatus, Archivierung und Beschaeftigung.
+  Wechsel des JWT_SECRET macht alte Tokens ungueltig. Einzelne Rechnungsnummer sperren
+  verhindert neue Logins, widerruft aber nicht automatisch bereits ausgestellte Kunden-JWTs.
+- Login-Limiter: begrenzte Caffeine-Caches, 15 Minuten, 5 Versuche je Nummer und 30 je IP.
+  LOGIN_TRUSTED_PROXIES nur fuer tatsaechlich vertrauenswuerdige Proxys konfigurieren.
+- Windows: .\mvnw.cmd test; offline -o nur mit vollstaendig vorhandenem Maven-Cache.
+  In der Sandbox kann ein expliziter maven.repo.local-Pfad erforderlich sein.
+- IntelliJ muss Java 21 unterstuetzen. Die alte Version 2021.3 verursachte Modifier.SEALED;
+  Community 2025.2.6.5 wurde parallel installiert und vom Nutzer erfolgreich verwendet.
+- HELP.md enthaelt lokale Beispiele und ist derzeit durch .gitignore ausgeschlossen.
+
+## Gepruefter Stand und Abnahme
+
+Letzter vollstaendiger automatisierter Lauf: 30. November 2026, 227 Tests,
+keine Fehler, Fehlschlaege oder uebersprungenen Tests. Dazu gehoeren reale
+Admin-/Manager-Logins mit JWT, Rollenmatrix, Kundentrennung, Katalogpreis-/Mengenregeln,
+Migrationen, Zahlungsintegritaet, Archivierungsrennen und sechs Idempotenz-API-Tests.
+MockMvc prueft Spring-Security-Filter; PostgreSQL-Integration verwendet die Testdatenbank.
+Das ersetzt keine manuelle Browser-, Netzwerk- oder Deployment-Abnahme und beweist keine
+allgemeine Fehlerfreiheit. Eine reine Dokumentationsaenderung erfordert keinen neuen Testlauf.
+
+Manuelle Anleitung: output/pdf/Jobflow_Postman_Abnahmetest.pdf.
+Generator: tmp/pdfs/build_guide.py. Die PDF enthaelt URLs, Bodies, Rollen, Sollwerte,
+Bootstrap/Reset, Preisregeln und eigenstaendige Wiederholungstests.
+Ergebnisse und bewusst akzeptierte Restprobleme werden vom Tester dokumentiert;
+dieser Kontext behauptet keine bereits erteilte manuelle Freigabe.
+
+## Vereinbartes Frontend und Kiosk (noch nicht implementiert)
+
+Angular/TypeScript als responsive Web-App empfohlen; mobile Verpackung spaeter optional.
+Kiosk ist ein zentraler Arbeitsplatz fuer berechtigte Mitarbeiter, keine Kundenselbstbedienung.
+Ruhebildschirm zeigt Firmenlogo ohne Kundendaten; Beruehrung oeffnet Login.
+Nach Login klickbare Auftraege nach Status mit Suche, Kundeninfos, Frist und Rechnung.
+Rollen steuern Aktionen. Inaktivitaet sperrt Sitzung und zeigt Logo; erneute Anmeldung noetig.
+Persoenliche Konten statt gemeinsamer Ladenanmeldung; sicherer Benutzerwechsel ohne fremde
+Entwuerfe. Offline-Annahme und Hintergrund-Synchronisierung sind bisher nicht umgesetzt.
