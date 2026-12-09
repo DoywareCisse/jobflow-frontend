@@ -58,24 +58,218 @@ describe('EmployeeEdit loading', () => {
     render();
   }
 
+  function input(name: string): HTMLInputElement {
+    return element().querySelector<HTMLInputElement>(`#${name}`)!;
+  }
+
+  function loadEmployee(): void {
+    render();
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+  }
+
+  function enter(name: string, value: string): void {
+    input(name).value = value;
+    input(name).dispatchEvent(new Event('input', { bubbles: true }));
+    render();
+  }
+
+  function submit(): void {
+    element().querySelector('form')!.dispatchEvent(new Event('submit', {
+      bubbles: true, cancelable: true
+    }));
+    render();
+  }
+
+  it('EF01 should keep the form disabled and empty until details are loaded', () => {
+    expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
+    expect(fixture.componentInstance.employeeForm.getRawValue()).toEqual({
+      firstName: '', lastName: '', phone: '', email: '', jobTitle: ''
+    });
+    render();
+    expect(element().querySelector('form')).toBeNull();
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(fixture.componentInstance.employeeForm.enabled).toBe(true);
+    expect(fixture.componentInstance.employeeForm.valid).toBe(true);
+    expect(fixture.componentInstance.employeeForm.pristine).toBe(true);
+    expect(fixture.componentInstance.employeeForm.untouched).toBe(true);
+  });
+
+  it.each(['firstName', 'lastName'] as const)(
+    'EF02 should validate trimmed name boundaries for %s', name => {
+      loadEmployee();
+      const control = fixture.componentInstance.employeeForm.controls[name];
+      for (const value of ['', '   ', 'A', ' A ', 'A'.repeat(256)]) {
+        control.setValue(value);
+        expect(control.invalid, `invalid name length ${value.length}`).toBe(true);
+      }
+      for (const value of ['Ab', ' Ab ', 'A'.repeat(255), ` ${'A'.repeat(255)} `]) {
+        control.setValue(value);
+        expect(control.valid, `valid name length ${value.length}`).toBe(true);
+      }
+    }
+  );
+
+  it.each(['', ' ', '671234500', '77123450', '7712345000', '+221771234500', '77abcdefg'])(
+    'EF03 should reject invalid local phone %s', phone => {
+      loadEmployee();
+      enter('phone', phone);
+      expect(fixture.componentInstance.employeeForm.controls.phone.invalid).toBe(true);
+    }
+  );
+
+  it('EF04 should validate a trimmed local phone without rewriting the input', () => {
+    loadEmployee();
+    enter('phone', ' 771234500 ');
+    expect(fixture.componentInstance.employeeForm.controls.phone.valid).toBe(true);
+    expect(input('phone').value).toBe(' 771234500 ');
+  });
+
+  it.each(['+33123456789', '+221671234500', '+22177123450', '+2217712345000'])(
+    'EF05 should preserve unexpected backend phone %s instead of stripping a prefix', phone => {
+      render();
+      http.expectOne('/api/admin/employees/42').flush({ data: { ...TEST_EMPLOYEE_DETAILS, phone } });
+      render();
+      expect(input('phone').value).toBe(phone);
+      expect(fixture.componentInstance.employeeForm.controls.phone.invalid).toBe(true);
+    }
+  );
+
+  it('EF06 should preserve an already local backend phone', () => {
+    render();
+    http.expectOne('/api/admin/employees/42').flush({ data: {
+      ...TEST_EMPLOYEE_DETAILS, phone: '771234500'
+    } });
+    render();
+    expect(input('phone').value).toBe('771234500');
+    expect(fixture.componentInstance.employeeForm.controls.phone.valid).toBe(true);
+  });
+
+  it('EF07 should validate optional trimmed email and job title boundaries', () => {
+    loadEmployee();
+    const { email, jobTitle } = fixture.componentInstance.employeeForm.controls;
+    for (const value of ['', '   ', ' test@example.com ']) {
+      email.setValue(value);
+      expect(email.valid).toBe(true);
+    }
+    for (const value of ['invalid', `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(63)}.com`]) {
+      email.setValue(value);
+      expect(email.invalid).toBe(true);
+    }
+    for (const value of ['', '   ', 'A'.repeat(255), ` ${'A'.repeat(255)} `]) {
+      jobTitle.setValue(value);
+      expect(jobTitle.valid).toBe(true);
+    }
+    jobTitle.setValue('A'.repeat(256));
+    expect(jobTitle.hasError('maxlength')).toBe(true);
+  });
+
+  it('EF08 should display field errors only after blur and preserve DOM edits', () => {
+    loadEmployee();
+    enter('firstName', ' ');
+    expect(element().querySelector('#firstName-error .field-error')).toBeNull();
+    input('firstName').dispatchEvent(new Event('blur'));
+    render();
+    expect(element().querySelector('#firstName-error .field-error')?.textContent)
+      .toContain('2 bis 255');
+    expect(input('firstName').getAttribute('aria-invalid')).toBe('true');
+    expect(input('firstName').getAttribute('aria-describedby')).toBe('firstName-error');
+    enter('firstName', 'Updated');
+    expect(element().querySelector('#firstName-error .field-error')).toBeNull();
+    expect(fixture.componentInstance.employeeForm.controls.firstName.value).toBe('Updated');
+    expect(fixture.componentInstance.employeeForm.dirty).toBe(true);
+  });
+
+  it('EF09 should validate on submit without sending a write request', () => {
+    loadEmployee();
+    enter('firstName', '');
+    const button = element().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(button.disabled).toBe(false);
+    submit();
+    expect(fixture.componentInstance.employeeForm.controls.firstName.touched).toBe(true);
+    expect(element().querySelector('#firstName-error .field-error')).not.toBeNull();
+    enter('firstName', 'Updated');
+    submit();
+    expect(fixture.componentInstance.employeeForm.valid).toBe(true);
+    expect(input('firstName').value).toBe('Updated');
+    expect(element().textContent).toContain('Änderungen werden noch nicht gespeichert.');
+    http.expectNone(() => true);
+  });
+
+  it('EF10 should clear edits, touched and dirty state when another employee loads', () => {
+    loadEmployee();
+    enter('firstName', 'Unsaved');
+    submit();
+    navigate('43');
+    const form = fixture.componentInstance.employeeForm;
+    expect(form.getRawValue()).toEqual({ firstName: '', lastName: '', phone: '', email: '', jobTitle: '' });
+    expect(form.disabled).toBe(true);
+    expect(element().querySelector('form')).toBeNull();
+    http.expectOne('/api/admin/employees/43').flush({ data: {
+      ...TEST_EMPLOYEE_DETAILS, id: 43, firstName: 'Other', email: 'other@example.com'
+    } });
+    render();
+    expect(input('firstName').value).toBe('Other');
+    expect(input('email').value).toBe('other@example.com');
+    expect(form.pristine).toBe(true);
+    expect(form.untouched).toBe(true);
+  });
+
+  it('EF11 should clear a loaded draft after logout', () => {
+    loadEmployee();
+    enter('firstName', 'Unsaved');
+    version++;
+    authenticated.set(false);
+    user.set(null);
+    render();
+    const form = fixture.componentInstance.employeeForm;
+    expect(form.getRawValue().firstName).toBe('');
+    expect(form.disabled).toBe(true);
+    fixture.componentInstance.validateInputs();
+    expect(form.untouched).toBe(true);
+    http.expectNone(() => true);
+  });
+
+  it('EF12 should clear a draft after ADMIN identity changes', () => {
+    loadEmployee();
+    enter('firstName', 'Unsaved');
+    version++;
+    user.set({ ...TEST_CURRENT_USER, accountId: 2 });
+    render();
+    expect(fixture.componentInstance.employeeForm.getRawValue().firstName).toBe('');
+    expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
+    http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    render();
+    expect(input('firstName').value).toBe(TEST_EMPLOYEE_DETAILS.firstName);
+    expect(fixture.componentInstance.employeeForm.pristine).toBe(true);
+  });
+
+  it('EF13 should keep employment status outside the editable controls', () => {
+    loadEmployee();
+    expect(Object.keys(fixture.componentInstance.employeeForm.controls))
+      .toEqual(['firstName', 'lastName', 'phone', 'email', 'jobTitle']);
+    expect(element().querySelector('[formControlName="employmentStatus"]')).toBeNull();
+    expect(element().querySelector('a[href="/employees"]')).not.toBeNull();
+  });
+
   it('EE01 should load administrative details with GET and display loading first', () => {
     render();
     expect(element().querySelector('[role="status"]')?.textContent).toContain('werden geladen');
     expect(element().querySelector('section')?.getAttribute('aria-busy')).toBe('true');
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     const request = http.expectOne('/api/admin/employees/42');
     expect(request.request.method).toBe('GET');
     request.flush({ data: { ...TEST_EMPLOYEE_DETAILS, email: 'test@example.com' } });
     render();
-    const text = element().querySelector('dl')?.textContent;
-    expect(text).toContain(TEST_EMPLOYEE_DETAILS.firstName);
-    expect(text).toContain(TEST_EMPLOYEE_DETAILS.lastName);
-    expect(text).toContain(TEST_EMPLOYEE_DETAILS.phone);
-    expect(text).toContain('test@example.com');
-    expect(text).toContain('Reception');
-    expect(text).toContain('Aktiv');
+    expect(input('firstName').value).toBe(TEST_EMPLOYEE_DETAILS.firstName);
+    expect(input('lastName').value).toBe(TEST_EMPLOYEE_DETAILS.lastName);
+    expect(input('phone').value).toBe('771234500');
+    expect(input('email').value).toBe('test@example.com');
+    expect(input('jobTitle').value).toBe('Reception');
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Aktiv');
     expect(element().querySelector('section')?.getAttribute('aria-busy')).toBe('false');
-    expect(element().querySelector('form')).toBeNull();
+    expect(element().querySelectorAll('form input')).toHaveLength(5);
     http.expectNone('/api/employees/42');
   });
 
@@ -85,8 +279,9 @@ describe('EmployeeEdit loading', () => {
       ...TEST_EMPLOYEE_DETAILS, email: null, jobTitle: null, employmentStatus: 'INACTIVE'
     } });
     render();
-    const values = Array.from(element().querySelectorAll('dd'), cell => cell.textContent?.trim());
-    expect(values.slice(3)).toEqual(['—', '—', 'Inaktiv']);
+    expect(input('email').value).toBe('');
+    expect(input('jobTitle').value).toBe('');
+    expect(element().querySelector('.employment-status')?.textContent).toContain('Inaktiv');
   });
 
   it.each([null, '', '0', '-1', '42abc', '1e2', '9007199254740992'])(
@@ -112,7 +307,7 @@ describe('EmployeeEdit loading', () => {
     user.set(null);
     render();
     http.expectNone(() => true);
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
   });
 
   it.each([
@@ -125,11 +320,11 @@ describe('EmployeeEdit loading', () => {
     http.expectOne('/api/admin/employees/42').flush({}, { status, statusText: 'Test error' });
     render();
     expect(element().querySelector('[role="alert"]')?.textContent).toContain(message);
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     navigate('43');
     http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
     render();
-    expect(element().querySelector('dl')).not.toBeNull();
+    expect(element().querySelector('form')).not.toBeNull();
     expect(element().querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -152,7 +347,7 @@ describe('EmployeeEdit loading', () => {
       ...TEST_EMPLOYEE_DETAILS, id: 44, firstName: 'Latest'
     } });
     render();
-    expect(element().querySelector('dl')?.textContent).toContain('Latest');
+    expect(input('firstName').value).toBe('Latest');
     expect(element().querySelector('.employee-id')?.textContent).toContain('44');
   });
 
@@ -160,9 +355,9 @@ describe('EmployeeEdit loading', () => {
     render();
     http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
     render();
-    expect(element().querySelector('dl')).not.toBeNull();
+    expect(element().querySelector('form')).not.toBeNull();
     navigate('43');
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     expect(element().textContent).not.toContain(TEST_EMPLOYEE_DETAILS.phone);
     http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
   });
@@ -172,7 +367,7 @@ describe('EmployeeEdit loading', () => {
     const request = http.expectOne('/api/admin/employees/42');
     navigate('invalid');
     expect(request.cancelled).toBe(true);
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     http.expectNone(() => true);
     navigate('43');
     http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
@@ -183,7 +378,7 @@ describe('EmployeeEdit loading', () => {
     http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
     navigate('0042');
     http.expectNone(() => true);
-    expect(element().querySelector('dl')).not.toBeNull();
+    expect(element().querySelector('form')).not.toBeNull();
   });
 
   it('EE12 should cancel HTTP on component destruction', () => {
@@ -201,7 +396,7 @@ describe('EmployeeEdit loading', () => {
     user.set(null);
     render();
     expect(request.cancelled).toBe(true);
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     expect(element().querySelector('[role="alert"]')?.textContent).toContain('Keine Berechtigung');
   });
 
@@ -212,7 +407,7 @@ describe('EmployeeEdit loading', () => {
     role.set('MANAGER');
     render();
     expect(element().textContent).not.toContain(TEST_EMPLOYEE_DETAILS.phone);
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     http.expectNone(() => true);
   });
 
@@ -225,7 +420,7 @@ describe('EmployeeEdit loading', () => {
     expect(old.cancelled).toBe(true);
     http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
     render();
-    expect(element().querySelector('dl')).not.toBeNull();
+    expect(element().querySelector('form')).not.toBeNull();
   });
 
   it('EE17 should hide already loaded details immediately when the ADMIN identity changes', () => {
@@ -238,7 +433,7 @@ describe('EmployeeEdit loading', () => {
     user.set({ ...TEST_CURRENT_USER, accountId: 2 });
     expect(fixture.componentInstance.state().status).toBe('loading');
     render();
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
   });
 
@@ -248,7 +443,7 @@ describe('EmployeeEdit loading', () => {
     role.set('MANAGER');
     render();
     expect(request.cancelled).toBe(true);
-    expect(element().querySelector('dl')).toBeNull();
+    expect(element().querySelector('form')).toBeNull();
     http.expectNone(() => true);
   });
 

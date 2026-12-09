@@ -33,7 +33,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-Den freigegebenen Ladefluss einschließlich Kontextänderung committen (Befehle dem Nutzer bereitstellen; Commit nicht automatisch ausführen). Danach kann 07.6.2 (Formular/PUT) mit den nächsten Nutzerzielen vorbereitet werden. Nicht ungefragt mit der Umsetzung beginnen.
+Den freigegebenen Formularschritt von 07.6.2 einschließlich Kontextänderung committen (Git-Befehle dem Nutzer bereitstellen, nicht automatisch committen). Im nächsten gemeinsamen Umsetzungsschritt PUT-Speicherung ergänzen.
 
 ### 07.6.1 – administrativer Ladefluss implementiert und freigegeben
 
@@ -47,8 +47,22 @@ Den freigegebenen Ladefluss einschließlich Kontextänderung committen (Befehle 
 - Routing-Testmock um `findDetailsById` ergänzt. Bestehende Router-Harness-Tests einschließlich Komponentenwiederverwendung und Linkklick bleiben erfolgreich.
 - Gezielte Mutation: `switchMap` vorübergehend durch `mergeMap` ersetzt. EE08, EE10, EE13 und EE15 scheiterten an den fachlichen Abbruch-Assertions. Zusätzlich meldete das HTTP-Cleanup bei zwei fehlgeschlagenen Tests offene Folge-Requests. Originalcode anschließend wiederhergestellt; abschließende volle Regression erfolgreich.
 - **Aktuell unabhängig geprüft: 292/292 Tests in 19 Dateien, beide TypeScript-Prüfungen erfolgreich, Produktionsbuild erfolgreich.** Baseline dieses Schritts: 261/261. Ein erster vollständiger Lauf scheiterte nach der Modellkorrektur am oben genannten Testdaten-Typ; nach gezielter Korrektur alles erfolgreich.
-- **Nutzerfreigabe am 9. Dezember 2026:** Nach Implementierung, Prüfergebnissen, manueller Abnahmeanleitung und Auflistung der 31 neuen Testfälle hat der Nutzer den Ladefluss mit „Ok, Genehmigt“ abgenommen. Keine separaten Einzelprotokolle der Browserprüfungen vorhanden; keine zusätzlichen manuellen Ergebnisse ableiten. 07.6.1 fachlich freigegeben; Commit dieses Ladeflusses noch ausstehend.
+- **Nutzerfreigabe am 9. Dezember 2026:** Nach Implementierung, Prüfergebnissen, manueller Abnahmeanleitung und Auflistung der 31 neuen Testfälle hat der Nutzer den Ladefluss mit „Ok, Genehmigt“ abgenommen. Keine separaten Einzelprotokolle der Browserprüfungen vorhanden; keine zusätzlichen manuellen Ergebnisse ableiten. 07.6.1 fachlich freigegeben. Commit bestätigt: `8a16fa1 Load administrative employee details with route and session protection`.
 - Bewusste Grenze: `getSessionVersion()` ist kein Signal. Reaktive Sitzungserkennung stützt sich auf die vorhandenen Benutzer-/Authentifizierungs-/Rollen-Signale; in den tatsächlichen Login-/Logout-Abläufen ändern diese sich. Version wird zusätzlich beim Anzeigen geprüft. Keine Änderung am globalen AuthService oder an der Speicherstrategie.
+
+### 07.6.2 – Formular und Validierung implementiert und freigegeben
+
+- Nach „Machen wir weiter bitte“ wurde Formular/Validierung als empfohlener separater Schritt gegenüber Formular+PUT angeboten. Antwort des Nutzers: „ok“; als Zustimmung zum empfohlenen kleinen Umfang interpretiert und ausdrücklich kommuniziert. Speichern folgt später.
+- Baseline: sauberer Arbeitsbaum und 292/292 Tests unabhängig bestätigt. Backend-Quellcode (`SenegalPhoneNormalizer`, `EmployeeUpdateDto`) für Vorwahl und Feldregeln gelesen.
+- Neue kleine Formularfunktion `employee-form.ts`: `createEmployeeForm(NonNullableFormBuilder)` mit denselben fünf String-Controls und unveränderten getrimmten Validatoren wie bisher in EmployeeCreate. Create verwendet jetzt diese Funktion; Submit-/Request-/Fehlerverhalten dort unverändert. Keine neue Abhängigkeit.
+- EmployeeEdit verwendet ReactiveFormsModule und die gemeinsame Formularfunktion. Formular zunächst leer/deaktiviert. Lokaler Effekt beobachtet den abgesicherten Ladezustand: bei Erfolg vollständiges `reset` mit Detaildaten und `enable`, sonst `reset`/`disable`. Optionen `emitEvent: false` vermeiden künstliche valueChanges/statusChanges. Beim ID-/Sitzungs-/Berechtigungswechsel wird der Entwurf verworfen; kein Entwurf einer vorherigen Identität übernehmen.
+- `null` bei E-Mail/Position wird zu `''`. Nur bei vollständigem Format `/^\+2217\d{8}$/` wird die Vorwahl über `slice(4)` entfernt. Bereits lokale Nummern bleiben bestehen. Unerwartete Formate bleiben unverändert sichtbar und werden durch die lokale Telefonvalidierung abgelehnt.
+- Begründung: `setValue` verlangt vollständige Formstruktur, `patchValue` erlaubt Teilmengen; `reset` belegt hier alle fünf Werte und setzt zusätzlich touched/dirty zurück. Frisch geladene Daten starten pristine/untouched.
+- Detailanzeige in ein vorbelegtes Formular überführt. Beschäftigungsstatus bleibt lesend außerhalb der Controls. Gemeinsame Feldkonfiguration im Template, Labels, Pflichtfeldhinweise, `aria-invalid`, `aria-describedby`, Fehler erst nach Berührung oder Submit, responsives Raster. Button „Eingaben prüfen“ ruft nur `markAllAsTouched()` auf. Expliziter Hinweis, dass Änderungen noch nicht gespeichert werden; kein PUT/PATCH/DELETE, keine Erfolgsmeldung über angebliches Speichern.
+- Bestehende 31 Ladeflussfälle auf das neue Formular-DOM angepasst; Detailwerte weiterhin konkret geprüft. 23 zusätzliche Fälle (EF01–EF13 mit Parametrisierungen): deaktivierter Start, Vorbelegung, getrimmte Namensgrenzen, lokale/unerwartete Telefone, optionale Felder, DOM-input/blur/submit, ARIA-Fehler, kein Schreibrequest, Entwurfsreset bei ID-/Sitzungswechsel und Logout, Status außerhalb der Controls. EmployeeEdit insgesamt 54 Fälle.
+- Fokussiert: 124/124 Tests (Edit/Create/Routing). Gezielt `slice(4)` zu `slice(3)` mutiert: EF01, EF09 und EE01 scheiterten, darunter die konkrete Erwartung des lokalen Telefonwerts. Originalcode wiederhergestellt.
+- **Aktuell unabhängig geprüft: 315/315 Tests in 19 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich.** Kein erneuter Testlauf für reine Kontextaktualisierungen nötig.
+- **Nutzerfreigabe am 9. Dezember 2026:** Der Nutzer hat den beschriebenen Formularschritt nach Implementierung, Prüfergebnissen und manueller Abnahmeanleitung mit „Genehmigt“ abgenommen. Keine separaten Einzelprotokolle der Browserprüfungen vorhanden. Commit dieses Formularschritts noch ausstehend. 07.6.2 ist insgesamt noch nicht abgeschlossen: Noch kein Request-Body für PUT, kein Speichern, kein Unsaved-Changes-Guard. Navigation weg vom Formular verwirft lokale Änderungen. Die zuvor dokumentierten Grenzen des Sitzungssignals bleiben bestehen.
 
 Die restlichen Abschnitte bewahren den bisherigen Projektkontext. Angaben zum alten Teststand oder zu damals noch fehlendem lokalen Quellcode sind historische Übergabeinformationen; für den aktuellen Fortschritt gelten die obigen Einträge.
 
@@ -58,7 +72,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: Lektion 07.6.1 ist umgesetzt, automatisiert geprüft und vom Nutzer freigegeben.** 292/292 Tests in 19 Dateien, beide TypeScript-Prüfungen und Build erfolgreich. Commit des administrativen Ladeflusses noch ausstehend. Nächste Lektion: 07.6.2 EmployeeUpdate; Nutzerziele vor Umsetzung abstimmen. 07.6.2 wurde noch nicht begonnen.
+**Aktueller Stand: 07.6.1 freigegeben und committed; 07.6.2 Formular/Validierung implementiert und vom Nutzer freigegeben.** 315/315 Tests in 19 Dateien, beide TypeScript-Prüfungen und Build erfolgreich. Commit des Formularschritts noch ausstehend. Nächster Umsetzungsschritt: PUT-Speicherung. 07.6.2 insgesamt noch nicht abgeschlossen.
 
 ### Verbindliche Arbeitsweise für Codex
 

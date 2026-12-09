@@ -9,12 +9,8 @@ import {
 } from '@angular/core';
 
 import {
-  AbstractControl,
   NonNullableFormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators
+  ReactiveFormsModule
 } from '@angular/forms';
 
 import {
@@ -47,6 +43,7 @@ import {
   ACCESS_POLICY,
   hasAllowedRole
 } from '../../../../core/auth/access-policy';
+import { createEmployeeForm } from '../../employee-form';
 
 
 type SubmissionState =
@@ -60,27 +57,6 @@ type SubmissionState =
       status: 'error';
       message: string;
     };
-
-
-function trimmedValidator(
-  validator: ValidatorFn
-): ValidatorFn {
-
-  return (
-    control: AbstractControl
-  ): ValidationErrors | null => {
-
-    const value = control.value;
-
-    if (typeof value !== 'string') {
-      return validator(control);
-    }
-
-    return validator({
-      value: value.trim()
-    } as AbstractControl);
-  };
-}
 
 
 @Component({
@@ -157,45 +133,7 @@ export class EmployeeCreate {
   });
 
 
-  readonly employeeForm = this.fb.group({
-
-    firstName: ['', [
-
-      trimmedValidator(Validators.required),
-
-      trimmedValidator(Validators.minLength(2)),
-
-      trimmedValidator(Validators.maxLength(255))
-    ]],
-
-    lastName: ['', [
-
-      trimmedValidator(Validators.required),
-
-      trimmedValidator(Validators.minLength(2)),
-
-      trimmedValidator(Validators.maxLength(255))
-    ]],
-
-    phone: ['', [
-
-      trimmedValidator(Validators.required),
-
-      trimmedValidator(Validators.pattern(/^7\d{8}$/))
-    ]],
-
-    email: ['', [
-
-      trimmedValidator(Validators.email),
-
-      trimmedValidator(Validators.maxLength(255))
-    ]],
-
-    jobTitle: ['', [
-
-      trimmedValidator(Validators.maxLength(255))
-    ]]
-  });
+  readonly employeeForm = createEmployeeForm(this.fb);
 
 
   onSubmit(): void {

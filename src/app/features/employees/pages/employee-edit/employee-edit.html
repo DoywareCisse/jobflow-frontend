@@ -25,14 +25,41 @@
       <p class="error-state" role="alert">{{ currentState.message }}</p>
     }
     @case ('success') {
-      <dl class="employee-details">
-        <div><dt>Vorname</dt><dd>{{ currentState.employee.firstName }}</dd></div>
-        <div><dt>Nachname</dt><dd>{{ currentState.employee.lastName }}</dd></div>
-        <div><dt>Telefon</dt><dd>{{ currentState.employee.phone }}</dd></div>
-        <div><dt>E-Mail</dt><dd>{{ currentState.employee.email ?? '—' }}</dd></div>
-        <div><dt>Position</dt><dd>{{ currentState.employee.jobTitle ?? '—' }}</dd></div>
-        <div><dt>Status</dt><dd>{{ currentState.employee.employmentStatus === 'ACTIVE' ? 'Aktiv' : 'Inaktiv' }}</dd></div>
-      </dl>
+      <form [formGroup]="employeeForm" (ngSubmit)="validateInputs()" novalidate>
+        <p class="form-notice">Du kannst die Eingaben prüfen. Änderungen werden noch nicht gespeichert.</p>
+        <div class="form-grid">
+          @for (field of fields; track field.name) {
+            @let control = employeeForm.controls[field.name];
+            <div class="form-field">
+              <label [for]="field.name">{{ field.label }}{{ field.required ? ' *' : '' }}</label>
+              <input
+                [id]="field.name"
+                [type]="field.type"
+                [formControlName]="field.name"
+                [required]="field.required"
+                autocomplete="off"
+                [attr.inputmode]="field.name === 'phone' ? 'numeric' : null"
+                [attr.aria-invalid]="control.touched && control.invalid"
+                [attr.aria-describedby]="field.name + '-error' + (field.name === 'phone' ? ' phone-hint' : '')"
+              >
+              @if (field.name === 'phone') {
+                <p id="phone-hint" class="field-hint">9 Ziffern, beginnend mit 7, ohne +221.</p>
+              }
+              <div [id]="field.name + '-error'">
+                @if (control.touched && control.invalid) {
+                  <p class="field-error">{{ field.error }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <p class="employment-status">Beschäftigungsstatus: {{ currentState.employee.employmentStatus === 'ACTIVE' ? 'Aktiv' : 'Inaktiv' }}</p>
+        <p class="field-hint">* Pflichtfelder</p>
+        <footer>
+          <a routerLink="/employees">Abbrechen</a>
+          <button type="submit">Eingaben prüfen</button>
+        </footer>
+      </form>
     }
   }
 </section>
