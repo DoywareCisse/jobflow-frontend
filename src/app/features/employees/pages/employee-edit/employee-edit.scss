@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.employee-edit-page {
+  max-width: 850px;
+  color: #1e293b;
+}
+
+nav {
+  margin-bottom: 16px;
+  color: #64748b;
+}
+
+a {
+  color: #2563eb;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+.error-state {
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #991b1b;
+  background: #fef2f2;
+}

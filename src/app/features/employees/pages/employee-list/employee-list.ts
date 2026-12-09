@@ -111,6 +111,14 @@ export class EmployeeList implements OnInit {
   );
 
 
+  readonly canEditEmployee = computed(() =>
+    this.authService.isAuthenticated() &&
+    hasAllowedRole(
+      this.authService.role(),
+      ACCESS_POLICY.employeeManagement
+    )
+  );
+
   readonly loading = computed(() =>
     this.state().status === 'loading'
   );

@@ -130,6 +130,16 @@
   white-space: nowrap;
 }
 
+.edit-link {
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.edit-link:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
 .phone-cell {
   white-space: nowrap;
 }

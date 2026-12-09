@@ -161,6 +161,10 @@
 
               }
 
+              @if (canEditEmployee()) {
+                <th scope="col">Aktionen</th>
+              }
+
             </tr>
 
           </thead>
@@ -228,6 +232,18 @@
 
                   </td>
 
+                }
+
+                @if (canEditEmployee()) {
+                  <td>
+                    <a
+                      class="edit-link"
+                      [routerLink]="['/employees', employee.id, 'edit']"
+                      [attr.aria-label]="employee.firstName + ' ' + employee.lastName + ' bearbeiten'"
+                    >
+                      Bearbeiten
+                    </a>
+                  </td>
                 }
 
               </tr>

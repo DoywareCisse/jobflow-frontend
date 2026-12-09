@@ -193,6 +193,44 @@ describe('EmployeeList', () => {
   }
 
 
+  it('EL32 should link each employee to its own edit route for ADMIN', () => {
+    employeeServiceMock.findAllDetails.mockReturnValue(of(createTestPage([
+      TEST_EMPLOYEE_DETAILS,
+      { ...TEST_EMPLOYEE_DETAILS, id: 43, firstName: 'Test' }
+    ])));
+
+    render();
+
+    const links = element().querySelectorAll<HTMLAnchorElement>('.edit-link');
+    expect(Array.from(links, link => link.getAttribute('href')))
+      .toEqual(['/employees/42/edit', '/employees/43/edit']);
+    expect(links[0].getAttribute('aria-label'))
+      .toBe(`${TEST_EMPLOYEE_DETAILS.firstName} ${TEST_EMPLOYEE_DETAILS.lastName} bearbeiten`);
+    expect(links[0].textContent?.trim()).toBe('Bearbeiten');
+  });
+
+  it.each<UserRole>(['MANAGER', 'EMPLOYEE'])(
+    'EL33 should hide edit links for %s', selectedRole => {
+      role.set(selectedRole);
+      render();
+
+      expect(element().querySelector('.edit-link')).toBeNull();
+      expect(headers()).not.toContain('Aktionen');
+    }
+  );
+
+  it('EL34 should hide edit links after logout', () => {
+    render();
+    expect(element().querySelector('.edit-link')).not.toBeNull();
+
+    authenticated.set(false);
+    sessionVersion++;
+    render();
+
+    expect(element().querySelector('.edit-link')).toBeNull();
+    expect(component.canEditEmployee()).toBe(false);
+  });
+
   it('EL01 should create the component', () => {
 
     render();
@@ -385,7 +423,8 @@ describe('EmployeeList', () => {
 
       'Position',
 
-      'Status'
+      'Status',
+      'Aktionen'
     ]);
   });
 

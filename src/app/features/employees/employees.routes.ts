@@ -33,5 +33,16 @@ export const employeeRoutes: Routes = [
       import(
         './pages/employee-create/employee-create'
       ).then(m => m.EmployeeCreate)
+  },
+
+  {
+    path: ':id/edit',
+    canActivate: [roleGuard],
+    data: {
+      roles: ACCESS_POLICY.employeeManagement
+    },
+    loadComponent: () =>
+      import('./pages/employee-edit/employee-edit')
+        .then(m => m.EmployeeEdit)
   }
 ];

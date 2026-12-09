@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { EmployeeEdit } from './features/employees/pages/employee-edit/employee-edit';
 
 import {
   computed,
@@ -53,7 +55,8 @@ import {
 } from './features/employees/models/employee.models';
 
 import {
-  createTestPage
+  createTestPage,
+  TEST_EMPLOYEE_DETAILS
 } from './features/employees/testing/employee.fixtures';
 
 
@@ -150,6 +153,78 @@ describe('Application Routing', () => {
   });
 
 
+
+  it('RT27 should allow ADMIN to open a dynamic employee edit route', async () => {
+    authenticated.set(true);
+
+    await harness.navigateByUrl('/employees/42/edit', ApplicationLayout);
+
+    expect(router.url).toBe('/employees/42/edit');
+    expect(harness.routeNativeElement?.querySelector('app-employee-edit .employee-id')
+      ?.textContent).toContain('42');
+  });
+
+  it.each<UserRole>(['MANAGER', 'EMPLOYEE', 'CUSTOMER', 'ACCOUNTING'])(
+    'RT28 should deny employee editing to %s', async role => {
+      authenticated.set(true);
+      selectedRole.set(role);
+
+      await harness.navigateByUrl('/employees/42/edit', ApplicationLayout);
+
+      expect(router.url).toBe('/dashboard');
+      expect(harness.routeNativeElement?.querySelector('app-employee-edit')).toBeNull();
+    }
+  );
+
+  it('RT29 should redirect anonymous users from employee editing to login', async () => {
+    await harness.navigateByUrl('/employees/42/edit', Login);
+
+    expect(router.url).toBe('/login');
+    expect(harness.routeNativeElement?.querySelector('app-employee-edit')).toBeNull();
+  });
+
+  it('RT30 should update the ID while reusing the employee edit component', async () => {
+    authenticated.set(true);
+    await harness.navigateByUrl('/employees/42/edit', ApplicationLayout);
+    const first = harness.routeDebugElement!.query(By.directive(EmployeeEdit))
+      .componentInstance as EmployeeEdit;
+
+    await harness.navigateByUrl('/employees/43/edit', ApplicationLayout);
+    const second = harness.routeDebugElement!.query(By.directive(EmployeeEdit))
+      .componentInstance as EmployeeEdit;
+
+    expect(second).toBe(first);
+    expect(second.employeeId()).toBe(43);
+    expect(harness.routeNativeElement?.querySelector('.employee-id')?.textContent)
+      .toContain('43');
+
+    await harness.navigateByUrl('/employees/invalid/edit', ApplicationLayout);
+
+    expect(second.employeeId()).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.employee-id')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('app-employee-edit [role="alert"]')
+      ?.textContent).toContain('Ungültige Mitarbeiter-ID.');
+  });
+
+  it('RT31 should navigate through the edit link without losing the session', async () => {
+    authenticated.set(true);
+    employeeServiceMock.findAllDetails.mockReturnValueOnce(
+      of(createTestPage([TEST_EMPLOYEE_DETAILS]))
+    );
+    await harness.navigateByUrl('/employees', ApplicationLayout);
+
+    const link = harness.routeNativeElement!
+      .querySelector<HTMLAnchorElement>('.edit-link');
+    expect(link).not.toBeNull();
+    link!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe('/employees/42/edit');
+    expect(authenticated()).toBe(true);
+    expect(harness.routeNativeElement?.querySelector('.employee-id')?.textContent)
+      .toContain('42');
+  });
 
   // Hier kommen unsere Integrationstests.
   it('should allow unauthenticated users to access login', async () => {

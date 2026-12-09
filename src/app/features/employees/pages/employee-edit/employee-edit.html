@@ -1,0 +1,14 @@
+<section class="employee-edit-page">
+  <header>
+    <nav aria-label="Brotkrümelnavigation">
+      <a routerLink="/employees">Mitarbeiter</a> / Bearbeiten
+    </nav>
+    <h1>Mitarbeiter bearbeiten</h1>
+  </header>
+
+  @if (employeeId(); as id) {
+    <p class="employee-id">Mitarbeiter-ID: {{ id }}</p>
+  } @else {
+    <p class="error-state" role="alert">Ungültige Mitarbeiter-ID.</p>
+  }
+</section>
