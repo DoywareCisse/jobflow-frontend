@@ -101,6 +101,7 @@ describe('Application Routing', () => {
   };
 
   const employeeServiceMock = {
+    archive: vi.fn((_id: number) => of('OK')),
     findDetailsById: vi.fn((id: number) => of({ ...TEST_EMPLOYEE_DETAILS, id })),
 
     findAll: vi.fn(() =>
@@ -225,6 +226,27 @@ describe('Application Routing', () => {
     expect(authenticated()).toBe(true);
     expect(harness.routeNativeElement?.querySelector('.employee-id')?.textContent)
       .toContain('42');
+  });
+
+  it('RT32 should return from archive success to a freshly loaded employee list', async () => {
+    authenticated.set(true);
+    await harness.navigateByUrl('/employees/43/edit', ApplicationLayout);
+    const root = harness.routeNativeElement!;
+    root.querySelector<HTMLButtonElement>('.request-archive')!.click();
+    harness.detectChanges();
+    root.querySelector<HTMLButtonElement>('.confirm-archive')!.click();
+    harness.detectChanges();
+    expect(employeeServiceMock.archive).toHaveBeenCalledWith(43);
+    expect(router.url).toBe('/employees/43/edit');
+    expect(root.querySelector('.archive-success')).not.toBeNull();
+    const previousLoads = employeeServiceMock.findAllDetails.mock.calls.length;
+    root.querySelector<HTMLAnchorElement>('.archive-success a')!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(router.url).toBe('/employees');
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(previousLoads + 1);
+    expect(harness.routeNativeElement?.querySelector('app-employee-list')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('tbody tr')).toBeNull();
   });
 
   // Hier kommen unsere Integrationstests.

@@ -8,9 +8,9 @@ Diese Datei liegt im Frontend-Projekt und ist der laufend gepflegte Projektkonte
 
 Nach jeder Änderung den Implementierungsstand, die ausgeführten Prüfungen und offene Punkte aktualisieren. Nach der Nutzerabnahme den Abnahmestand ergänzen. Implementiert, automatisiert geprüft und manuell abgenommen getrennt dokumentieren. Bei Dokumentationsänderungen genügt eine inhaltliche Prüfung; keine neuen Testergebnisse behaupten. Keine Secrets oder echten personenbezogenen Daten aufnehmen.
 
-Auf Nutzerauftrag wurden die Projektanweisungen aktualisiert: bestehende Frontend-`AGENTS.md` um Architektur-, Sitzungs-, ADMIN-/Archivierungs- und Prüfregeln erweitert; Backend-`AGENTS.md` neu angelegt. Beide verankern die Kontextpflege und berücksichtigen ausdrücklich die bereits erteilte Autorisierung für mehrere Schritte oder beide Projekte. Reine Dokumentationsänderung, keine neuen Anwendungstests. Die fachliche Abnahme von 07.6.4 bleibt offen.
+Auf Nutzerauftrag wurden die Projektanweisungen aktualisiert: bestehende Frontend-`AGENTS.md` um Architektur-, Sitzungs-, ADMIN-/Archivierungs- und Prüfregeln erweitert; Backend-`AGENTS.md` neu angelegt. Beide verankern die Kontextpflege und berücksichtigen ausdrücklich die bereits erteilte Autorisierung für mehrere Schritte oder beide Projekte. Reine Dokumentationsänderung, keine neuen Anwendungstests. Die damalige offene fachliche Abnahme von 07.6.4 wurde inzwischen wie unten dokumentiert bestätigt.
 
-Der Nutzer hat die aktualisierten Projektanweisungen mit „genemigt“ freigegeben. Diese Dokumentationsfreigabe ist in beiden Kontextdateien festgehalten; die manuelle Abnahme der Archivierung und des Backend-ADMIN-Schutzes bleibt offen.
+Der Nutzer hat die aktualisierten Projektanweisungen mit „genemigt“ freigegeben. Diese Dokumentationsfreigabe ist in beiden Kontextdateien festgehalten; die anschließende fachliche Abnahme ist separat dokumentiert. Dokumentations-Commits bestätigt: Backend `2dbf4e0`, Frontend `2d3af96`.
 
 ### 07.6.1 – ID- und Routing-Schritt umgesetzt und abgenommen
 
@@ -37,7 +37,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-07.6.4 einschließlich Backend-ADMIN-Schutz manuell abnehmen. Backend für die normale lokale Anwendung neu starten, damit Flyway V19 angewendet wird. Nach Nutzerfreigabe beide Kontextdateien aktualisieren und getrennte Git-Befehle für Backend/Frontend bereitstellen. Keine automatischen Commits. Danach 07.6.5 Integration & Security.
+Freigegebenes 07.6.4 einschließlich Backend-ADMIN-Schutz mit Kontextänderungen getrennt in Backend und Frontend committen; Git-Befehle bereitstellen, keine automatischen Commits. Danach 07.6.5 Integration & Security. V19 ist weiterhin Voraussetzung für jede verwendete Anwendungsdatenbank; aus der Nutzerabnahme keine separat beobachtete Migration der normalen Datenbank ableiten.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -111,7 +111,7 @@ Die folgenden Punkte halten die Entscheidung vor Beginn fest. Die inzwischen imp
 - **Nutzerfreigabe am 9. Dezember 2026:** Der Nutzer hat 07.6.3 nach Implementierung, Prüfergebnissen und manueller Abnahmeanleitung mit „genehmigt“ abgenommen. Keine separaten Einzelprotokolle der Browserprüfungen vorhanden; insbesondere keine manuelle Selbst-Deaktivierung als unabhängig geprüft behaupten. Commit bestätigt: `5eacfcb Add confirmed employee status changes with session protection`.
 - Bestehende Grenzen: Kein DELETE/Archivieren. Kein Unsaved-Changes-Guard, keine globale Navigationssperre/Versionskonfliktprüfung und keine Runtime-DTO-Validierung. Kontostatus wird weder angezeigt noch verändert; Reaktivierung des Beschäftigungsstatus hebt eine Kontosperre nicht auf.
 
-### 07.6.4 – implementiert: Archivierung und Backend-ADMIN-Schutz, Abnahme offen
+### 07.6.4 – implementiert und abgenommen: Archivierung und Backend-ADMIN-Schutz
 
 - Expliziter Nutzerauftrag: Anforderung auch im Backend umsetzen und danach die komplette Archivierungsaktion implementieren. Umsetzung beider Teile ohne weitere Zwischenfreigabe autorisiert. Vorheriger Stand: Frontend 379/379 Tests erfolgreich; Backend-Baseline erfolgreich. Quellcode und Status beider Repositories vor Änderungen geprüft. Bestehende Kontextänderungen erhalten.
 - Backend: `AdminAccessGuard`, neue Singleton-Sperre und Flyway V19. Selbstarchivierung immer HTTP 403 (Mitarbeiter- und allgemeine Mitarbeiter-/Kontoarchivierung). Letzten anmeldungsfähigen ADMIN schützen: Beschäftigungsstatus, Kontostatus und Mitarbeiter-/Kontoarchivierung verwenden denselben transaktionsgebundenen Datenbanklock vor Besitzer-/Kontosperren; falls kein anderer verfügbarer ADMIN bleibt, HTTP 409 mit `At least one enabled administrator must remain`. Prüfung anhand der tatsächlichen AccountPrincipal-Anmeldebedingungen, frische Entitäten nach Lock-Erwerb. Vorhandene Rollen können aktuell nicht über einen Endpunkt geändert werden; zukünftige ADMIN-Demotion muss diesen Schutz ebenfalls nutzen. Direkte SQL-Eingriffe außerhalb der Anwendung sind nicht abgedeckt.
@@ -125,7 +125,7 @@ Die folgenden Punkte halten die Entscheidung vor Beginn fest. Die inzwischen imp
 - Neue Tests: 34 Archiv-/ADMIN-Fehlerfälle EA01–EA21 mit Parametrisierungen, plus RT32 für Archivierungserfolg und Listen-Neuladen. Edit insgesamt 152 Tests. Backend 17 Integrationsfälle und 2 echte PostgreSQL-Nebenläufigkeitsfälle. Ein bestehender Backend-Wiederherstellungstest archivierte vorher selbst und wurde auf einen anderen ADMIN-Akteur umgestellt; ursprüngliche fachliche Assertions erhalten.
 - Mutation Frontend: Mitarbeiter-ID irrtümlich mit Konto-ID verglichen. EU14, ET17, EA03 und EA04 scheiterten; Original wiederhergestellt. Mutation Backend: Mindestanzahlprüfung ausgeschaltet; Test erkannte HTTP 200 statt 409. Danach Original wiederhergestellt und vollständige Prüfungen ausgeführt.
 - **Abschlussprüfung Frontend: 414/414 Tests in 19 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend: sauberer Maven-Build (`clean test`, offline), 267/267 Tests in 28 Klassen, keine Fehler/Failures/Skipped, BUILD SUCCESS.** PostgreSQL-Migration und Sperrtests eingeschlossen. Alte generierte Berichte/Klassen wurden vor der finalen Backend-Zählung entfernt. Backend-Kontext ebenfalls gepflegt: ../../jobflow-management-api/jobflow/context.md.
-- **Nutzerabnahme und Commits dieses Schritts stehen aus.** Keine manuelle Browser-/Produktionsabnahme behaupten. Wiederherstellungsoberfläche und endgültiges Löschen gehören nicht zu 07.6.4. Frühere bekannte Grenzen wie fehlende Runtime-DTO-Validierung, globaler Navigationsschutz und optimistische Versionskonflikte bleiben bestehen.
+- **Manuelle Abnahme erfolgreich abgeschlossen und freigegeben:** Nach „Manuelle abnahme läuft perfekt“ bestätigte der Nutzer die ausdrückliche Nachfrage nach vollständigem und erfolgreichem Abschluss mit „ok“. Gilt für 07.6.4 einschließlich Backend-ADMIN-Schutz. Keine separaten Einzelprotokolle, unabhängig beobachteten Browserprüfungen oder Produktionsfreigabe ableiten. Implementierungs-Commits noch ausstehend. Wiederherstellungsoberfläche und endgültiges Löschen gehören nicht zu 07.6.4. Frühere bekannte Grenzen wie fehlende Runtime-DTO-Validierung, globaler Navigationsschutz und optimistische Versionskonflikte bleiben bestehen.
 
 Die restlichen Abschnitte bewahren den bisherigen Projektkontext. Angaben zum alten Teststand oder zu damals noch fehlendem lokalen Quellcode sind historische Übergabeinformationen; für den aktuellen Fortschritt gelten die obigen Einträge.
 
@@ -135,7 +135,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 07.6.1 bis 07.6.3 freigegeben und committed; 07.6.4 einschließlich Backend-ADMIN-Schutz implementiert und automatisiert geprüft, Nutzerabnahme offen.** Frontend 414/414 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 267/267 Tests im sauberen Maven-Build erfolgreich. Backend benötigt V19. Anschließend 07.6.5 Integration & Security.
+**Aktueller Stand: 07.6.1 bis 07.6.4 einschließlich Backend-ADMIN-Schutz umgesetzt, automatisiert geprüft und vom Nutzer abgenommen.** Frontend 414/414 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 267/267 Tests im sauberen Maven-Build erfolgreich. Implementierungs-Commits von 07.6.4 noch ausstehend. Backend benötigt V19. Anschließend 07.6.5 Integration & Security.
 
 ### Verbindliche Arbeitsweise für Codex
 

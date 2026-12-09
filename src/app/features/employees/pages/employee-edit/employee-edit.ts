@@ -44,6 +44,13 @@ type StatusChangeState =
   | { status: 'submitting'; target: EmploymentStatus }
   | { status: 'error'; message: string };
 
+type ArchiveState =
+  | { status: 'idle' }
+  | { status: 'confirming' }
+  | { status: 'submitting' }
+  | { status: 'success' }
+  | { status: 'error'; message: string };
+
 @Component({
   selector: 'app-employee-edit',
   imports: [RouterLink, ReactiveFormsModule],
@@ -58,6 +65,10 @@ export class EmployeeEdit {
   private readonly destroyRef = inject(DestroyRef);
   private saveSubscription?: Subscription;
   private statusSubscription?: Subscription;
+  private archiveSubscription?: Subscription;
+  private readonly archiveResult = signal<{
+    context: EmployeeEditResult; state: ArchiveState;
+  } | null>(null);
   private readonly reloadDetails$ = new Subject<boolean>();
   private readonly statusChangeResult = signal<{
     context: EmployeeEditResult; state: StatusChangeState;
@@ -163,6 +174,20 @@ export class EmployeeEdit {
     this.employeeId() !== null && this.employeeId() === this.authService.currentUser()?.employeeId
   );
 
+  readonly archive = computed<ArchiveState>(() => {
+    const result = this.archiveResult();
+    return result && this.belongsToCurrentEdit(result.context)
+      ? result.state : { status: 'idle' };
+  });
+
+  readonly archiveBusy = computed(() =>
+    this.archive().status === 'confirming' || this.archive().status === 'submitting'
+  );
+
+  readonly archiveIdentityKnown = computed(() =>
+    this.authService.currentUser()?.employeeId != null
+  );
+
   constructor() {
     this.employeeForm.disable({ emitEvent: false });
 
@@ -170,8 +195,10 @@ export class EmployeeEdit {
       const state = this.state();
       this.saveSubscription?.unsubscribe();
       this.statusSubscription?.unsubscribe();
+      this.archiveSubscription?.unsubscribe();
       this.submissionResult.set(null);
       this.statusChangeResult.set(null);
+      this.archiveResult.set(null);
       if (state.status !== 'success') {
         this.employeeForm.reset(undefined, { emitEvent: false });
         this.employeeForm.disable({ emitEvent: false });
@@ -195,7 +222,8 @@ export class EmployeeEdit {
     const context = this.result();
     if (!context || context.state.status !== 'success' ||
         !this.belongsToCurrentEdit(context) || this.employeeForm.disabled ||
-        this.submitting() || this.statusBusy() || this.submission().status === 'success') {
+        this.submitting() || this.statusBusy() || this.archiveBusy() ||
+        this.archive().status === 'success' || this.submission().status === 'success') {
       return;
     }
     this.employeeForm.markAllAsTouched();
@@ -247,7 +275,8 @@ export class EmployeeEdit {
     const context = this.result();
     if (!context || context.state.status !== 'success' || context.id === null ||
         !this.belongsToCurrentEdit(context) || this.employeeForm.disabled ||
-        this.employeeForm.dirty || this.submitting() || this.statusBusy() ||
+        this.employeeForm.dirty || this.submitting() || this.statusBusy() || this.archiveBusy() ||
+        this.archive().status === 'success' ||
         this.submission().status === 'success') {
       return;
     }
@@ -269,7 +298,7 @@ export class EmployeeEdit {
     const pending = this.statusChangeResult();
     if (!pending || pending.state.status !== 'confirming' ||
         !this.belongsToCurrentEdit(pending.context) || pending.context.id === null ||
-        this.employeeForm.dirty || this.submitting()) {
+        this.employeeForm.dirty || this.submitting() || this.archiveBusy() || this.archive().status === 'success') {
       return;
     }
     const { context } = pending;
@@ -309,11 +338,82 @@ export class EmployeeEdit {
         case 401: return 'Deine Sitzung ist abgelaufen.';
         case 403: return 'Keine Berechtigung zum Ändern des Beschäftigungsstatus.';
         case 404: return 'Mitarbeiter nicht gefunden. Bitte überprüfe die Mitarbeiterliste.';
-        case 409: return 'Der Beschäftigungsstatus konnte wegen eines Konflikts nicht geändert werden. Bitte lade die Mitarbeiterdaten erneut.';
+        case 409: return error.error?.message === 'At least one enabled administrator must remain'
+          ? 'Mindestens ein anmeldungsfähiger Administrator muss erhalten bleiben. Diese Statusänderung ist nicht möglich.'
+          : 'Der Beschäftigungsstatus konnte wegen eines Konflikts nicht geändert werden. Bitte lade die Mitarbeiterdaten erneut.';
         case 0: return 'Keine Verbindung zum Server. Bitte prüfe den gespeicherten Beschäftigungsstatus vor einem erneuten Versuch.';
       }
     }
     return 'Der Beschäftigungsstatus konnte nicht sicher geändert werden. Bitte prüfe den gespeicherten Status vor einem erneuten Versuch.';
+  }
+
+  requestArchive(): void {
+    const context = this.result();
+    if (!context || context.state.status !== 'success' || context.id === null ||
+        !this.belongsToCurrentEdit(context) || !this.archiveIdentityKnown() || this.editingSelf() ||
+        this.employeeForm.disabled || this.employeeForm.dirty || this.submitting() || this.statusBusy() ||
+        this.archiveBusy() || this.archive().status === 'success' || this.submission().status === 'success') {
+      return;
+    }
+    this.archiveResult.set({ context, state: { status: 'confirming' } });
+    this.employeeForm.disable({ emitEvent: false });
+  }
+
+  cancelArchive(): void {
+    const pending = this.archiveResult();
+    if (!pending || pending.state.status !== 'confirming' || !this.belongsToCurrentEdit(pending.context)) {
+      return;
+    }
+    this.archiveResult.set(null);
+    this.employeeForm.enable({ emitEvent: false });
+  }
+
+  confirmArchive(): void {
+    const pending = this.archiveResult();
+    if (!pending || pending.state.status !== 'confirming' || pending.context.id === null ||
+        !this.belongsToCurrentEdit(pending.context) || !this.archiveIdentityKnown() || this.editingSelf() ||
+        this.employeeForm.dirty || this.submitting() || this.statusBusy()) {
+      return;
+    }
+    const { context } = pending;
+    this.archiveResult.set({ context, state: { status: 'submitting' } });
+    this.archiveSubscription = this.employeeService.archive(pending.context.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: result => {
+          if (!this.belongsToCurrentEdit(context)) return;
+          if (result !== 'OK') {
+            this.employeeForm.enable({ emitEvent: false });
+            this.archiveResult.set({ context, state: { status: 'error',
+              message: 'Die Archivierung konnte nicht sicher bestätigt werden. Bitte prüfe die Mitarbeiterliste vor einem erneuten Versuch.'
+            } });
+            return;
+          }
+          this.archiveResult.set({ context, state: { status: 'success' } });
+          this.employeeForm.reset(undefined, { emitEvent: false });
+        },
+        error: (error: unknown) => {
+          if (!this.belongsToCurrentEdit(context)) return;
+          this.employeeForm.enable({ emitEvent: false });
+          this.archiveResult.set({ context, state: { status: 'error', message: this.resolveArchiveErrorMessage(error) } });
+        }
+      });
+  }
+
+  private resolveArchiveErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      switch (error.status) {
+        case 400: return 'Ungültige Archivierungsanfrage. Bitte öffne den Mitarbeiter erneut.';
+        case 401: return 'Deine Sitzung ist abgelaufen.';
+        case 403: return 'Keine Berechtigung zum Archivieren. Eine Selbstarchivierung ist nicht erlaubt.';
+        case 404: return 'Mitarbeiter nicht gefunden. Bitte überprüfe die Mitarbeiterliste.';
+        case 409: return error.error?.message === 'At least one enabled administrator must remain'
+          ? 'Der letzte anmeldungsfähige Administrator darf nicht archiviert werden.'
+          : 'Der Mitarbeiter kann nicht archiviert werden, solange offene oder laufende Aufträge bestehen.';
+        case 0: return 'Keine Verbindung zum Server. Bitte prüfe die Mitarbeiterliste vor einem erneuten Versuch.';
+      }
+    }
+    return 'Die Archivierung konnte nicht sicher bestätigt werden. Bitte prüfe die Mitarbeiterliste vor einem erneuten Versuch.';
   }
 
   private belongsToCurrentEdit(context: EmployeeEditResult): boolean {

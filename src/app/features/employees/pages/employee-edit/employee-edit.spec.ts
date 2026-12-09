@@ -824,6 +824,288 @@ describe('EmployeeEdit loading', () => {
     }
   );
 
+  it('EA01 should require explicit confirmation and cancel without DELETE', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    expect(element().querySelector('.archive-confirmation')?.textContent).toContain('ID 42');
+    expect(element().querySelector('.archive-confirmation')?.textContent).toContain(TEST_EMPLOYEE.firstName);
+    expect(input('firstName').disabled).toBe(true);
+    http.expectNone(() => true);
+    click('.cancel-archive');
+    fixture.componentInstance.confirmArchive();
+    expect(fixture.componentInstance.archive().status).toBe('idle');
+    expect(input('firstName').disabled).toBe(false);
+    http.expectNone(() => true);
+  });
+
+  it('EA02 should DELETE without a body and show success only after OK', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    const request = http.expectOne('/api/employees/42');
+    expect(request.request.method).toBe('DELETE');
+    expect(request.request.body).toBeNull();
+    expect(element().querySelector('.archive-success')).toBeNull();
+    expect(element().querySelector('section')?.getAttribute('aria-busy')).toBe('true');
+    request.flush({ data: 'OK' });
+    render();
+    expect(element().querySelector('.archive-success')?.textContent).toContain('erfolgreich archiviert');
+    expect(element().querySelector('.archive-success a')?.getAttribute('href')).toBe('/employees');
+    expect(element().querySelector('form')).toBeNull();
+    expect(logout).not.toHaveBeenCalled();
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.confirmArchive();
+    fixture.componentInstance.onSubmit();
+    fixture.componentInstance.requestStatusChange();
+    http.expectNone(() => true);
+  });
+
+  it('EA03 should reject self-archiving in UI and direct method calls', () => {
+    loadEmployee();
+    expect(element().querySelector('.self-archive-notice')?.textContent).toContain('nicht selbst');
+    expect(element().querySelector('.request-archive')).toBeNull();
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.confirmArchive();
+    http.expectNone(() => true);
+    expect(fixture.componentInstance.archive().status).toBe('idle');
+  });
+
+  it('EA04 should compare employeeId rather than accountId when identifying self', () => {
+    user.set({ ...TEST_CURRENT_USER, accountId: 42, employeeId: 1 });
+    loadEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').flush({ data: 'OK' });
+  });
+
+  it('EA05 should block archive when the current employee identity is unknown', () => {
+    user.set({ ...TEST_CURRENT_USER, employeeId: null });
+    loadEmployee();
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.confirmArchive();
+    expect(element().querySelector('.request-archive')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it('EA06 should preserve a dirty draft and block archive', () => {
+    loadOtherEmployee();
+    enter('firstName', 'Unsaved');
+    expect(element().querySelector<HTMLButtonElement>('.request-archive')?.disabled).toBe(true);
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.confirmArchive();
+    expect(input('firstName').value).toBe('Unsaved');
+    http.expectNone(() => true);
+  });
+
+  it('EA07 should block duplicate DELETE, PUT and status actions while archiving', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    fixture.componentInstance.onSubmit();
+    fixture.componentInstance.requestStatusChange();
+    http.expectNone(() => true);
+    click('.confirm-archive');
+    const request = http.expectOne('/api/employees/42');
+    fixture.componentInstance.confirmArchive();
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.cancelArchive();
+    fixture.componentInstance.onSubmit();
+    fixture.componentInstance.requestStatusChange();
+    expect(fixture.componentInstance.archive().status).toBe('submitting');
+    expect(input('firstName').disabled).toBe(true);
+    expect(element().querySelector<HTMLButtonElement>('.change-status')?.disabled).toBe(true);
+    expect(element().querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+    http.expectNone(() => true);
+    request.flush({ data: 'OK' });
+  });
+
+  it.each(['PUT', 'PATCH'])('EA08 should block archive during %s', method => {
+    loadOtherEmployee();
+    if (method === 'PUT') submit();
+    else { click('.change-status'); click('.confirm-status'); }
+    const request = http.expectOne(method === 'PUT' ? '/api/employees/42' : '/api/employees/42/status');
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.confirmArchive();
+    http.expectNone(() => true);
+    expect(fixture.componentInstance.archive().status).toBe('idle');
+    request.flush({ data: TEST_EMPLOYEE });
+    if (method === 'PATCH') http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+  });
+
+  it.each([
+    [400, 'Ungültige Archivierungsanfrage'], [401, 'Sitzung ist abgelaufen'],
+    [403, 'Keine Berechtigung'], [404, 'Mitarbeiter nicht gefunden'],
+    [409, 'offene oder laufende Aufträge'], [500, 'nicht sicher bestätigt']
+  ] as const)('EA09 should report HTTP %s and retain the employee without automatic retry', (status, message) => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').flush({}, { status, statusText: 'Test error' });
+    render();
+    expect(element().querySelector('.archive-error')?.textContent).toContain(message);
+    expect(input('firstName').value).toBe(TEST_EMPLOYEE.firstName);
+    expect(input('firstName').disabled).toBe(false);
+    expect(element().querySelector('.archive-success')).toBeNull();
+    http.expectNone(() => true);
+  });
+
+  it('EA10 should distinguish last-admin protection from open-work conflict', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').flush({ message: 'At least one enabled administrator must remain' }, {
+      status: 409, statusText: 'Conflict'
+    });
+    render();
+    expect(element().querySelector('.archive-error')?.textContent).toContain('letzte anmeldungsfähige');
+  });
+
+  it('EA11 should preserve the session when last-admin protection rejects self deactivation', () => {
+    loadEmployee();
+    click('.change-status');
+    click('.confirm-status');
+    http.expectOne('/api/employees/42/status').flush({ message: 'At least one enabled administrator must remain' }, {
+      status: 409, statusText: 'Conflict'
+    });
+    render();
+    expect(element().querySelector('.status-error')?.textContent).toContain('Administrator muss erhalten bleiben');
+    expect(logout).not.toHaveBeenCalled();
+    expect(input('firstName').disabled).toBe(false);
+  });
+
+  it('EA12 should explain uncertain outcome after network failure', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').error(new ProgressEvent('error'));
+    render();
+    expect(element().querySelector('.archive-error')?.textContent).toContain('Keine Verbindung');
+    expect(element().querySelector('.archive-error')?.textContent).toContain('vor einem erneuten Versuch');
+    http.expectNone(() => true);
+  });
+
+  it('EA13 should not report success for an unexpected 200 response payload', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').flush({ data: 'unexpected' });
+    render();
+    expect(element().querySelector('.archive-success')).toBeNull();
+    expect(element().querySelector('.archive-error')?.textContent).toContain('nicht sicher bestätigt');
+  });
+
+  it('EA14 should require a new confirmation for an explicit retry', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').flush({}, { status: 409, statusText: 'Conflict' });
+    render();
+    fixture.componentInstance.confirmArchive();
+    http.expectNone(() => true);
+    click('.request-archive');
+    http.expectNone(() => true);
+    click('.confirm-archive');
+    http.expectOne('/api/employees/42').flush({ data: 'OK' });
+  });
+
+  it.each<UserRole>(['MANAGER', 'EMPLOYEE', 'ACCOUNTING', 'CUSTOMER'])(
+    'EA15 should prevent confirmation after a role change to %s', selected => {
+      loadOtherEmployee();
+      click('.request-archive');
+      role.set(selected);
+      fixture.componentInstance.confirmArchive();
+      http.expectNone(() => true);
+      render();
+      expect(element().querySelector('.archive-panel')).toBeNull();
+    }
+  );
+
+  it('EA16 should reject direct archive actions before loading and after logout', () => {
+    fixture.componentInstance.requestArchive();
+    fixture.componentInstance.confirmArchive();
+    http.expectNone(() => true);
+    loadOtherEmployee();
+    click('.request-archive');
+    logout();
+    fixture.componentInstance.confirmArchive();
+    http.expectNone(() => true);
+  });
+
+  it('EA17 should cancel DELETE on route changes', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    const request = http.expectOne('/api/employees/42');
+    navigate('43');
+    expect(request.cancelled).toBe(true);
+    http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+    render();
+    expect(fixture.componentInstance.archive().status).toBe('idle');
+    expect(element().querySelector('.archive-success')).toBeNull();
+  });
+
+  it('EA18 should cancel DELETE on component destruction', () => {
+    loadOtherEmployee();
+    click('.request-archive');
+    click('.confirm-archive');
+    const request = http.expectOne('/api/employees/42');
+    fixture.destroy();
+    expect(request.cancelled).toBe(true);
+  });
+
+  it.each(['logout', 'permission', 'identity'])(
+    'EA19 should cancel DELETE after %s changes', change => {
+      loadOtherEmployee();
+      click('.request-archive');
+      click('.confirm-archive');
+      const request = http.expectOne('/api/employees/42');
+      if (change === 'logout') logout();
+      else if (change === 'permission') role.set('MANAGER');
+      else { version++; user.set({ ...TEST_CURRENT_USER, accountId: 2, employeeId: 1 }); }
+      render();
+      expect(request.cancelled).toBe(true);
+      expect(fixture.componentInstance.archive().status).toBe('idle');
+      if (change === 'identity') http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+    }
+  );
+
+  it.each(['success', 'error'])(
+    'EA20 should ignore a stale route archive %s before effects run', outcome => {
+      loadOtherEmployee();
+      click('.request-archive');
+      click('.confirm-archive');
+      const request = http.expectOne('/api/employees/42');
+      params.next(convertToParamMap({ id: '43' }));
+      if (outcome === 'success') request.flush({ data: 'OK' });
+      else request.flush({}, { status: 500, statusText: 'Error' });
+      expect(fixture.componentInstance.archive().status).toBe('idle');
+      render();
+      http.expectOne('/api/admin/employees/43').flush({ data: { ...TEST_EMPLOYEE_DETAILS, id: 43 } });
+      render();
+      expect(element().querySelector('.archive-success')).toBeNull();
+      expect(element().querySelector('.archive-error')).toBeNull();
+    }
+  );
+
+  it.each(['success', 'error'])(
+    'EA21 should ignore an old session archive %s before effects run', outcome => {
+      loadOtherEmployee();
+      click('.request-archive');
+      click('.confirm-archive');
+      const request = http.expectOne('/api/employees/42');
+      version++;
+      user.set({ ...TEST_CURRENT_USER, accountId: 2, employeeId: 1 });
+      if (outcome === 'success') request.flush({ data: 'OK' });
+      else request.flush({}, { status: 500, statusText: 'Error' });
+      expect(fixture.componentInstance.archive().status).toBe('idle');
+      render();
+      http.expectOne('/api/admin/employees/42').flush({ data: TEST_EMPLOYEE_DETAILS });
+      render();
+      expect(element().querySelector('.archive-success')).toBeNull();
+      expect(element().querySelector('.archive-error')).toBeNull();
+      expect(logout).not.toHaveBeenCalled();
+    }
+  );
+
   it('EE01 should load administrative details with GET and display loading first', () => {
     render();
     expect(element().querySelector('[role="status"]')?.textContent).toContain('werden geladen');

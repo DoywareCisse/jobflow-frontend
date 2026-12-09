@@ -121,6 +121,26 @@ button:disabled {
   background: #e2e8f0;
 }
 
+.archive-panel {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.archive-panel h2 {
+  font-size: 1.1rem;
+  color: #991b1b;
+}
+
+.request-archive, .confirm-archive {
+  background: #b91c1c;
+}
+
+.archive-confirmation button {
+  margin: 4px 8px 4px 0;
+}
+
 input:focus-visible, button:focus-visible, a:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
