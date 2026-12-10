@@ -1,3 +1,5 @@
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -23,9 +25,11 @@ describe('Employee workflow integration', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()]
+      providers: [provideRouter(routes), provideLocationMocks(), provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()]
     });
     router = TestBed.inject(Router);
+    // TestBed creates App without the normal application bootstrap listener.
+    router.setUpLocationChangeListener();
     auth = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(App);
@@ -224,12 +228,13 @@ describe('Employee workflow integration', () => {
       select.value = '5';
       select.dispatchEvent(new Event('change'));
       render();
+      await settle();
       expect(initial.cancelled).toBe(true);
       const first = api('GET', url);
       expect(first.request.params.get('page')).toBe('0');
       expect(first.request.params.get('size')).toBe('5');
       first.flush({ data: createTestPage([target], 0, 5, 11) }); render();
-      click('.next-page');
+      click('.next-page'); await settle();
       const next = api('GET', url);
       expect(next.request.params.get('page')).toBe('1');
       expect(next.request.params.get('size')).toBe('5');
@@ -250,22 +255,22 @@ describe('Employee workflow integration', () => {
         http.expectNone(req => req.url === url);
         vi.advanceTimersByTime(299);
         http.expectNone(req => req.url === url);
-        vi.advanceTimersByTime(1);
+        vi.advanceTimersByTime(1); await vi.advanceTimersByTimeAsync(0); render();
         const obsolete = api('GET', url);
         expect(obsolete.request.params.get('q')).toBe('Diop');
         input('employee-search', 'Workflow');
         expect(obsolete.cancelled).toBe(true);
-        vi.advanceTimersByTime(300);
+        vi.advanceTimersByTime(300); await vi.advanceTimersByTimeAsync(0); render();
         const search = api('GET', url);
         expect(search.request.params.get('q')).toBe('Workflow');
         expect(search.request.params.get('page')).toBe('0');
         search.flush({ data: createTestPage([target], 0, 20, 21) }); render();
-        click('.next-page');
+        click('.next-page'); await vi.advanceTimersByTimeAsync(0); render();
         const next = api('GET', url);
         expect(next.request.params.get('q')).toBe('Workflow');
         expect(next.request.params.get('page')).toBe('1');
         next.flush({ data: createTestPage([target], 1, 20, 21) }); render();
-        click('.clear-search');
+        click('.clear-search'); await vi.advanceTimersByTimeAsync(0); render();
         const cleared = api('GET', url);
         expect(cleared.request.params.has('q')).toBe(false);
         expect(cleared.request.params.get('page')).toBe('0');
@@ -274,4 +279,111 @@ describe('Employee workflow integration', () => {
       } finally { vi.useRealTimers(); }
     }
   );
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])(
+    'IW11 should apply URL query parameters once using the %s endpoint', async role => {
+      await login(role);
+      await open('/employees?q=A%26B%2B%25_&page=2&size=5');
+      const url = role === 'ADMIN' ? '/api/admin/employees' : '/api/employees';
+      const request = api('GET', url);
+      expect(request.request.params.get('q')).toBe('A&B+%_');
+      expect(request.request.params.get('page')).toBe('2');
+      expect(request.request.params.get('size')).toBe('5');
+      request.flush({ data: createTestPage([target], 2, 5, 15) }); render();
+      expect(root().querySelector<HTMLInputElement>('#employee-search')!.value).toBe('A&B+%_');
+      expect(root().querySelector<HTMLSelectElement>('#employee-page-size')!.value).toBe('5');
+      expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 3');
+      if (role !== 'ADMIN') http.expectNone(req => req.url.startsWith('/api/admin/'));
+    }
+  );
+
+  it('IW12 should restore search and pagination through browser back and forward', async () => {
+    await login(); await open('/employees?q=First&size=5');
+    api('GET', '/api/admin/employees').flush({ data: createTestPage([target], 0, 5, 11) }); render();
+    const location = TestBed.inject(Location);
+    vi.useFakeTimers();
+    try {
+      input('employee-search', 'Second');
+      await vi.advanceTimersByTimeAsync(300); render();
+      let request = api('GET', '/api/admin/employees');
+      expect(request.request.params.get('q')).toBe('Second');
+      request.flush({ data: createTestPage([target], 0, 5, 11) }); render();
+      click('.next-page'); await vi.advanceTimersByTimeAsync(0); render();
+      request = api('GET', '/api/admin/employees');
+      expect(request.request.params.get('page')).toBe('1');
+      request.flush({ data: createTestPage([target], 1, 5, 11) }); render();
+      for (const [direction, query] of [['back', 'Second'], ['back', 'First'], ['forward', 'Second']] as const) {
+        location[direction](); await vi.advanceTimersByTimeAsync(0); render();
+        request = api('GET', '/api/admin/employees');
+        expect(request.request.params.get('q')).toBe(query);
+        expect(request.request.params.get('page')).toBe('0');
+        expect(request.request.params.get('size')).toBe('5');
+        request.flush({ data: createTestPage([target], 0, 5, 11) }); render();
+        expect(root().querySelector<HTMLInputElement>('#employee-search')!.value).toBe(query);
+        expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 1');
+      }
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('IW13 should cancel obsolete HTTP and draft timers on URL changes in the reused list', async () => {
+    await login(); await open('/employees?q=First');
+    const obsolete = api('GET', '/api/admin/employees');
+    const instance = root().querySelector('app-employee-list');
+    await open('/employees?q=Second&size=10');
+    expect(root().querySelector('app-employee-list')).toBe(instance);
+    expect(obsolete.cancelled).toBe(true);
+    api('GET', '/api/admin/employees').flush({ data: createTestPage([target], 0, 10) }); render();
+    vi.useFakeTimers();
+    try {
+      input('employee-search', 'Uncommitted');
+      await router.navigateByUrl('/employees?q=Restored&size=5'); render();
+      const restored = api('GET', '/api/admin/employees');
+      expect(restored.request.params.get('q')).toBe('Restored');
+      restored.flush({ data: createTestPage([target], 0, 5) }); render();
+      await vi.advanceTimersByTimeAsync(300); render();
+      http.expectNone(req => req.url.includes('/employees'));
+      expect(root().querySelector<HTMLInputElement>('#employee-search')!.value).toBe('Restored');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('IW14 should canonicalize unsafe parameters without duplicate HTTP or losing unrelated URL values', async () => {
+    await login();
+    await open('/employees?q=One&q=Two&page=2147483648&size=1&tab=kept#section');
+    await settle();
+    const request = api('GET', '/api/admin/employees');
+    expect(request.request.params.get('page')).toBe('0');
+    expect(request.request.params.get('size')).toBe('20');
+    expect(request.request.params.has('q')).toBe(false);
+    request.flush({ data: createTestPage([target]) }); render();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ tab: 'kept' });
+    expect(router.parseUrl(router.url).fragment).toBe('section');
+    http.expectNone(req => req.url.includes('/employees'));
+  });
+
+  it('IW15 should correct an unavailable page in the URL and load only the final valid page', async () => {
+    await login(); await open('/employees?q=Match&page=9&size=5');
+    api('GET', '/api/admin/employees').flush({ data: createTestPage([], 9, 5, 6) });
+    await settle();
+    const corrected = api('GET', '/api/admin/employees');
+    expect(corrected.request.params.get('page')).toBe('1');
+    expect(corrected.request.params.get('q')).toBe('Match');
+    corrected.flush({ data: createTestPage([target], 1, 5, 6) }); render();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ q: 'Match', page: '1', size: '5' });
+    expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 2');
+  });
+
+  it('IW16 should let the latest rapid size navigation win without a cancellation error', async () => {
+    await login(); await open('/employees');
+    api('GET', '/api/admin/employees').flush({ data: createTestPage([target]) }); render();
+    const select = root().querySelector<HTMLSelectElement>('#employee-page-size')!;
+    for (const value of ['10', '5']) {
+      select.value = value; select.dispatchEvent(new Event('change')); render();
+    }
+    await settle();
+    const request = api('GET', '/api/admin/employees');
+    expect(request.request.params.get('size')).toBe('5');
+    expect(root().querySelector('.error-state')).toBeNull();
+    request.flush({ data: createTestPage([target], 0, 5) }); render();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ size: '5' });
+  });
 });

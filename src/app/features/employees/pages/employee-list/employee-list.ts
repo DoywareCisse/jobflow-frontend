@@ -43,7 +43,12 @@ import {
   PageResponse
 } from '../../../../shared/models/page-response';
 
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import {
+  EMPLOYEE_PAGE_SIZES, EmployeeListQuery, employeeListQueryParams,
+  hasCanonicalEmployeeListQuery, parseEmployeeListQuery, sameEmployeeListQuery
+} from './employee-list-query';
 
 type EmployeeListRow =
   EmployeeResponse &
@@ -76,6 +81,9 @@ type EmployeeListState =
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EmployeeList implements OnInit {
+
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   private readonly employeeService =
     inject(EmployeeService);
@@ -174,13 +182,20 @@ export class EmployeeList implements OnInit {
 
   readonly pageSize = signal(20);
   readonly pageIndex = signal(0);
-  readonly pageSizes = [5, 10, 20, 50, 100];
+  readonly pageSizes = EMPLOYEE_PAGE_SIZES;
   readonly searchText = signal('');
-  private readonly reload = new Subject<boolean | void>();
+  private readonly reload = new Subject<'search' | 'cancel' | void>();
+  private currentQuery: EmployeeListQuery | null = null;
+  private pendingSearch = false;
+  private navigationVersion = 0;
 
   ngOnInit(): void {
     this.reload.pipe(
-      switchMap(delayed => {
+      switchMap(action => {
+        if (action === 'cancel') {
+          this.state.set({ status: 'loading' });
+          return EMPTY;
+        }
         if (!this.canViewEmployees()) {
           this.state.set({ status: 'error', message: 'Keine Berechtigung.' });
           return EMPTY;
@@ -189,10 +204,22 @@ export class EmployeeList implements OnInit {
         const role = this.authService.role();
         const index = this.pageIndex();
         const size = this.pageSize();
-        const query = this.searchText().trim();
+        const query = this.currentQuery?.query ?? '';
         const belongsToCurrentSession = () => this.authService.isAuthenticated() &&
           this.authService.getSessionVersion() === sessionVersion &&
           this.authService.role() === role;
+        if (action === 'search') {
+          const draft = this.searchText().trim();
+          this.state.set({ status: 'loading' });
+          return (draft ? timer(300) : of(0)).pipe(tap(() => {
+            if (!belongsToCurrentSession()) {
+              this.pendingSearch = false;
+              this.state.set({ status: 'idle' });
+              return;
+            }
+            this.navigateQuery({ query: draft, page: 0, size: this.pageSize() });
+          }), switchMap(() => EMPTY));
+        }
         this.state.set({ status: 'loading' });
         const request$: Observable<PageResponse<EmployeeListRow>> = defer(() => {
           // Capture ownership before the debounce; do not send a request for an old session.
@@ -206,8 +233,7 @@ export class EmployeeList implements OnInit {
             : (query ? this.employeeService.findAll(index, size, query)
                      : this.employeeService.findAll(index, size));
         });
-        return (delayed ? timer(300) : of(0)).pipe(
-          switchMap(() => request$),
+        return request$.pipe(
           tap(page => {
             if (!belongsToCurrentSession()) {
               this.state.set({ status: 'idle' });
@@ -215,8 +241,7 @@ export class EmployeeList implements OnInit {
             }
             const lastIndex = Math.max(0, page.totalPages - 1);
             if (index > lastIndex) {
-              this.pageIndex.set(lastIndex);
-              this.reload.next();
+              this.navigateQuery({ query, page: lastIndex, size }, true);
               return;
             }
             this.state.set({ status: 'success', page });
@@ -231,7 +256,21 @@ export class EmployeeList implements OnInit {
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe();
-    this.loadEmployees();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      ++this.navigationVersion;
+      const query = parseEmployeeListQuery(params);
+      const changed = !sameEmployeeListQuery(this.currentQuery, query);
+      const restoreDraft = this.pendingSearch;
+      this.currentQuery = query;
+      this.pageIndex.set(query.page);
+      this.pageSize.set(query.size);
+      this.searchText.set(query.query);
+      this.pendingSearch = false;
+      if (changed || restoreDraft) this.reload.next();
+      if (!hasCanonicalEmployeeListQuery(params, query) && sameEmployeeListQuery(this.currentQuery, query)) {
+        this.navigateQuery(query, true, true);
+      }
+    });
   }
 
   loadEmployees(): void {
@@ -243,9 +282,9 @@ export class EmployeeList implements OnInit {
     const previous = this.searchText().trim();
     this.searchText.set(value);
     if (value.trim() === previous) return;
-    this.pageIndex.set(0);
-    // Emit immediately: switchMap cancels the old timer and HTTP request now.
-    this.reload.next(value.trim().length > 0);
+    this.pendingSearch = true;
+    // Cancel immediately; only the URL-applied query starts an HTTP request.
+    this.reload.next('search');
   }
 
   changePage(index: number): void {
@@ -253,19 +292,46 @@ export class EmployeeList implements OnInit {
     if (!this.canViewEmployees() || this.loading() || !page ||
         !Number.isSafeInteger(index) || index < 0 ||
         index >= page.totalPages || index === this.pageIndex()) return;
-    this.pageIndex.set(index);
-    this.reload.next();
+    this.navigateQuery({ query: this.currentQuery?.query ?? '', page: index, size: this.pageSize() });
   }
 
   changePageSize(value: string): void {
     const size = Number(value);
-    if (!this.canViewEmployees() || !this.pageSizes.includes(size) ||
+    if (!this.canViewEmployees() || !this.pageSizes.some(allowed => allowed === size) ||
         size === this.pageSize()) return;
-    this.pageSize.set(size);
-    this.pageIndex.set(0);
-    this.reload.next();
+    this.navigateQuery({ query: this.searchText().trim(), page: 0, size });
   }
 
+
+  private navigateQuery(query: EmployeeListQuery, replaceUrl = false, canonicalize = false): void {
+    if (!this.canViewEmployees()) return;
+    if (!canonicalize && sameEmployeeListQuery(this.currentQuery, query)) {
+      this.pendingSearch = false;
+      this.searchText.set(query.query);
+      this.reload.next();
+      return;
+    }
+    if (!canonicalize) this.reload.next('cancel');
+    const version = ++this.navigationVersion;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: employeeListQueryParams(query),
+      queryParamsHandling: 'merge',
+      preserveFragment: true,
+      replaceUrl
+    }).then(success => {
+      if (!success && version === this.navigationVersion) this.navigationFailed();
+    }).catch(() => {
+      if (version === this.navigationVersion) this.navigationFailed();
+    });
+  }
+
+  private navigationFailed(): void {
+    if (this.destroyRef.destroyed || !this.loading()) return;
+    this.pendingSearch = false;
+    this.searchText.set(this.currentQuery?.query ?? '');
+    this.state.set({ status: 'error', message: 'Die Navigation konnte nicht abgeschlossen werden. Bitte erneut laden.' });
+  }
 
   private resolveErrorMessage(
     error: unknown

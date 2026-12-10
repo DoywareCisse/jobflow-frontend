@@ -3,6 +3,23 @@
 Stand: 10. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 
+## 07.7.3 – URL-Zustand implementiert (10. Dezember 2026; vom Nutzer abgenommen)
+
+- Nutzer hat diesen Schritt ausdrücklich beauftragt. Frontend-Arbeitsbaum vor Beginn sauber. Kein Backend-Anwendungscode verändert, keine Migration oder neue Abhängigkeit.
+- `employee-list-query.ts` parst reaktive ActivatedRoute.queryParamMap-Werte: `q` trimmen; `page` nur Dezimalziffern, nichtnegative sichere Ganzzahl bis Java-int-Maximum 2147483647; `size` nur UI-Auswahl 5/10/20/50/100. Fehlende/ungültige/mehrfache Werte fallen unabhängig auf leeres q, Seite 0, Größe 20 zurück. Führende Nullen werden normalisiert. Seite bleibt nullbasiert, Anzeige einbasiert.
+- URL ist Quelle des angewendeten Listenfilters. Router.navigate ändert Queryparameter; erst der Route-Stream lädt die passende Seite. Nur der Eingabeentwurf bleibt bis zur Übernahme lokal. Initiale URL und Zurück/Vorwärts stellen Suchfeld, Größe, Seite und Daten wieder her. Semantisch gleiche Parameter lösen keine doppelten GETs aus; Refresh/Retry laden bewusst neu, ohne History-Eintrag.
+- Nach 300 ms Suchpause entsteht ein Historieneintrag; Seiten-/Größenwechsel und Leeren ebenfalls. Überholte Timer/HTTPs werden sofort abgebrochen, alte Zeilen verborgen. Leeren und Größen-/Seitenwechsel ohne Suchverzögerung. Navigation oder Browser-History beendet einen ausstehenden Suchentwurf. Session-Version/Rolle und Destroy-Cleanup bleiben erhalten.
+- Kanonische URLs lassen Standardwerte weg: kein `page` für 0, kein `size` für 20, kein leeres `q`. Unbekannte Queryparameter und Fragment bleiben erhalten. Ungültige/mehrfache Werte sowie nicht mehr vorhandene Seiten werden mit replaceUrl korrigiert, statt zusätzliche fehlerhafte History-Einträge anzulegen. Such-/Sonderzeichen kodiert Angular Router; HTTP-Kodierung bleibt im Service.
+- Beispiel: `/employees?q=Diop&page=1&size=10` zeigt Seite 2 der Treffer. Die vorherige Seite 1 derselben Suche lautet `/employees?q=Diop&size=10`.
+- Abgebrochene ältere Navigationsversuche überschreiben den aktuellen Ladezustand nicht. Bei tatsächlichem Navigation-Fehler zeigt die Liste einen wiederholbaren Fehler; nicht übernommene Parameter erzeugen keine HTTP-Anfrage. Bei synchronen Antworten überschreibt eine ältere URL-Normalisierung keine bereits korrigierte Seitenzahl.
+- Tatsächlich ausgeführte Baseline: 453/453 Frontend-Tests. Abschließend **499/499 Tests in 21 Dateien**, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. 46 neue Fälle: 31 Parserfälle, 7 Komponentenfälle, 8 Router-/HTTP-Integrationsfälle. Bestehende Tests an asynchrone Router-Navigation angepasst; HTTP-Abbruch-, Rollen- und Request-Vertragsassertions erhalten. History-Test verwendet Angular Location-Mocks und echten Router mit dem im TestBed explizit eingerichteten Location-Listener; keine neue Live-Browserprüfung behauptet.
+- Backend unverändert; 284/284 Backend-Tests aus 07.7.2 sind historischer Stand und wurden für diesen Frontend-Schritt nicht erneut ausgeführt. Alle sechs Projekt-Markdown-Dateien abgeglichen, HELP bleibt lokal ignoriert. Nutzer hat 07.7.3 ausdrücklich genehmigt und zum Commit freigegeben. Kein Commit durch den Agenten.
+- Prüfanleitung zur inzwischen vom Nutzer bestätigten Abnahme: innerhalb der angemeldeten Anwendung Liste öffnen; Suchbegriff eingeben und nach der Pause URL prüfen; Größe wechseln und gegebenenfalls Weiter klicken. Browser-Zurück/Vorwärts muss die bisherigen Such-/Seiteneinstellungen und Treffer wiederherstellen. Zurücksetzen entfernt q und page; Größe bleibt erhalten. Aktualisieren ändert die URL nicht.
+- Grenzen: Auth bleibt im Arbeitsspeicher. Vollständiger Reload/neuer Tab verlangt weiterhin Login; dieser Schritt führt keine Login-Rücksprunglogik ein. Detail-/Create-Rücklinks werden nicht um eigene Filterweitergabe erweitert; Browser-Zurück stellt die Listen-URL wieder her. Offset-Seiten können bei parallelen Datenänderungen Zeilen verschieben. Suchwerte stehen nun in URL und Browser-History.
+- Nächster Schritt: englische Git-Befehle für das abgenommene 07.7.3 bereitstellen; Commit-Ausführung bleibt beim Nutzer. Weiteren Lernschritt danach vereinbaren.
+
+Abnahme-Nachtrag 07.7.3 (10. Dezember 2026): Nutzer bestätigt „07.7.3 ist genehmigt, wir können committen.“ Zuvor ausdrücklich entschieden: Bedienung innerhalb der angemeldeten Anwendung genügt; keine Login-Rückleitung zur angeforderten URL gewünscht. Memory-only-Authentifizierung und Login nach vollständigem Reload bleiben beabsichtigt. Beide context/AGENTS sowie README/HELP zur Abnahme abgeglichen. Reine Dokumentationsänderung, keine erneuten Anwendungstests oder zusätzliche Browserprüfung; Git-Commits führt der Nutzer aus.
+
 ## 07.7.2 – Suche implementiert (10. Dezember 2026; vom Nutzer abgenommen)
 
 - Auf Nutzerauftrag Suche zur paginierten Mitarbeiterliste ergänzt. Teilstringsuche nach Vorname, Nachname oder gespeichertem Telefon; Namen ohne Beachtung der Groß-/Kleinschreibung. Führende/nachgestellte Leerzeichen werden entfernt. Keine Suche in E-Mail/Position/Status, keine Mehrwort-Zerlegung oder zusätzliche Telefonformat-Normalisierung.
@@ -67,7 +84,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-07.7.1 ist implementiert, automatisch geprüft und am 10. Dezember 2026 vom Nutzer mit „alles korrekt“ manuell abgenommen. Auch 07.7.2 wurde mit „Genehmigt“ abgenommen; jetzt Commit-Befehle bereitstellen. Umsetzung und Prüfstand siehe oben. Aktueller Prüfstand steht im neuen Abschnitt oben.
+07.7.1 und 07.7.2 sind abgenommen. 07.7.3 URL-Zustand ist implementiert, automatisch geprüft und vom Nutzer genehmigt sowie zum Commit freigegeben. Aktueller Prüfstand und Anleitung stehen oben.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -218,7 +235,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 07.7.1 Pagination und 07.7.2 Suche umgesetzt, geprüft und vom Nutzer abgenommen.** Frontend 453/453 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 284/284 Tests erfolgreich. Backend benötigt V19; für die Suche keine neue Migration. Nächsten Lernschritt nach Commit vereinbaren.
+**Aktueller Stand: 07.7.3 URL-Zustand umgesetzt, automatisch geprüft und vom Nutzer abgenommen.** Frontend 499/499 Tests, beide TypeScript-Prüfungen und Build erfolgreich. 07.7.1/07.7.2 bleiben abgenommen. Backend zuletzt 284/284 Tests in 07.7.2, für diesen Frontend-Schritt nicht erneut ausgeführt. Keine neue Migration. Aktueller Detailstand oben.
 
 ### Verbindliche Arbeitsweise für Codex
 

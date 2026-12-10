@@ -56,7 +56,7 @@ npm test -- --watch=false
 
 `src/app/employee-workflow.integration.spec.ts` tests the real Angular application services and routes with simulated HTTP transport. Backend signed-JWT/PostgreSQL tests verify the server boundary. Neither suite alone is a live browser-to-backend test. The separately performed browser workflow and its scope are recorded in `context.md`.
 
-Milestone 07.6.5 was accepted by the user on 2026-12-10. 07.7.1 server-side pagination is implemented and automatically verified; the user confirmed manual acceptance on 2026-12-10. 07.7.2 search is implemented; the user accepted it on 2026-12-10. Current test evidence and commit status remain in `context.md`.
+Milestone 07.6.5 was accepted by the user on 2026-12-10. 07.7.1 server-side pagination is implemented and automatically verified; the user confirmed manual acceptance on 2026-12-10. 07.7.2 search is implemented; the user accepted it on 2026-12-10. 07.7.3 URL query state is implemented, automatically verified and accepted by the user on 2026-12-10. Current test evidence and commit status remain in `context.md`.
 
 The normal employee list excludes soft-archived rows. A database row count can therefore exceed the visible employee count; an INACTIVE employment status alone does not hide an unarchived employee.
 
@@ -76,10 +76,18 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Employee list pagination
 
-Select 5, 10, 20 (default), 50 or 100 employees per page. Changing size returns to the first page; Previous/Next use server metadata. Refresh and retry retain the selected page and size. Superseded reads are cancelled. If archiving removes the selected final page, the list reloads the last available page. ADMIN uses administrative data; MANAGER/EMPLOYEE use basic data. Archived rows remain excluded. Page state is local to the component; search is supported as described below; URL query synchronization is not implemented yet.
+Select 5, 10, 20 (default), 50 or 100 employees per page. Changing size returns to the first page; Previous/Next use server metadata. Refresh and retry retain the selected page and size. Superseded reads are cancelled. If archiving removes the selected final page, the list reloads the last available page. ADMIN uses administrative data; MANAGER/EMPLOYEE use basic data. Archived rows remain excluded. Search and pagination are synchronized with URL query parameters as described below.
 
 ## Employee search – 07.7.2
 
 Restart the backend after this update: both paginated list endpoints now accept optional `q` together with `page` and `size`. Search matches substrings of first name, last name or stored phone; name matching is case-insensitive. Surrounding whitespace is trimmed, and `%`, `_`, `!` are literal text. The existing unpaginated search endpoint remains unchanged and is not used by this UI.
 
 Typing waits 300 ms before the GET; changing the query immediately cancels obsolete work and hides old rows. A new query resets to the first page. Pagination, page size, refresh and retry retain the query. Clear search restores the complete list immediately. Counts come from the filtered server response. Administrative columns and role restrictions are preserved. No email/job title/status search or phone-format conversion is performed. The user accepted it on 2026-12-10; verification evidence is in `context.md`.
+
+## Employee list URL state – 07.7.3
+
+Example: `/employees?q=Diop&page=1&size=10` displays the second page of matching employees. `page` is zero-based; the UI displays one-based page numbers. Defaults (empty q, page 0, size 20) are omitted. Page must contain decimal digits in the Java int range; size must be 5/10/20/50/100. Invalid or duplicate managed parameters fall back independently to defaults and are replaced in the URL. Other query parameters and the fragment are retained.
+
+The applied URL query drives HTTP requests. Search commits after 300 ms; committed searches, page/size changes and clearing add history entries. Back/forward restores the controls and data. Invalid URL normalization and unavailable-page correction replace history. Refresh/retry does not navigate. Obsolete reads and search timers are cancelled. Angular Router encodes query values.
+
+For manual acceptance, stay within the logged-in app: search, change size/page, inspect the URL, and use browser back/forward. Reload and new tabs still require login because authentication is in memory; no login return-URL feature was added. Query values now appear in browser history. Detail/create return links were not extended to forward list filters; browser back restores the previous list URL. The user accepted 07.7.3 on 2026-12-10 and explicitly declined login return-URL navigation; interaction within the logged-in app is sufficient. Actual verification is recorded in `context.md`.

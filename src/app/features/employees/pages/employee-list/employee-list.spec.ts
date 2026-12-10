@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import {
+  BehaviorSubject,
   Observable,
   of,
   Subject,
@@ -59,7 +60,7 @@ import {
   createTestPage
 } from '../../testing/employee.fixtures';
 
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, ParamMap, provideRouter, Router } from '@angular/router';
 
 
 describe('EmployeeList', () => {
@@ -67,6 +68,8 @@ describe('EmployeeList', () => {
   let fixture: ComponentFixture<EmployeeList>;
 
   let component: EmployeeList;
+  let parameters: BehaviorSubject<ParamMap>;
+  let router: Router;
 
 
   const authenticated = signal(true);
@@ -150,6 +153,24 @@ describe('EmployeeList', () => {
 
     }).compileComponents();
 
+
+    parameters = new BehaviorSubject(convertToParamMap({}));
+    router = TestBed.inject(Router);
+    Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', {
+      value: parameters.asObservable(), configurable: true
+    });
+    vi.spyOn(router, 'navigate').mockImplementation((_commands, extras) => {
+      const merged: Record<string, unknown> = {};
+      for (const key of parameters.value.keys) merged[key] = parameters.value.getAll(key);
+      Object.assign(merged, extras?.queryParams);
+      for (const key of Object.keys(merged)) if (merged[key] == null) delete merged[key];
+      for (const key of Object.keys(merged)) {
+        const value = merged[key];
+        merged[key] = Array.isArray(value) ? value.map(String) : String(value);
+      }
+      parameters.next(convertToParamMap(merged));
+      return Promise.resolve(true);
+    });
 
     fixture = TestBed.createComponent(EmployeeList);
 
@@ -1023,7 +1044,6 @@ it('EL31 should hide the create link for EMPLOYEE', () => {
     try {
       search('missing');
       expect(element().querySelector('tbody')).toBeNull();
-      expect(component.pageIndex()).toBe(0);
       employeeServiceMock.findAllDetails.mockReturnValueOnce(of(createTestPage([])));
       vi.advanceTimersByTime(300); render();
       expect(element().querySelector('.empty-state')!.textContent).toContain('Keine Treffer');
@@ -1087,5 +1107,76 @@ it('EL31 should hide the create link for EMPLOYEE', () => {
       search('Diop'); fixture.destroy(); vi.advanceTimersByTime(300);
       expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(1);
     } finally { vi.useRealTimers(); }
+  });
+
+  it('UQ01 should initialize from URL query parameters with exactly one request', () => {
+    parameters.next(convertToParamMap({ q: 'Diop', page: '2', size: '5' }));
+    employeeServiceMock.findAllDetails.mockReturnValue(of(createTestPage([TEST_EMPLOYEE_DETAILS], 2, 5, 15)));
+    render();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledExactlyOnceWith(2, 5, 'Diop');
+    expect(component.searchText()).toBe('Diop');
+    expect(element().querySelector<HTMLSelectElement>('#employee-page-size')!.value).toBe('5');
+  });
+
+  it('UQ02 should canonicalize invalid URLs without duplicate HTTP requests', () => {
+    parameters.next(convertToParamMap({ q: '   ', page: '-1', size: '500', other: 'preserved' }));
+    render();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledExactlyOnceWith(0, 20);
+    expect(router.navigate).toHaveBeenCalledWith([], expect.objectContaining({ replaceUrl: true }));
+    expect(parameters.value.get('other')).toBe('preserved');
+    expect(parameters.value.has('page')).toBe(false);
+    expect(parameters.value.has('q')).toBe(false);
+    expect(parameters.value.has('size')).toBe(false);
+  });
+
+  it('UQ03 should cancel a pending draft when URL navigation restores a prior filter', () => {
+    render(); vi.useFakeTimers();
+    try {
+      search('Uncommitted');
+      parameters.next(convertToParamMap({ q: 'Restored', size: '10' })); render();
+      expect(component.searchText()).toBe('Restored');
+      expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 10, 'Restored');
+      const calls = employeeServiceMock.findAllDetails.mock.calls.length;
+      vi.advanceTimersByTime(300);
+      expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(calls);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('UQ04 should keep refresh and retry out of browser history', () => {
+    render(); component.loadEmployees();
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(2);
+  });
+
+  it('UQ05 should correct missing pages using replaceUrl', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage(page === 9 ? [] : [TEST_EMPLOYEE_DETAILS], page, size, 21)));
+    parameters.next(convertToParamMap({ page: '9' })); render();
+    expect(component.pageIndex()).toBe(1);
+    expect(router.navigate).toHaveBeenCalledWith([], expect.objectContaining({
+      queryParams: { q: null, page: 1, size: null }, replaceUrl: true
+    }));
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(2);
+  });
+
+  it('UQ06 should recover a rejected navigation without requesting unapplied parameters', async () => {
+    render();
+    vi.mocked(router.navigate).mockResolvedValueOnce(false);
+    selectSize('5'); await Promise.resolve(); render();
+    expect(component.pageSize()).toBe(20);
+    expect(component.errorMessage()).toContain('Navigation');
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(1);
+    component.loadEmployees(); render();
+    expect(component.errorMessage()).toBeNull();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 20);
+  });
+
+  it('UQ07 should not overwrite a corrected page with an older canonicalization', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage(page === 9 ? [] : [TEST_EMPLOYEE_DETAILS], page, size, 21)));
+    parameters.next(convertToParamMap({ page: '0009' })); render();
+    expect(component.pageIndex()).toBe(1);
+    expect(parameters.value.get('page')).toBe('1');
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(2);
   });
 });

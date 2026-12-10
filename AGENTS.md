@@ -17,7 +17,7 @@
 
 - Retain standalone components, reactive forms, OnPush for new feature components, Signals/computed for UI state, RxJS for HTTP, and the existing service/model/fixture structure. Do not introduce frameworks, dependencies, global caches, or broad refactors without a concrete need.
 - Reuse `auth.service.ts`, `roleGuard`, `ACCESS_POLICY`, `hasAllowedRole`, the existing interceptor, and shared employee form validation. Backend authorization remains authoritative.
-- JWT and current user are currently held in memory. Reload/new-tab login behavior is intentional; do not introduce persistence or refresh as an incidental fix.
+- JWT and current user are currently held in memory. Reload/new-tab login behavior is intentional; do not introduce persistence or refresh as an incidental fix. The user explicitly declined login return-URL navigation; interaction within the authenticated application is sufficient.
 - Observe dynamic route parameters reactively. Validate IDs as positive safe integers before requests; handle reused component instances and rapid route changes with cancellation.
 - Keep load and mutation states explicit. On route, identity, permission, or session changes, hide old details and discard drafts/results that no longer belong to the current context. Dispose subscriptions on Destroy. Check response ownership even when cancellation is present.
 - Match actual backend DTOs and verbs. PUT sends all five profile fields; optional blank values become null. Status PATCH sends only employmentStatus. Administrative details come from administrative endpoints.
@@ -41,4 +41,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, 07.7.2 employee search implemented across frontend and backend; accepted by the user on 2026-12-10 ("Genehmigt"). Reviewed both context/AGENTS pairs and README/HELP. Optional q preserves the paginated role-specific DTO contracts; new search uses basic fields only and literal LIKE input. Existing unpaginated search remains unchanged. No migration, additional agent-observed browser check or agent commit claimed. All six documentation files reconciled for user acceptance; this documentation-only update required no new test run. Executed checks and current regression status are maintained in both context files.
+Latest review: 2026-12-10, user accepted 07.7.3 URL query state and authorized preparing the commit. All six project documentation files reconciled. User explicitly declined login return-URL navigation; retain memory-only authentication and interaction within the logged-in app. Backend application code remains unchanged. This acceptance update changes documentation only; no new test run, agent-observed browser check or agent commit claimed. Existing verification evidence remains in both context files.
