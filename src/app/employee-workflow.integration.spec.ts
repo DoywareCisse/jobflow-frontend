@@ -3,7 +3,8 @@ import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, Router } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
@@ -385,5 +386,175 @@ describe('Employee workflow integration', () => {
     expect(root().querySelector('.error-state')).toBeNull();
     request.flush({ data: createTestPage([target], 0, 5) }); render();
     expect(router.parseUrl(router.url).queryParams).toEqual({ size: '5' });
+  });
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])(
+    'IW17 should combine search, size, pagination, history and refresh for %s', async role => {
+      await login(role); await open('/employees');
+      const url = role === 'ADMIN' ? '/api/admin/employees' : '/api/employees';
+      const row = role === 'ADMIN' ? target : {
+        id: target.id, firstName: target.firstName, lastName: target.lastName, phone: target.phone
+      };
+      api('GET', url).flush({ data: createTestPage([row]) }); render();
+      vi.useFakeTimers();
+      try {
+        input('employee-search', ' Diop ');
+        await vi.advanceTimersByTimeAsync(300); render();
+        const search = api('GET', url);
+        expect(search.request.params.get('q')).toBe('Diop');
+        search.flush({ data: createTestPage([row], 0, 20, 6) }); render();
+        const select = root().querySelector<HTMLSelectElement>('#employee-page-size')!;
+        select.value = '5'; select.dispatchEvent(new Event('change'));
+        await vi.advanceTimersByTimeAsync(0); render();
+        const resized = api('GET', url);
+        expect(resized.request.params.get('q')).toBe('Diop');
+        expect(resized.request.params.get('size')).toBe('5');
+        expect(resized.request.params.get('page')).toBe('0');
+        resized.flush({ data: createTestPage([row], 0, 5, 6) }); render();
+        expect(root().querySelector('.employee-count')!.textContent).toContain('6');
+        click('.next-page'); await vi.advanceTimersByTimeAsync(0); render();
+        const next = api('GET', url);
+        expect(next.request.params.get('page')).toBe('1');
+        next.flush({ data: createTestPage([row], 1, 5, 6) }); render();
+        expect(root().querySelector<HTMLButtonElement>('.next-page')!.disabled).toBe(true);
+        for (const [direction, page] of [['back', 0], ['forward', 1]] as const) {
+          TestBed.inject(Location)[direction](); await vi.advanceTimersByTimeAsync(0); render();
+          const restored = api('GET', url);
+          expect(restored.request.params.get('q')).toBe('Diop');
+          expect(restored.request.params.get('size')).toBe('5');
+          expect(restored.request.params.get('page')).toBe(String(page));
+          restored.flush({ data: createTestPage([row], page, 5, 6) }); render();
+          expect(root().querySelector<HTMLInputElement>('#employee-search')!.value).toBe('Diop');
+          expect(root().querySelector<HTMLSelectElement>('#employee-page-size')!.value).toBe('5');
+        }
+        const currentUrl = router.url;
+        click('.page-actions .button-secondary');
+        const refresh = api('GET', url);
+        expect(refresh.request.params.get('q')).toBe('Diop');
+        expect(refresh.request.params.get('page')).toBe('1');
+        expect(refresh.request.params.get('size')).toBe('5');
+        refresh.flush({ data: createTestPage([row], 1, 5, 6) }); render();
+        expect(router.url).toBe(currentUrl);
+        expect(root().querySelector('.edit-link') !== null).toBe(role === 'ADMIN');
+        const headers = Array.from(root().querySelectorAll('th'), th => th.textContent!.trim());
+        expect(headers).toEqual(role === 'ADMIN'
+          ? ['ID', 'Name', 'Telefon', 'E-Mail', 'Position', 'Status', 'Aktionen']
+          : ['ID', 'Name', 'Telefon']);
+        if (role !== 'ADMIN') http.expectNone(req => req.url.startsWith('/api/admin/'));
+      } finally { vi.useRealTimers(); }
+    }
+  );
+
+  it('IW18 should show no search matches and clear the filter while preserving page size', async () => {
+    await login(); await open('/employees?q=Missing&size=5');
+    api('GET', '/api/admin/employees').flush({ data: createTestPage([], 0, 5) }); render();
+    expect(root().querySelector('.empty-state')!.textContent).toContain('Keine Treffer');
+    expect(root().querySelector('.table-footer')).toBeNull();
+    expect(root().querySelector('tbody')).toBeNull();
+    click('.clear-search'); await settle();
+    const cleared = api('GET', '/api/admin/employees');
+    expect(cleared.request.params.has('q')).toBe(false);
+    expect(cleared.request.params.get('page')).toBe('0');
+    expect(cleared.request.params.get('size')).toBe('5');
+    cleared.flush({ data: createTestPage([target], 0, 5) }); render();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ size: '5' });
+    expect(root().querySelector('.empty-state')).toBeNull();
+    expect(root().querySelector('.edit-link')).not.toBeNull();
+  });
+
+  it.each([0, 500])('IW19 should recover from HTTP %s with the same filtered page and URL', async status => {
+    await login(); await open('/employees?q=Diop&page=1&size=5');
+    const currentUrl = router.url;
+    const failed = api('GET', '/api/admin/employees');
+    if (status === 0) failed.error(new ProgressEvent('error'));
+    else failed.flush({}, { status, statusText: 'Server Error' });
+    render();
+    expect(root().querySelector('.error-state')!.textContent).toContain(status === 0
+      ? 'Keine Verbindung zum Server.' : 'Mitarbeiter konnten nicht geladen werden.');
+    expect(root().querySelector('tbody')).toBeNull();
+    expect(auth.isAuthenticated()).toBe(true);
+    http.expectNone(req => req.url.includes('/employees'));
+    click('.retry-button');
+    const retry = api('GET', '/api/admin/employees');
+    expect(retry.request.params.get('q')).toBe('Diop');
+    expect(retry.request.params.get('page')).toBe('1');
+    expect(retry.request.params.get('size')).toBe('5');
+    retry.flush({ data: createTestPage([target], 1, 5, 6) }); render();
+    expect(root().querySelector('.error-state')).toBeNull();
+    expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 2');
+    expect(router.url).toBe(currentUrl);
+  });
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])(
+    'IW20 should log out %s when a filtered page returns 401', async role => {
+      await login(role); await open('/employees?q=Diop&size=5');
+      const url = role === 'ADMIN' ? '/api/admin/employees' : '/api/employees';
+      api('GET', url).flush({}, { status: 401, statusText: 'Unauthorized' });
+      await settle();
+      expect(auth.isAuthenticated()).toBe(false);
+      expect(auth.token()).toBeNull();
+      expect(router.url).toBe('/login');
+      expect(root().querySelector('app-employee-list')).toBeNull();
+      http.expectNone(req => req.url.includes('/employees'));
+    }
+  );
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])(
+    'IW21 should preserve the %s session and filter after a forbidden page', async role => {
+      await login(role); await open('/employees?q=Diop&page=1&size=5');
+      const currentUrl = router.url;
+      const url = role === 'ADMIN' ? '/api/admin/employees' : '/api/employees';
+      api('GET', url).flush({}, { status: 403, statusText: 'Forbidden' });
+      await settle();
+      expect(auth.isAuthenticated()).toBe(true);
+      expect(router.url).toBe(currentUrl);
+      expect(root().querySelector('.error-state')!.textContent).toContain('Keine Berechtigung');
+      expect(root().querySelector<HTMLInputElement>('#employee-search')!.value).toBe('Diop');
+      expect(root().querySelector('tbody')).toBeNull();
+      http.expectNone(req => req.url.includes('/employees'));
+    }
+  );
+
+  it('IW22 should restore the filtered list with fresh data after editing and browser back', async () => {
+    await login(); await open('/employees?q=Diop&page=1&size=5');
+    const listUrl = router.url;
+    api('GET', '/api/admin/employees').flush({ data: createTestPage([target], 1, 5, 6) }); render();
+    root().querySelector<HTMLAnchorElement>('.edit-link')!.click(); await settle();
+    expect(router.url).toBe('/employees/43/edit');
+    api('GET', '/api/admin/employees/43').flush({ data: target }); render();
+    input('jobTitle', 'Supervisor'); submit();
+    api('PUT', '/api/employees/43').flush({ data: {
+      id: target.id, firstName: target.firstName, lastName: target.lastName, phone: target.phone
+    } }); render();
+    expect(root().querySelector('.success-panel')).not.toBeNull();
+    const returned = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+    TestBed.inject(Location).back(); await returned; await settle();
+    const restored = api('GET', '/api/admin/employees');
+    expect(restored.request.params.get('q')).toBe('Diop');
+    expect(restored.request.params.get('page')).toBe('1');
+    expect(restored.request.params.get('size')).toBe('5');
+    restored.flush({ data: createTestPage([{ ...target, jobTitle: 'Supervisor' }], 1, 5, 6) }); render();
+    expect(router.url).toBe(listUrl);
+    expect(root().querySelector<HTMLInputElement>('#employee-search')!.value).toBe('Diop');
+    expect(root().querySelector<HTMLSelectElement>('#employee-page-size')!.value).toBe('5');
+    expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 2');
+    expect(root().querySelector('tbody')!.textContent).toContain('Supervisor');
+    expect(auth.isAuthenticated()).toBe(true);
+  });
+
+  it('IW23 should cancel a filtered read on logout and keep the next role on basic data', async () => {
+    await login(); await open('/employees?q=Diop&page=1&size=5');
+    const pending = api('GET', '/api/admin/employees');
+    auth.logout(); await settle();
+    expect(pending.cancelled).toBe(true);
+    expect(router.url).toBe('/login');
+    await login('EMPLOYEE'); await open('/employees?q=Diop&size=5');
+    const basic = api('GET', '/api/employees');
+    expect(basic.request.params.get('q')).toBe('Diop');
+    basic.flush({ data: createTestPage([{
+      id: target.id, firstName: target.firstName, lastName: target.lastName, phone: target.phone
+    }], 0, 5) }); render();
+    expect(root().querySelector('.edit-link')).toBeNull();
+    http.expectNone(req => req.url.startsWith('/api/admin/'));
   });
 });

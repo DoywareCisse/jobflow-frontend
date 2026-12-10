@@ -41,4 +41,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, user accepted 07.7.3 URL query state and authorized preparing the commit. All six project documentation files reconciled. User explicitly declined login return-URL navigation; retain memory-only authentication and interaction within the logged-in app. Backend application code remains unchanged. This acceptance update changes documentation only; no new test run, agent-observed browser check or agent commit claimed. Existing verification evidence remains in both context files.
+Latest review: 2026-12-10, user reported successful manual verification, accepted 07.7.4 and approved closing chapter 07.7. All six project Markdown files reconciled for acceptance. This update changes documentation only; no new test run, agent-observed browser check or agent commit claimed. Previous results remain in both context files. Preserve memory-only authentication and the user's decision against login return-URL navigation. User executes the commits; agree on 07.8 goals before implementation.

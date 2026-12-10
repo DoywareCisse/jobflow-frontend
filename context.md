@@ -3,6 +3,26 @@
 Stand: 10. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 
+## 07.7.4 – Integration abgenommen, Kapitel 07.7 abgeschlossen (10. Dezember 2026)
+
+- Nutzerauftrag: Integration und Abschluss von Pagination/Suche. Beide Arbeitsbäume vor Beginn sauber. Bestehende Tests gegen die vereinbarten Ziele abgeglichen; Anwendungscode, Backend, API und Schema unverändert.
+- `employee-workflow.integration.spec.ts` um **14 Fälle IW17–IW23** erweitert. Die Suite verwendet echte App, Router, Location-History, AuthService, Interceptor und EmployeeService; ausschließlich HTTP-Transport und Serverantworten werden simuliert. Keine Live-Browser-zu-Backend-Prüfung in diesem Schritt.
+- IW17 (3 Rollen ADMIN/MANAGER/EMPLOYEE): Login → Suche per DOM → Größe 5 → Folgeseite → Browser-Zurück/Vorwärts → Aktualisieren. Exakte Queryparameter, gefilterter Zähler, Rand-Schaltflächen, wiederhergestellte Controls/URL, unveränderte URL bei Refresh und rollenabhängige Spalten. Basisrollen erhalten in den neuen Fixtures ausschließlich Basisfelder und erzeugen keine Admin-Requests.
+- IW18 (1): leere Suchtreffer zeigen „Keine Treffer“ ohne falsche Seitenanzeige; Zurücksetzen entfernt Suchfilter und bewahrt Größe 5.
+- IW19 (2): Verbindungsfehler 0 und Serverfehler 500; kein automatischer Retry, keine alten Tabellenzeilen, Sitzung erhalten. Bewusster Retry behält q/page/size und URL, lädt wieder erfolgreich.
+- IW20/IW21 (6): gefilterte Listen für alle drei Rollen, 401 führt über echten Interceptor zur Abmeldung/Login; 403 erhält Sitzung und Filter und zeigt Berechtigungsfehler ohne automatische Folgeanfrage.
+- IW22 (1): tatsächlicher Bearbeiten-Link → Detail-GET → PUT → Browser-Zurück. Gefilterte Listen-URL q/page/size wiederhergestellt, neue Liste vom Service geladen und geänderte Position angezeigt. Der Test wartet das NavigationEnd der History-Navigation explizit ab. Kein neuer Filtermechanismus in Detail-Rücklinks.
+- IW23 (1): Logout bricht laufenden Admin-Suchrequest ab; neue EMPLOYEE-Sitzung lädt nur Basisdaten ohne Admin-Links/Requests.
+- Bereits bestehend und weiter grün: Suchverzögerung/Abbruch, Parser-/Paging-Grenzen, Normalisierung, History, archivbedingt verschwundene Seite, Session-Zuordnung und Destroy. Keine unnötige Neuimplementierung dieser Abdeckung.
+- Tatsächlich ausgeführte Baseline: **499/499**. Gezielt Workflow-Suite **43/43**. Abschließend **513/513 Frontend-Tests in 21 Dateien**, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich; `git diff --check` ohne Fehler. Backend unverändert, in diesem Schritt nicht erneut geprüft; **284/284** aus 07.7.2 bleibt historischer Stand.
+- Alle sechs Projekt-Markdown-Dateien gepflegt: beide context/AGENTS, Frontend README, Backend HELP (weiter lokal ignoriert). Kein Commit durch den Agenten.
+- **07.7.4 und Gesamtabschluss 07.7 am 10. Dezember 2026 vom Nutzer bestätigt:** „Alles funktioniert korrekt. 07.7.4 ist genehmigt, wir können 07.7 abschließen und committen.“ Manuelle Abnahme vom Nutzer berichtet; keine zusätzliche Browserprüfung durch den Agenten. 07.7.1–07.7.3 bleiben genehmigt.
+- Prüfanleitung zur inzwischen vom Nutzer bestätigten manuellen Abnahme: innerhalb angemeldeter Anwendung (1) Namens-/Telefonteil suchen und Größe ändern; bei genügend Treffern Weiter/Zurück. (2) Browser-Zurück/Vorwärts stellt Suchfeld, Größe, Seite und Ergebnisse wieder her. (3) Als ADMIN Bearbeiten öffnen, dann Browser-Zurück: Filter und Seite wieder da, Liste frisch geladen. (4) Nicht vorhandenen Begriff suchen, „Keine Treffer“ prüfen und zurücksetzen; Größe bleibt. MANAGER/EMPLOYEE zeigen weiterhin nur Basisdaten und keine Bearbeiten-Aktion. Bei höchstens fünf Treffern sind deaktivierte Seitenwechsel bei Mindestgröße 5 korrekt; keine echten Daten allein dafür anlegen.
+- Unveränderte Grenzen: Memory-only-Authentifizierung; Nutzer will keine Login-Rückleitung. Tests innerhalb der angemeldeten App durchführen, kein vollständiger Reload erforderlich. Offset-Seiten können bei parallelen Änderungen Zeilen verschieben; URL/History enthält Suchwerte. Server-/Netzwerk-/401-/403-Szenarien sind automatisiert geprüft, keine manuellen Fehlerexperimente notwendig.
+- Nächster Schritt: englische Git-Befehle für den abgenommenen Abschluss bereitstellen; Commit-Ausführung bleibt beim Nutzer. Ziele für 07.8 gemeinsam festlegen, noch keine Implementierung begonnen.
+
+Abschluss-Nachtrag (10. Dezember 2026): Nutzer berichtet einwandfreie manuelle Funktion und genehmigt 07.7.4 sowie Abschluss/Commit von 07.7. Beide context/AGENTS und README/HELP abgeglichen. Dieser Nachtrag ändert ausschließlich Dokumentation; kein neuer Testlauf, Anwendungscode oder Agent-Commit. Nachweis der letzten automatischen Prüfung bleibt 513/513 Frontend-Tests, beide TypeScript-Prüfungen und Build erfolgreich. Keine Login-Rückleitung gewünscht.
+
 ## 07.7.3 – URL-Zustand implementiert (10. Dezember 2026; vom Nutzer abgenommen)
 
 - Nutzer hat diesen Schritt ausdrücklich beauftragt. Frontend-Arbeitsbaum vor Beginn sauber. Kein Backend-Anwendungscode verändert, keine Migration oder neue Abhängigkeit.
@@ -84,7 +104,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-07.7.1 und 07.7.2 sind abgenommen. 07.7.3 URL-Zustand ist implementiert, automatisch geprüft und vom Nutzer genehmigt sowie zum Commit freigegeben. Aktueller Prüfstand und Anleitung stehen oben.
+07.7.1–07.7.4 sind abgenommen, Kapitel 07.7 ist abgeschlossen. Git-Befehle für den Abschluss bereitstellen; Commits führt der Nutzer aus. Danach Ziele für 07.8 gemeinsam festlegen. Prüfstand und Abnahme stehen oben.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -235,7 +255,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 07.7.3 URL-Zustand umgesetzt, automatisch geprüft und vom Nutzer abgenommen.** Frontend 499/499 Tests, beide TypeScript-Prüfungen und Build erfolgreich. 07.7.1/07.7.2 bleiben abgenommen. Backend zuletzt 284/284 Tests in 07.7.2, für diesen Frontend-Schritt nicht erneut ausgeführt. Keine neue Migration. Aktueller Detailstand oben.
+**Aktueller Stand: 07.7.1–07.7.4 geprüft und vom Nutzer abgenommen; Kapitel 07.7 abgeschlossen.** Frontend 513/513 Tests, beide TypeScript-Prüfungen und Build erfolgreich. 07.7.1–07.7.3 bleiben abgenommen. Backend zuletzt 284/284 in 07.7.2, für diesen Test-/Dokumentationsschritt nicht erneut ausgeführt. Keine neue Migration oder Änderung am Anwendungscode. Detailstand oben.
 
 ### Verbindliche Arbeitsweise für Codex
 

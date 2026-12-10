@@ -56,7 +56,7 @@ npm test -- --watch=false
 
 `src/app/employee-workflow.integration.spec.ts` tests the real Angular application services and routes with simulated HTTP transport. Backend signed-JWT/PostgreSQL tests verify the server boundary. Neither suite alone is a live browser-to-backend test. The separately performed browser workflow and its scope are recorded in `context.md`.
 
-Milestone 07.6.5 was accepted by the user on 2026-12-10. 07.7.1 server-side pagination is implemented and automatically verified; the user confirmed manual acceptance on 2026-12-10. 07.7.2 search is implemented; the user accepted it on 2026-12-10. 07.7.3 URL query state is implemented, automatically verified and accepted by the user on 2026-12-10. Current test evidence and commit status remain in `context.md`.
+Milestone 07.6.5 was accepted by the user on 2026-12-10. 07.7.1 server-side pagination is implemented and automatically verified; the user confirmed manual acceptance on 2026-12-10. 07.7.2 search is implemented; the user accepted it on 2026-12-10. 07.7.3 URL query state is implemented, automatically verified and accepted by the user on 2026-12-10. The user reported successful manual verification and accepted 07.7.4 and overall chapter 07.7 closure on 2026-12-10. Current test evidence and commit status remain in `context.md`.
 
 The normal employee list excludes soft-archived rows. A database row count can therefore exceed the visible employee count; an INACTIVE employment status alone does not hide an unarchived employee.
 
@@ -91,3 +91,9 @@ Example: `/employees?q=Diop&page=1&size=10` displays the second page of matching
 The applied URL query drives HTTP requests. Search commits after 300 ms; committed searches, page/size changes and clearing add history entries. Back/forward restores the controls and data. Invalid URL normalization and unavailable-page correction replace history. Refresh/retry does not navigate. Obsolete reads and search timers are cancelled. Angular Router encodes query values.
 
 For manual acceptance, stay within the logged-in app: search, change size/page, inspect the URL, and use browser back/forward. Reload and new tabs still require login because authentication is in memory; no login return-URL feature was added. Query values now appear in browser history. Detail/create return links were not extended to forward list filters; browser back restores the previous list URL. The user accepted 07.7.3 on 2026-12-10 and explicitly declined login return-URL navigation; interaction within the logged-in app is sufficient. Actual verification is recorded in `context.md`.
+
+## Pagination and search integration – 07.7.4
+
+The workflow suite covers the combined search → size → page → history → refresh journey for ADMIN, MANAGER and EMPLOYEE. It also checks empty results/clear, network and server errors with explicit retry, filtered-list 401/403 behavior, session cancellation, and edit/save → browser back → fresh filtered list data. These are Angular integration tests with simulated HTTP transport, not a live browser-to-backend test. Application and backend code did not change. Current counts and executed checks are in `context.md`.
+
+The user reported successful manual verification and accepted this final step on 2026-12-10. In the logged-in app, search and change size/page, use browser back/forward, open an ADMIN edit screen and return with browser back, then try a missing term and clear it. Verify the restored filters, results, page and role-specific actions. At five or fewer matches, disabled page navigation at minimum size 5 is expected. Authentication remains memory-only and no login return-URL feature is planned. Chapter 07.7 is accepted and complete. Agree on 07.8 goals before starting new implementation.
