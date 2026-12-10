@@ -58,6 +58,18 @@
 
 
   @if (canViewEmployees()) {
+    <div class="employee-search">
+      <label for="employee-search">Mitarbeiter suchen</label>
+      <input id="employee-search" type="search" [value]="searchText()"
+        (input)="changeSearch($any($event.target).value)"
+        placeholder="Vorname, Nachname oder Telefon"
+        aria-describedby="employee-search-hint" />
+      <p id="employee-search-hint">Die Suche berücksichtigt alle Seiten.</p>
+      @if (searchText()) {
+        <button type="button" class="button button-secondary clear-search"
+          (click)="changeSearch('')">Suche zurücksetzen</button>
+      }
+    </div>
     <div class="pagination-settings">
       <label for="employee-page-size">Mitarbeiter pro Seite</label>
       <select id="employee-page-size" [value]="pageSize()"
@@ -122,10 +134,10 @@
       role="status"
     >
 
-      <h2>Keine Mitarbeiter vorhanden</h2>
+      <h2>{{ searchText().trim() ? 'Keine Treffer' : 'Keine Mitarbeiter vorhanden' }}</h2>
 
       <p>
-        Es wurden keine Mitarbeiter gefunden.
+        {{ searchText().trim() ? 'Keine Mitarbeiter passen zu deiner Suche.' : 'Es wurden keine Mitarbeiter gefunden.' }}
       </p>
 
     </div>

@@ -648,4 +648,15 @@ describe('EmployeeService', () => {
         TEST_EMPLOYEE
       );
   });
+
+  it.each([false, true])('should encode a literal paginated query for the admin endpoint: %s', admin => {
+    const result = admin ? service.findAllDetails(2, 5, '  A&B+%_  ') : service.findAll(2, 5, '  A&B+%_  ');
+    result.subscribe();
+    const request = httpTesting.expectOne(req => req.url === (admin ? '/api/admin/employees' : '/api/employees'));
+    expect(request.request.params.get('q')).toBe('A&B+%_');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('size')).toBe('5');
+    expect(request.request.urlWithParams).toContain('A%26B%2B%25_');
+    request.flush({ data: createTestPage([]) });
+  });
 });

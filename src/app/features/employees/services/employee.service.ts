@@ -49,11 +49,12 @@ export class EmployeeService {
       .pipe(map(response => response.data));
   }
 
-  findAll(page = 0,size = 20): Observable<PageResponse<EmployeeResponse>> {
+  findAll(page = 0, size = 20, query = ''): Observable<PageResponse<EmployeeResponse>> {
 
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('page', page)
       .set('size', size);
+    if (query.trim()) params = params.set('q', query.trim());
 
     return this.http
       .get<ApiResponse<PageResponse<EmployeeResponse>>>(this.apiUrl, { params })
@@ -100,9 +101,10 @@ updateStatus( id: number, request: EmploymentStatusUpdateRequest ): Observable<E
       .pipe(map(response => response.data));
   }
 
-  findAllDetails( page = 0, size = 20): Observable<PageResponse<EmployeeDetailResponse>> {
+  findAllDetails(page = 0, size = 20, query = ''): Observable<PageResponse<EmployeeDetailResponse>> {
 
-    const params = new HttpParams().set('page', page).set('size', size);
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (query.trim()) params = params.set('q', query.trim());
 
     return this.http
       .get<ApiResponse<PageResponse<EmployeeDetailResponse>>>(this.adminApiUrl, { params })

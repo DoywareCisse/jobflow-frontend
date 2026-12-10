@@ -41,4 +41,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, 07.7.1 frontend pagination implemented and automatically verified; manually accepted by the user on 2026-12-10 ("alles korrekt"). Reviewed both context/AGENTS pairs, frontend README and backend HELP. Existing backend pagination contract and authorization remain unchanged; no backend test rerun or agent-observed browser check claimed. Search remains the next separate step. Current test evidence is recorded in both context files.
+Latest review: 2026-12-10, 07.7.2 employee search implemented across frontend and backend; accepted by the user on 2026-12-10 ("Genehmigt"). Reviewed both context/AGENTS pairs and README/HELP. Optional q preserves the paginated role-specific DTO contracts; new search uses basic fields only and literal LIKE input. Existing unpaginated search remains unchanged. No migration, additional agent-observed browser check or agent commit claimed. All six documentation files reconciled for user acceptance; this documentation-only update required no new test run. Executed checks and current regression status are maintained in both context files.

@@ -284,3 +284,13 @@
   select { padding: 0.5rem; font: inherit; }
 }
 .table-footer { flex-wrap: wrap; gap: 1rem; }
+
+.employee-search {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  max-width: 32rem;
+  input { min-width: 0; padding: 0.65rem; font: inherit; }
+  p { margin: 0; }
+  button { justify-self: start; }
+}

@@ -18,7 +18,7 @@ import {
 } from '@angular/core/rxjs-interop';
 
 import {
-  Observable, Subject, EMPTY, catchError, switchMap, tap
+  Observable, Subject, EMPTY, catchError, switchMap, tap, timer, of, defer
 } from 'rxjs';
 
 import {
@@ -175,11 +175,12 @@ export class EmployeeList implements OnInit {
   readonly pageSize = signal(20);
   readonly pageIndex = signal(0);
   readonly pageSizes = [5, 10, 20, 50, 100];
-  private readonly reload = new Subject<void>();
+  readonly searchText = signal('');
+  private readonly reload = new Subject<boolean | void>();
 
   ngOnInit(): void {
     this.reload.pipe(
-      switchMap(() => {
+      switchMap(delayed => {
         if (!this.canViewEmployees()) {
           this.state.set({ status: 'error', message: 'Keine Berechtigung.' });
           return EMPTY;
@@ -188,14 +189,25 @@ export class EmployeeList implements OnInit {
         const role = this.authService.role();
         const index = this.pageIndex();
         const size = this.pageSize();
+        const query = this.searchText().trim();
         const belongsToCurrentSession = () => this.authService.isAuthenticated() &&
           this.authService.getSessionVersion() === sessionVersion &&
           this.authService.role() === role;
         this.state.set({ status: 'loading' });
-        const request$: Observable<PageResponse<EmployeeListRow>> = this.canViewDetails()
-          ? this.employeeService.findAllDetails(index, size)
-          : this.employeeService.findAll(index, size);
-        return request$.pipe(
+        const request$: Observable<PageResponse<EmployeeListRow>> = defer(() => {
+          // Capture ownership before the debounce; do not send a request for an old session.
+          if (!belongsToCurrentSession()) {
+            this.state.set({ status: 'idle' });
+            return EMPTY;
+          }
+          return this.canViewDetails()
+            ? (query ? this.employeeService.findAllDetails(index, size, query)
+                     : this.employeeService.findAllDetails(index, size))
+            : (query ? this.employeeService.findAll(index, size, query)
+                     : this.employeeService.findAll(index, size));
+        });
+        return (delayed ? timer(300) : of(0)).pipe(
+          switchMap(() => request$),
           tap(page => {
             if (!belongsToCurrentSession()) {
               this.state.set({ status: 'idle' });
@@ -224,6 +236,16 @@ export class EmployeeList implements OnInit {
 
   loadEmployees(): void {
     if (!this.loading()) this.reload.next();
+  }
+
+  changeSearch(value: string): void {
+    if (!this.canViewEmployees()) return;
+    const previous = this.searchText().trim();
+    this.searchText.set(value);
+    if (value.trim() === previous) return;
+    this.pageIndex.set(0);
+    // Emit immediately: switchMap cancels the old timer and HTTP request now.
+    this.reload.next(value.trim().length > 0);
   }
 
   changePage(index: number): void {

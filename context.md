@@ -3,6 +3,20 @@
 Stand: 10. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 
+## 07.7.2 – Suche implementiert (10. Dezember 2026; vom Nutzer abgenommen)
+
+- Auf Nutzerauftrag Suche zur paginierten Mitarbeiterliste ergänzt. Teilstringsuche nach Vorname, Nachname oder gespeichertem Telefon; Namen ohne Beachtung der Groß-/Kleinschreibung. Führende/nachgestellte Leerzeichen werden entfernt. Keine Suche in E-Mail/Position/Status, keine Mehrwort-Zerlegung oder zusätzliche Telefonformat-Normalisierung.
+- Beide bestehenden GET-Listenendpunkte unterstützen optional `q`: ADMIN `/api/admin/employees`, MANAGER/EMPLOYEE `/api/employees`. Unveränderter Page-Vertrag mit gefilterten Zählern und stabiler ID-Sortierung. Leeres/fehlendes `q` liefert bisherige Liste. Archivierte bleiben ausgeschlossen. `%`, `_` und `!` werden für LIKE maskiert und als Text gesucht.
+- Bestehender unpaginierter `/api/employees/search?q=...` bleibt aus Kompatibilitätsgründen unverändert; neue UI verwendet ihn nicht. Keine Änderungen an DTOs, Rollenregeln oder Migrationen. Filter beschränkt sich bewusst auf Basisfelder, damit Treffer keinen Rückschluss auf administrative Felder erlauben.
+- Suchfeld mit sichtbarem Label, Hinweis, Zurücksetzen und eigenem Leerzustand „Keine Treffer“. Neuer Begriff setzt Seite auf 0 zurück; Seitenwechsel/Größenwahl/Aktualisieren/Retry behalten den Begriff. Zurücksetzen lädt sofort die gesamte Liste mit gewählter Größe.
+- Jeder geänderte, getrimmte Begriff löst sofort den äußeren switchMap aus: bisheriger Timer/HTTP-Request wird abgebrochen, alte Zeilen verschwinden. Der neue GET startet nach 300 ms (Timer innerhalb switchMap). Gleicher getrimmter Begriff löst keine weitere Suche aus. Leeren, Navigation, Größenwahl und Retry starten ohne Verzögerung. Session-Version/Rolle vor und nach HTTP geprüft; Destroy beendet Timer und Request. catchError hält Folgeanfragen möglich.
+- Baseline dieses Schritts tatsächlich ausgeführt: Frontend 440/440 und Backend 274/274 Tests erfolgreich. Gezielt Frontend 98/98 in drei Dateien; vollständiges Frontend **453/453 in 20 Dateien**, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. 13 neue Frontend-Testfälle: 8 Komponenten-, 2 Service- und 3 Integrationstests mit realem Router/Service/Interceptor und simuliertem HTTP-Transport.
+- Backend: gezielte 44/44 Tests erfolgreich, darunter 10 neue PostgreSQL-/JWT-Suchfälle für Teiltreffer, Großschreibung, Leerzeichen, sortierte Folgeseite/Zähler, Archivfilter, Telefon, Ausschluss administrativer Suchfelder, literale Sonderzeichen, leere Suche, Paging-Grenzen sowie Rollen/anonyme Requests. CUSTOMER verwendet den vorhandenen signierten JWT-Testweg; sein Rechnungslogin bleibt separat geprüft.
+- Vollständige Backend-Regression erfolgreich: **284/284 Tests in 29 Klassen, keine Fehler oder übersprungenen Tests.** Zunächst falschen Zeittyp der neuen Archiv-Testfixture korrigiert, anschließend CUSTOMER-Fixture an vorhandenen Authentifizierungsweg angepasst. Das sind keine verbliebenen Produktfehler.
+- Nutzerabnahme am 10. Dezember 2026 mit „Genehmigt“ bestätigt. Keine zusätzliche Browserprüfung oder Commit durch den Agenten. Alle sechs Dokumentationsdateien gepflegt; HELP bleibt lokal ignoriert.
+- Für manuelle Prüfung Backend neu starten (neuer optionaler Queryparameter), Frontend starten/anmelden, innerhalb der Anwendung Liste öffnen. Teil eines Namens/Telefons suchen, Großschreibung/Rand-Leerzeichen prüfen, zügig Begriff ändern, nicht vorhandenen Begriff eingeben und zurücksetzen. Bei genügend Treffern vor/zurück und Größe wechseln; Trefferzahl muss zur Suche gehören. ADMIN-Detailspalten bleiben erhalten; MANAGER/EMPLOYEE nur Basisdaten.
+- Grenzen: Such-/Seitenzustand lokal, keine URL-Queryparameter; Datenänderungen zwischen Offset-Seiten können Zeilen verschieben. Keine Schema- oder Indexänderung. Nächster Schritt: englische Git-Befehle für das abgenommene 07.7.2 bereitstellen und nächsten Lernschritt vereinbaren.
+
 ## 07.7.1 – Serverseitige Pagination implementiert (10. Dezember 2026)
 
 - Nutzerauftrag 07.7 Pagination & Suche; erster kleiner Schritt ist Pagination, Suche folgt nach Abnahme separat.
@@ -53,7 +67,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-07.7.1 ist implementiert, automatisch geprüft und am 10. Dezember 2026 vom Nutzer mit „alles korrekt“ manuell abgenommen. Danach Commit-Befehle bereitstellen und 07.7.2 Suche gemeinsam konkretisieren. Aktueller Prüfstand steht im neuen Abschnitt oben.
+07.7.1 ist implementiert, automatisch geprüft und am 10. Dezember 2026 vom Nutzer mit „alles korrekt“ manuell abgenommen. Auch 07.7.2 wurde mit „Genehmigt“ abgenommen; jetzt Commit-Befehle bereitstellen. Umsetzung und Prüfstand siehe oben. Aktueller Prüfstand steht im neuen Abschnitt oben.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -204,7 +218,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 07.7.1 Pagination umgesetzt, geprüft und vom Nutzer abgenommen.** Frontend 440/440 Tests, beide TypeScript-Prüfungen und Build erfolgreich. Backend zuletzt 274/274 Tests erfolgreich, für Pagination nicht erneut ausgeführt. Backend benötigt V19. Nächster Schritt nach Commit: 07.7.2 Suche konkretisieren.
+**Aktueller Stand: 07.7.1 Pagination und 07.7.2 Suche umgesetzt, geprüft und vom Nutzer abgenommen.** Frontend 453/453 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 284/284 Tests erfolgreich. Backend benötigt V19; für die Suche keine neue Migration. Nächsten Lernschritt nach Commit vereinbaren.
 
 ### Verbindliche Arbeitsweise für Codex
 
@@ -567,3 +581,5 @@ Persoenliche Konten statt gemeinsamer Ladenanmeldung; sicherer Benutzerwechsel o
 Entwuerfe. Offline-Annahme und Hintergrund-Synchronisierung sind bisher nicht umgesetzt.
 
 Dokumentationsabgleich zur Nutzerabnahme von 07.7.1 am 10. Dezember 2026: beide context/AGENTS sowie README/HELP aktualisiert. Reine Dokumentationsänderung; keine erneuten Anwendungstests.
+
+Abnahme-Nachtrag 07.7.2, 10. Dezember 2026: Nutzer bestätigt „Genehmigt“. Alle sechs Dokumentationsdateien abgeglichen; keine Codeänderung oder erneuten Anwendungstests. Commits führt der Nutzer aus.

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
@@ -236,6 +236,42 @@ describe('Employee workflow integration', () => {
       next.flush({ data: createTestPage([target], 1, 5, 11) }); render();
       expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 2');
       if (role !== 'ADMIN') http.expectNone(req => req.url.startsWith('/api/admin/'));
+    }
+  );
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])(
+    'IW10 should debounce, cancel, paginate and clear the %s search through real services', async role => {
+      await login(role); await open('/employees');
+      const url = role === 'ADMIN' ? '/api/admin/employees' : '/api/employees';
+      api('GET', url).flush({ data: createTestPage([target]) }); render();
+      vi.useFakeTimers();
+      try {
+        input('employee-search', ' Diop ');
+        http.expectNone(req => req.url === url);
+        vi.advanceTimersByTime(299);
+        http.expectNone(req => req.url === url);
+        vi.advanceTimersByTime(1);
+        const obsolete = api('GET', url);
+        expect(obsolete.request.params.get('q')).toBe('Diop');
+        input('employee-search', 'Workflow');
+        expect(obsolete.cancelled).toBe(true);
+        vi.advanceTimersByTime(300);
+        const search = api('GET', url);
+        expect(search.request.params.get('q')).toBe('Workflow');
+        expect(search.request.params.get('page')).toBe('0');
+        search.flush({ data: createTestPage([target], 0, 20, 21) }); render();
+        click('.next-page');
+        const next = api('GET', url);
+        expect(next.request.params.get('q')).toBe('Workflow');
+        expect(next.request.params.get('page')).toBe('1');
+        next.flush({ data: createTestPage([target], 1, 20, 21) }); render();
+        click('.clear-search');
+        const cleared = api('GET', url);
+        expect(cleared.request.params.has('q')).toBe(false);
+        expect(cleared.request.params.get('page')).toBe('0');
+        cleared.flush({ data: createTestPage([]) }); render();
+        expect(root().querySelector('.empty-state')!.textContent).toContain('Keine Mitarbeiter vorhanden');
+      } finally { vi.useRealTimers(); }
     }
   );
 });

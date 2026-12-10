@@ -56,7 +56,7 @@ npm test -- --watch=false
 
 `src/app/employee-workflow.integration.spec.ts` tests the real Angular application services and routes with simulated HTTP transport. Backend signed-JWT/PostgreSQL tests verify the server boundary. Neither suite alone is a live browser-to-backend test. The separately performed browser workflow and its scope are recorded in `context.md`.
 
-Milestone 07.6.5 was accepted by the user on 2026-12-10. 07.7.1 server-side pagination is implemented and automatically verified; the user confirmed manual acceptance on 2026-12-10. Search remains a separate next step. Current test evidence and commit status remain in `context.md`.
+Milestone 07.6.5 was accepted by the user on 2026-12-10. 07.7.1 server-side pagination is implemented and automatically verified; the user confirmed manual acceptance on 2026-12-10. 07.7.2 search is implemented; the user accepted it on 2026-12-10. Current test evidence and commit status remain in `context.md`.
 
 The normal employee list excludes soft-archived rows. A database row count can therefore exceed the visible employee count; an INACTIVE employment status alone does not hide an unarchived employee.
 
@@ -76,4 +76,10 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Employee list pagination
 
-Select 5, 10, 20 (default), 50 or 100 employees per page. Changing size returns to the first page; Previous/Next use server metadata. Refresh and retry retain the selected page and size. Superseded reads are cancelled. If archiving removes the selected final page, the list reloads the last available page. ADMIN uses administrative data; MANAGER/EMPLOYEE use basic data. Archived rows remain excluded. Page state is local to the component; search and URL query synchronization are not implemented yet.
+Select 5, 10, 20 (default), 50 or 100 employees per page. Changing size returns to the first page; Previous/Next use server metadata. Refresh and retry retain the selected page and size. Superseded reads are cancelled. If archiving removes the selected final page, the list reloads the last available page. ADMIN uses administrative data; MANAGER/EMPLOYEE use basic data. Archived rows remain excluded. Page state is local to the component; search is supported as described below; URL query synchronization is not implemented yet.
+
+## Employee search – 07.7.2
+
+Restart the backend after this update: both paginated list endpoints now accept optional `q` together with `page` and `size`. Search matches substrings of first name, last name or stored phone; name matching is case-insensitive. Surrounding whitespace is trimmed, and `%`, `_`, `!` are literal text. The existing unpaginated search endpoint remains unchanged and is not used by this UI.
+
+Typing waits 300 ms before the GET; changing the query immediately cancels obsolete work and hides old rows. A new query resets to the first page. Pagination, page size, refresh and retry retain the query. Clear search restores the complete list immediately. Counts come from the filtered server response. Administrative columns and role restrictions are preserved. No email/job title/status search or phone-format conversion is performed. The user accepted it on 2026-12-10; verification evidence is in `context.md`.

@@ -91,14 +91,16 @@ describe('EmployeeList', () => {
     findAll: vi.fn<
       (
         page?: number,
-        size?: number
+        size?: number,
+        query?: string
       ) => Observable<PageResponse<EmployeeResponse>>
     >(),
 
     findAllDetails: vi.fn<
       (
         page?: number,
-        size?: number
+        size?: number,
+        query?: string
       ) => Observable<PageResponse<EmployeeDetailResponse>>
     >()
   };
@@ -984,4 +986,106 @@ it('EL31 should hide the create link for EMPLOYEE', () => {
     expect(employeeServiceMock.findAllDetails).not.toHaveBeenCalled();
   });
 
+
+  function search(value: string): void {
+    const field = element().querySelector<HTMLInputElement>('#employee-search')!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    render();
+  }
+
+  it('SR01 should debounce and trim input while cancelling the previous request immediately', () => {
+    const pending = new Subject<PageResponse<EmployeeDetailResponse>>();
+    employeeServiceMock.findAllDetails.mockReturnValueOnce(pending);
+    render();
+    vi.useFakeTimers();
+    try {
+      search(' Di');
+      expect(pending.observed).toBe(false);
+      vi.advanceTimersByTime(200);
+      search(' Diop ');
+      vi.advanceTimersByTime(299);
+      expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1);
+      render();
+      expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 20, 'Diop');
+      search('Diop');
+      vi.advanceTimersByTime(300);
+      expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('SR02 should clear results immediately and reset the page for a new query', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage([TEST_EMPLOYEE_DETAILS], page, size, 45)));
+    render(); component.changePage(1); render();
+    vi.useFakeTimers();
+    try {
+      search('missing');
+      expect(element().querySelector('tbody')).toBeNull();
+      expect(component.pageIndex()).toBe(0);
+      employeeServiceMock.findAllDetails.mockReturnValueOnce(of(createTestPage([])));
+      vi.advanceTimersByTime(300); render();
+      expect(element().querySelector('.empty-state')!.textContent).toContain('Keine Treffer');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('SR03 should clear a pending debounce immediately and restore the full list', () => {
+    render(); vi.useFakeTimers();
+    try {
+      search('Diop');
+      element().querySelector<HTMLButtonElement>('.clear-search')!.click(); render();
+      expect(component.searchText()).toBe('');
+      expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 20);
+      const calls = employeeServiceMock.findAllDetails.mock.calls.length;
+      vi.advanceTimersByTime(400);
+      expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(calls);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('SR04 should retain the query across pagination, size changes and retries', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage([TEST_EMPLOYEE_DETAILS], page, size, 45)));
+    render(); vi.useFakeTimers();
+    try {
+      search('Diop'); vi.advanceTimersByTime(300); render();
+      component.changePage(1); render();
+      expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(1, 20, 'Diop');
+      selectSize('5');
+      expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 5, 'Diop');
+      employeeServiceMock.findAllDetails.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 500})));
+      component.loadEmployees(); render();
+      element().querySelector<HTMLButtonElement>('.retry-button')!.click(); render();
+      expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 5, 'Diop');
+      expect(component.errorMessage()).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it.each(['MANAGER', 'EMPLOYEE'] as const)('SR05 should use only basic search data for %s', value => {
+    role.set(value); render(); vi.useFakeTimers();
+    try {
+      search('Diop'); vi.advanceTimersByTime(300); render();
+      expect(employeeServiceMock.findAll).toHaveBeenLastCalledWith(0, 20, 'Diop');
+      expect(employeeServiceMock.findAllDetails).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('SR06 should not send a debounced search belonging to an old session', () => {
+    render(); vi.useFakeTimers();
+    try {
+      search('Diop'); sessionVersion++;
+      vi.advanceTimersByTime(300); render();
+      expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(1);
+      expect(component.page()).toBeNull();
+      expect(component.loading()).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('SR07 should dispose a pending search timer on destroy', () => {
+    render(); vi.useFakeTimers();
+    try {
+      search('Diop'); fixture.destroy(); vi.advanceTimersByTime(300);
+      expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
+  });
 });
