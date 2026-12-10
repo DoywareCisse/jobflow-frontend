@@ -60,6 +60,13 @@ export const routes: Routes = [
       },
 
       {
+        path: 'customers',
+        canActivate: [roleGuard],
+        data: { roles: ACCESS_POLICY.customers },
+        loadChildren: () => import('./features/customers/customers.routes').then(m => m.customerRoutes)
+      },
+
+      {
         path: 'accounts',
 
        canActivate: [roleGuard],

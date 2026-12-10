@@ -1,3 +1,4 @@
+import { createAccountPage } from './features/accounts/testing/account.fixtures';
 import { TestBed } from '@angular/core/testing';
 
 import {
@@ -586,6 +587,11 @@ describe('Application Security Integration', () => {
       '/accounts',
       ApplicationLayout
     );
+
+    const list = httpTesting.expectOne('/api/accounts/employees?page=0&size=20');
+    expect(list.request.headers.get('Authorization')).toBe('Bearer admin-token');
+    list.flush({ data: createAccountPage([]) });
+    harness.detectChanges();
 
     expect(authService.isAuthenticated())
       .toBe(true);

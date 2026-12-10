@@ -1,3 +1,5 @@
+import { AccountService } from './features/accounts/services/account.service';
+import { createAccountPage } from './features/accounts/testing/account.fixtures';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EmployeeEdit } from './features/employees/pages/employee-edit/employee-edit';
@@ -133,6 +135,7 @@ describe('Application Routing', () => {
       providers: [
 
         provideRouter(routes),
+        { provide: AccountService, useValue: { findAll: vi.fn(() => of(createAccountPage([]))) } },
 
         {
           provide: AuthService,

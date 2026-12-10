@@ -1,0 +1,37 @@
+<section class="customer-page" [attr.aria-busy]="loading()">
+  <header class="page-header">
+    <div><h1>Kundenverwaltung</h1><p>Übersicht der Kunden</p></div>
+    @if (canViewCustomers()) {
+      <button type="button" class="refresh-button" [disabled]="loading()" (click)="loadCustomers()">Aktualisieren</button>
+    }
+  </header>
+  @if (!canViewCustomers()) {
+    <div class="state-panel error-state" role="alert">Keine Berechtigung zum Anzeigen der Kunden.</div>
+  } @else if (loading()) {
+    <div class="state-panel loading-state" role="status">Kunden werden geladen …</div>
+  } @else if (errorMessage(); as message) {
+    <div class="state-panel error-state" role="alert">
+      <h2>Fehler beim Laden</h2><p>{{ message }}</p>
+      <button type="button" class="retry-button" (click)="loadCustomers()">Erneut versuchen</button>
+    </div>
+  } @else if (empty()) {
+    <div class="state-panel empty-state" role="status"><h2>Keine Kunden vorhanden</h2><p>Es wurden keine Kunden gefunden.</p></div>
+  } @else if (page(); as currentPage) {
+    <div class="customer-card">
+      <div class="table-header"><h2>Kunden</h2><span class="customer-count">{{ currentPage.totalElements }} Kunden</span></div>
+      <div class="table-wrapper" role="region" aria-label="Kundenübersicht" tabindex="0">
+        <table>
+          <caption class="sr-only">Kundenübersicht</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Telefon</th><th scope="col">E-Mail</th><th scope="col">Adresse</th></tr></thead>
+          <tbody>
+            @for (customer of customers(); track customer.id) {
+              <tr><td>{{ customer.id }}</td><td>{{ customer.firstName }} {{ customer.lastname }}</td>
+                <td>{{ customer.phone }}</td><td>{{ customer.email ?? '—' }}</td><td>{{ customer.address ?? '—' }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer>{{ currentPage.numberOfElements }} von {{ currentPage.totalElements }} Kunden · Erste Seite (maximal 20)</footer>
+    </div>
+  }
+</section>

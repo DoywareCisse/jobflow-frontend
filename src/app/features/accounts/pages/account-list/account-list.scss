@@ -1,0 +1,18 @@
+ :host { display: block; }
+.account-page { max-width: 1200px; margin: 0 auto; }
+.page-header, .table-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.page-header { margin-bottom: 1.5rem; }
+h1, h2 { margin: 0 0 0.5rem; }
+button { padding: 0.65rem 1rem; border: 1px solid #64748b; border-radius: 0.4rem; background: white; color: #172554; font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+button:focus-visible, .table-wrapper:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.state-panel, .account-card { padding: 1.25rem; background: white; border: 1px solid #cbd5e1; border-radius: 0.6rem; }
+.error-state { color: #991b1b; border-color: #fca5a5; }
+.table-header { margin-bottom: 1rem; }
+.table-wrapper { max-width: 100%; overflow-x: auto; }
+table { width: max-content; min-width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 0.8rem; border-bottom: 1px solid #e2e8f0; white-space: nowrap; vertical-align: middle; }
+th { background: #f1f5f9; }
+footer { margin-top: 1rem; color: #475569; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 640px) { th, td { padding: 0.6rem; } }

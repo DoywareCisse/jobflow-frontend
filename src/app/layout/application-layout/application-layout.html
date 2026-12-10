@@ -57,6 +57,10 @@
 
         }
 
+        @if (canViewCustomers()) {
+          <a routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Kunden</a>
+        }
+
         @if (canViewAccounts()) {
 
           <a

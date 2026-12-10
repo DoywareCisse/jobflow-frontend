@@ -13,6 +13,13 @@
 - After acceptance, provide concrete Git commands with an English commit message. Let the user execute them unless explicitly asked to perform the commit. Preserve existing staged and unstaged user changes.
 - Do not store secrets or real personal data in documentation, fixtures, or tool output.
 
+## Current development priority
+
+- The user explicitly prioritized internal employee-account management before further customer development. Review/plan that work first; do not continue 07.8.2+ customer features without a new instruction.
+- Preserve implemented 07.8.1 customer-list work and tests. The user confirmed its empty state against an empty customer database; full manual verification with customer data remains outstanding. Do not remove or claim full acceptance of that work.
+- The user approved the sequence and requested 08.1 implementation. Sequence: 08.1 safe ADMIN-only internal account list/read contract, 08.2 pagination/search, 08.3 employee-account creation, 08.4 status management, 08.5 integration/acceptance. 08.1 is fully accepted, including its table formatting correction; implement later steps only when requested. Keep the existing customer numbering for later resumption.
+- Scope internal lists to employee accounts. Preserve account/employee ID distinctions, existing EMPLOYEE/MANAGER-only creation roles, password rules, session invalidation and last-enabled-ADMIN protection. Role changes, password reset and account archiving require separately defined scope; do not silently introduce them.
+
 ## Angular architecture
 
 - Retain standalone components, reactive forms, OnPush for new feature components, Signals/computed for UI state, RxJS for HTTP, and the existing service/model/fixture structure. Do not introduce frameworks, dependencies, global caches, or broad refactors without a concrete need.
@@ -41,4 +48,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, user reported successful manual verification, accepted 07.7.4 and approved closing chapter 07.7. All six project Markdown files reconciled for acceptance. This update changes documentation only; no new test run, agent-observed browser check or agent commit claimed. Previous results remain in both context files. Preserve memory-only authentication and the user's decision against login return-URL navigation. User executes the commits; agree on 07.8 goals before implementation.
+Latest review: 2026-12-10, user fully accepted 08.1, including corrected table formatting, and requested Git commands. All six project Markdown files reconciled. This acceptance update changes documentation only; no new tests, agent-observed browser check, staging or agent commit. Commands must explicitly identify the still-uncommitted customer-list groundwork included with the account work; customer development remains deferred and populated-data acceptance outstanding. Next feature scope is 08.2 when requested.

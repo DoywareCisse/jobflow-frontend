@@ -151,14 +151,14 @@ describe('ApplicationLayout', () => {
       .not.toBeNull();
   });
 
-  it('should render three navigation links for ADMIN', () => {
+  it('should render four navigation links for ADMIN', () => {
 
     const links =
       fixture.nativeElement.querySelectorAll(
         'nav a'
       );
 
-    expect(links.length).toBe(3);
+    expect(links.length).toBe(4);
   });
 
   // Neuer Test 1
@@ -227,5 +227,15 @@ describe('ApplicationLayout', () => {
         '.user-info'
       )
     ).toBeNull();
+  });
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])('should show customer navigation for %s', role => {
+    setRole(role); expect(findLink('/customers')).not.toBeNull();
+  });
+  it.each<UserRole>(['ACCOUNTING', 'CUSTOMER'])('should hide customer navigation for %s', role => {
+    setRole(role); expect(findLink('/customers')).toBeNull();
+  });
+  it('should hide customer navigation after logout', () => {
+    user.set(null); fixture.detectChanges(); expect(findLink('/customers')).toBeNull();
   });
 });

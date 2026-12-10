@@ -59,6 +59,9 @@ export class ApplicationLayout {
     )
   );
 
+  readonly canViewCustomers = computed(() => this.authService.isAuthenticated() &&
+    hasAllowedRole(this.role(), ACCESS_POLICY.customers));
+
   readonly canViewAccounts = computed(() =>
 
     this.authService.isAuthenticated() &&

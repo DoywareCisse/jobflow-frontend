@@ -118,4 +118,11 @@ describe('Access Policy', () => {
       ).toBe(false);
     }
   );
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])('should allow %s to view customers', role => {
+    expect(hasAllowedRole(role, ACCESS_POLICY.customers)).toBe(true);
+  });
+  it.each<UserRole | null>(['ACCOUNTING', 'CUSTOMER', null])('should deny customer management list access for %s', role => {
+    expect(hasAllowedRole(role, ACCESS_POLICY.customers)).toBe(false);
+  });
 });
