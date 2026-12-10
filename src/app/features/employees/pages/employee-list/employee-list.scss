@@ -272,3 +272,15 @@
   text-decoration: none;
 }
 }
+
+.pagination-settings, .pagination-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pagination-settings {
+  margin-bottom: 1rem;
+  select { padding: 0.5rem; font: inherit; }
+}
+.table-footer { flex-wrap: wrap; gap: 1rem; }

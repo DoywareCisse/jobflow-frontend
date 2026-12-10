@@ -212,4 +212,30 @@ describe('Employee workflow integration', () => {
     expect(root().querySelector('.edit-link')).toBeNull();
     http.expectNone(req => req.url.startsWith('/api/admin/'));
   });
+
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE'])(
+    'IW09 should paginate %s data and cancel obsolete HTTP requests', async role => {
+      await login(role);
+      await open('/employees');
+      const url = role === 'ADMIN' ? '/api/admin/employees' : '/api/employees';
+      const initial = api('GET', url);
+      expect(initial.request.params.get('size')).toBe('20');
+      const select = root().querySelector<HTMLSelectElement>('#employee-page-size')!;
+      select.value = '5';
+      select.dispatchEvent(new Event('change'));
+      render();
+      expect(initial.cancelled).toBe(true);
+      const first = api('GET', url);
+      expect(first.request.params.get('page')).toBe('0');
+      expect(first.request.params.get('size')).toBe('5');
+      first.flush({ data: createTestPage([target], 0, 5, 11) }); render();
+      click('.next-page');
+      const next = api('GET', url);
+      expect(next.request.params.get('page')).toBe('1');
+      expect(next.request.params.get('size')).toBe('5');
+      next.flush({ data: createTestPage([target], 1, 5, 11) }); render();
+      expect(root().querySelector('.table-footer')!.textContent).toContain('Seite 2');
+      if (role !== 'ADMIN') http.expectNone(req => req.url.startsWith('/api/admin/'));
+    }
+  );
 });

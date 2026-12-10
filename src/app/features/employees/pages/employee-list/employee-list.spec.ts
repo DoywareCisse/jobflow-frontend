@@ -896,4 +896,92 @@ it('EL31 should hide the create link for EMPLOYEE', () => {
     element().querySelector('.create-link')
   ).toBeNull();
 });
+
+  function selectSize(size: string): void {
+    const select = element().querySelector<HTMLSelectElement>('#employee-page-size')!;
+    select.value = size;
+    select.dispatchEvent(new Event('change'));
+    render();
+  }
+
+  it('PG01 should navigate forward and backward using server page metadata', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage([TEST_EMPLOYEE_DETAILS], page, size, 45)));
+    render();
+    expect(element().querySelector<HTMLButtonElement>('.previous-page')!.disabled).toBe(true);
+    element().querySelector<HTMLButtonElement>('.next-page')!.click();
+    render();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(1, 20);
+    expect(element().querySelector('.table-footer')!.textContent).toContain('Seite 2');
+    element().querySelector<HTMLButtonElement>('.previous-page')!.click();
+    render();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 20);
+  });
+
+  it('PG02 should reset to page zero when selecting a new size', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage([TEST_EMPLOYEE_DETAILS], page, size, 45)));
+    render();
+    component.changePage(1);
+    render();
+    selectSize('5');
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 5);
+    expect(component.pageIndex()).toBe(0);
+  });
+
+  it('PG03 should cancel obsolete requests when page size changes rapidly', () => {
+    const pending = new Subject<PageResponse<EmployeeDetailResponse>>();
+    employeeServiceMock.findAllDetails.mockReturnValueOnce(pending);
+    render();
+    expect(pending.observed).toBe(true);
+    selectSize('5');
+    expect(pending.observed).toBe(false);
+    pending.next(createTestPage([{ ...TEST_EMPLOYEE_DETAILS, firstName: 'Obsolete' }]));
+    expect(element().textContent).not.toContain('Obsolete');
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(0, 5);
+  });
+
+  it('PG04 should preserve page and size when retrying after an error', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage([TEST_EMPLOYEE_DETAILS], page, size, 45)));
+    render();
+    selectSize('5');
+    employeeServiceMock.findAllDetails.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 500})));
+    component.changePage(1);
+    render();
+    element().querySelector<HTMLButtonElement>('.retry-button')!.click();
+    render();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(1, 5);
+    expect(component.errorMessage()).toBeNull();
+  });
+
+  it('PG05 should move to the last existing page after the dataset shrinks', () => {
+    employeeServiceMock.findAllDetails.mockImplementation((page = 0, size = 20) =>
+      of(createTestPage([TEST_EMPLOYEE_DETAILS], page, size, 45)));
+    render();
+    component.changePage(2);
+    employeeServiceMock.findAllDetails.mockReturnValueOnce(of(createTestPage([], 2, 20, 21)));
+    component.loadEmployees();
+    render();
+    expect(employeeServiceMock.findAllDetails).toHaveBeenLastCalledWith(1, 20);
+    expect(component.pageIndex()).toBe(1);
+  });
+
+  it('PG06 should reject invalid and out-of-range navigation without requests', () => {
+    render();
+    const calls = employeeServiceMock.findAllDetails.mock.calls.length;
+    for (const index of [-1, 0, 1, 0.5, NaN, Infinity]) component.changePage(index);
+    for (const size of ['0', '101', 'invalid', '20', '5.5']) component.changePageSize(size);
+    expect(employeeServiceMock.findAllDetails).toHaveBeenCalledTimes(calls);
+    expect(element().querySelector<HTMLButtonElement>('.next-page')!.disabled).toBe(true);
+  });
+
+  it.each(['MANAGER', 'EMPLOYEE'] as const)('PG07 should retain basic-data authorization for %s pagination', roleValue => {
+    role.set(roleValue);
+    render();
+    selectSize('10');
+    expect(employeeServiceMock.findAll).toHaveBeenLastCalledWith(0, 10);
+    expect(employeeServiceMock.findAllDetails).not.toHaveBeenCalled();
+  });
+
 });

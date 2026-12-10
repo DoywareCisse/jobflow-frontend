@@ -18,7 +18,7 @@ import {
 } from '@angular/core/rxjs-interop';
 
 import {
-  Observable
+  Observable, Subject, EMPTY, catchError, switchMap, tap
 } from 'rxjs';
 
 import {
@@ -172,103 +172,76 @@ export class EmployeeList implements OnInit {
 );
 
 
-  ngOnInit(): void {
+  readonly pageSize = signal(20);
+  readonly pageIndex = signal(0);
+  readonly pageSizes = [5, 10, 20, 50, 100];
+  private readonly reload = new Subject<void>();
 
+  ngOnInit(): void {
+    this.reload.pipe(
+      switchMap(() => {
+        if (!this.canViewEmployees()) {
+          this.state.set({ status: 'error', message: 'Keine Berechtigung.' });
+          return EMPTY;
+        }
+        const sessionVersion = this.authService.getSessionVersion();
+        const role = this.authService.role();
+        const index = this.pageIndex();
+        const size = this.pageSize();
+        const belongsToCurrentSession = () => this.authService.isAuthenticated() &&
+          this.authService.getSessionVersion() === sessionVersion &&
+          this.authService.role() === role;
+        this.state.set({ status: 'loading' });
+        const request$: Observable<PageResponse<EmployeeListRow>> = this.canViewDetails()
+          ? this.employeeService.findAllDetails(index, size)
+          : this.employeeService.findAll(index, size);
+        return request$.pipe(
+          tap(page => {
+            if (!belongsToCurrentSession()) {
+              this.state.set({ status: 'idle' });
+              return;
+            }
+            const lastIndex = Math.max(0, page.totalPages - 1);
+            if (index > lastIndex) {
+              this.pageIndex.set(lastIndex);
+              this.reload.next();
+              return;
+            }
+            this.state.set({ status: 'success', page });
+          }),
+          catchError((error: unknown) => {
+            this.state.set(belongsToCurrentSession()
+              ? { status: 'error', message: this.resolveErrorMessage(error) }
+              : { status: 'idle' });
+            return EMPTY;
+          })
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
     this.loadEmployees();
   }
 
-
   loadEmployees(): void {
+    if (!this.loading()) this.reload.next();
+  }
 
-    if (this.loading()) {
-      return;
-    }
+  changePage(index: number): void {
+    const page = this.page();
+    if (!this.canViewEmployees() || this.loading() || !page ||
+        !Number.isSafeInteger(index) || index < 0 ||
+        index >= page.totalPages || index === this.pageIndex()) return;
+    this.pageIndex.set(index);
+    this.reload.next();
+  }
 
-    if (!this.canViewEmployees()) {
-
-      this.state.set({
-        status: 'error',
-        message: 'Keine Berechtigung.'
-      });
-
-      return;
-    }
-
-    const sessionVersion =
-      this.authService.getSessionVersion();
-
-    const role = this.authService.role();
-
-    const administrative =
-      this.canViewDetails();
-
-    this.state.set({
-      status: 'loading'
-    });
-
-
-    const request$: Observable<
-      PageResponse<EmployeeListRow>
-    > = administrative
-
-      ? this.employeeService.findAllDetails(0, 20)
-
-      : this.employeeService.findAll(0, 20);
-
-
-    const belongsToCurrentSession = (): boolean =>
-
-      this.authService.isAuthenticated() &&
-
-      this.authService.getSessionVersion() === sessionVersion &&
-
-      this.authService.role() === role;
-
-
-    request$
-      .pipe(
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe({
-
-        next: page => {
-
-          if (!belongsToCurrentSession()) {
-
-            this.state.set({
-              status: 'idle'
-            });
-
-            return;
-          }
-
-          this.state.set({
-            status: 'success',
-            page
-          });
-        },
-
-        error: (error: unknown) => {
-
-          if (!belongsToCurrentSession()) {
-
-            this.state.set({
-              status: 'idle'
-            });
-
-            return;
-          }
-
-          this.state.set({
-
-            status: 'error',
-
-            message: this.resolveErrorMessage(
-              error
-            )
-          });
-        }
-      });
+  changePageSize(value: string): void {
+    const size = Number(value);
+    if (!this.canViewEmployees() || !this.pageSizes.includes(size) ||
+        size === this.pageSize()) return;
+    this.pageSize.set(size);
+    this.pageIndex.set(0);
+    this.reload.next();
   }
 
 

@@ -41,4 +41,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, user accepted 07.6.5 Integration & Security. `employee-workflow.integration.spec.ts`, backend signed-JWT/PostgreSQL checks, and the separately observed live ADMIN/anonym browser flow are documented in both context files. All six project Markdown files were reconciled for acceptance. Commits remain for the user to execute; next planned scope is 07.7.1 server-side pagination, not an implicit instruction to implement it. The archive-related difference between database and visible list counts is expected behavior. No application behavior or new test results were introduced by this documentation-only acceptance update.
+Latest review: 2026-12-10, 07.7.1 frontend pagination implemented and automatically verified; manually accepted by the user on 2026-12-10 ("alles korrekt"). Reviewed both context/AGENTS pairs, frontend README and backend HELP. Existing backend pagination contract and authorization remain unchanged; no backend test rerun or agent-observed browser check claimed. Search remains the next separate step. Current test evidence is recorded in both context files.

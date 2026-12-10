@@ -2,6 +2,20 @@
 
 Stand: 10. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
+
+## 07.7.1 – Serverseitige Pagination implementiert (10. Dezember 2026)
+
+- Nutzerauftrag 07.7 Pagination & Suche; erster kleiner Schritt ist Pagination, Suche folgt nach Abnahme separat.
+- EmployeeList verwendet bestehende paginierte Endpunkte: ADMIN `/api/admin/employees`, MANAGER/EMPLOYEE `/api/employees`. Backend-Vertrag bleibt unverändert: nullbasierte Seite, Größe 1–100, Sortierung nach ID, archivierte Mitarbeiter ausgeschlossen.
+- Standard Seite 0 / Größe 20. Auswahl 5/10/20/50/100 setzt Seite auf 0 zurück. Vor/Zurück anhand Server-Metadaten; Anzeige einbasiert. Wiederholen/Aktualisieren behalten Seite und Größe. Leere Liste zeigt keine irreführende Seitenzahl.
+- Subject → switchMap bricht überholte GETs bei Größenwechsel ab. catchError innerhalb des inneren Streams erhält Wiederholbarkeit; Session-Version/Rolle werden bei Antworten weiterhin geprüft. Destroy räumt Subscription auf. Während Laden keine doppelten Aktualisierungen oder Seitenwechsel; Größenwechsel bleibt möglich. Keine automatischen Schreibwiederholungen.
+- Bei geschrumpfter Ergebnismenge wird eine nicht mehr existierende Seite auf die letzte verfügbare Seite korrigiert und neu geladen.
+- Baseline Frontend: 429/429. Aktuell **440/440 Tests in 20 Dateien bestanden**, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. 8 neue Komponenten-Testfälle und 3 reale Service/Router/Interceptor-Integrationstests prüfen Navigation, Größenreset, Request-Abbruch, Rollen-Endpunkte, Grenzen, Wiederholung und schrumpfende Datenmenge. HTTP-Transport der Integrationstests ist simuliert.
+- Backend-Code unverändert; frühere 274 Backend-Tests sind historischer Prüfstand, in diesem Schritt nicht erneut ausgeführt. Keine neue Browserprüfung durch den Agenten. Nutzer hat 07.7.1 am 10. Dezember 2026 mit „alles korrekt“ manuell abgenommen. Kein Commit durch den Agenten.
+- Manuelle Prüfanleitung zur inzwischen vom Nutzer bestätigten Abnahme: nach Anmeldung innerhalb der Anwendung Mitarbeiterliste öffnen, Größe wechseln, Zähler und deaktivierte Rand-Schaltflächen prüfen; bei mehr Datensätzen als Seitengröße vor/zurück wechseln. Mit derzeit fünf sichtbaren Mitarbeitern ist bei Mindestgröße 5 eine einzelne Seite korrekt. Keine echten Daten allein für diesen Test anlegen.
+- Grenzen: Pagination-Zustand nur in dieser Komponenteninstanz, noch keine URL-Queryparameter oder Suche. Änderungen zwischen zwei Requests können bei Offset-Pagination zu verschobenen Zeilen führen.
+- Nächster Schritt: Git-Befehle für das abgenommene 07.7.1 bereitstellen und Suchanforderungen/API-Vertrag für 07.7.2 festlegen.
+
 ## Aktueller Übergabestand und laufende Pflege
 
 Diese Datei liegt im Frontend-Projekt und ist der laufend gepflegte Projektkontext. Die ursprüngliche Übergabe aus Downloads wurde übernommen; die historische Backend-Anlage bleibt als Hintergrund erhalten. Quellcode und tatsächlich ausgeführte Prüfungen bleiben maßgeblich.
@@ -39,7 +53,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-Abgenommenes 07.6.5 mit den neuen Tests und gepflegten Markdown-Dateien getrennt in Backend und Frontend committen; Git-Befehle bereitstellen, keine automatischen Commits. Danach 07.7.1 serverseitige Pagination als ersten kleinen Schritt von Pagination & Search. Noch keine Umsetzung von 07.7 begonnen.
+07.7.1 ist implementiert, automatisch geprüft und am 10. Dezember 2026 vom Nutzer mit „alles korrekt“ manuell abgenommen. Danach Commit-Befehle bereitstellen und 07.7.2 Suche gemeinsam konkretisieren. Aktueller Prüfstand steht im neuen Abschnitt oben.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -190,7 +204,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 07.6.1 bis 07.6.5 umgesetzt, geprüft und vom Nutzer abgenommen.** Frontend 429/429 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 274/274 Tests erfolgreich. Commits von 07.6.5 noch ausstehend. Backend benötigt V19. Nächster kleiner Umsetzungsschritt: 07.7.1 Pagination; noch nicht begonnen.
+**Aktueller Stand: 07.7.1 Pagination umgesetzt, geprüft und vom Nutzer abgenommen.** Frontend 440/440 Tests, beide TypeScript-Prüfungen und Build erfolgreich. Backend zuletzt 274/274 Tests erfolgreich, für Pagination nicht erneut ausgeführt. Backend benötigt V19. Nächster Schritt nach Commit: 07.7.2 Suche konkretisieren.
 
 ### Verbindliche Arbeitsweise für Codex
 
@@ -551,3 +565,5 @@ Nach Login klickbare Auftraege nach Status mit Suche, Kundeninfos, Frist und Rec
 Rollen steuern Aktionen. Inaktivitaet sperrt Sitzung und zeigt Logo; erneute Anmeldung noetig.
 Persoenliche Konten statt gemeinsamer Ladenanmeldung; sicherer Benutzerwechsel ohne fremde
 Entwuerfe. Offline-Annahme und Hintergrund-Synchronisierung sind bisher nicht umgesetzt.
+
+Dokumentationsabgleich zur Nutzerabnahme von 07.7.1 am 10. Dezember 2026: beide context/AGENTS sowie README/HELP aktualisiert. Reine Dokumentationsänderung; keine erneuten Anwendungstests.

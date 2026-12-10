@@ -57,6 +57,18 @@
   </header>
 
 
+  @if (canViewEmployees()) {
+    <div class="pagination-settings">
+      <label for="employee-page-size">Mitarbeiter pro Seite</label>
+      <select id="employee-page-size" [value]="pageSize()"
+        (change)="changePageSize($any($event.target).value)">
+        @for (size of pageSizes; track size) {
+          <option [value]="size">{{ size }}</option>
+        }
+      </select>
+    </div>
+  }
+
   @if (!canViewEmployees()) {
 
     <div
@@ -271,6 +283,14 @@
           von {{ currentPage.totalPages }}
         </span>
 
+        <nav aria-label="Mitarbeiterseiten" class="pagination-actions">
+          <button type="button" class="button button-secondary previous-page"
+            [disabled]="loading() || currentPage.first"
+            (click)="changePage(currentPage.number - 1)">Zurück</button>
+          <button type="button" class="button button-secondary next-page"
+            [disabled]="loading() || currentPage.last"
+            (click)="changePage(currentPage.number + 1)">Weiter</button>
+        </nav>
       </footer>
 
     </div>
