@@ -35,16 +35,16 @@ describe('Account list workflow integration', () => {
     expect(request.request.headers.get('Authorization')).toBe('Bearer account-list-session');
     return request;
   }
-  async function login(role: UserRole): Promise<void> {
+  async function login(role: UserRole, accountId = TEST_CURRENT_USER.accountId, employeeId = 42): Promise<void> {
     for (const [id, value] of [['phone', '771234500'], ['password', 'SyntheticPassword123!']]) {
       const field = root().querySelector<HTMLInputElement>(`#${id}`)!;
       field.value = value; field.dispatchEvent(new Event('input', { bubbles: true }));
     }
     render(); root().querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); render();
     http.expectOne('/api/auth/login').flush({ data: { token: 'account-list-session' } });
-    api('/api/auth/me').flush({ data: { ...TEST_CURRENT_USER, role,
+    api('/api/auth/me').flush({ data: { ...TEST_CURRENT_USER, role, accountId,
       accountType: role === 'CUSTOMER' ? 'CUSTOMER' : 'EMPLOYEE',
-      employeeId: role === 'CUSTOMER' ? null : 42, customerId: role === 'CUSTOMER' ? 81 : null } });
+      employeeId: role === 'CUSTOMER' ? null : employeeId, customerId: role === 'CUSTOMER' ? 81 : null } });
     await settle();
   }
 
@@ -286,5 +286,61 @@ describe('Account list workflow integration', () => {
     click('.retry-button');const retry=api('/api/accounts/employees');expect(retry.request.params.get('page')).toBe('1');
     retry.flush({data:createAccountPage([{...TEST_ACCOUNT,accountStatus:'BLOCKED',loginEnabled:false}],6,1,5)});render();
     http.expectNone(req=>req.method==='PUT');
+  });
+
+  it.each(['EMPLOYEE','MANAGER'] as const)('should connect account creation, filtered status changes and a new %s session',async role=>{
+    await login('ADMIN');await openCreation();select('role',role);
+    field('password','IntegrationFixture123!');field('confirmation','IntegrationFixture123!');
+    root().querySelector('app-account-create form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));render();
+    const create=api('/api/accounts/employees');expect(create.request.body).toEqual({employeeId:81,role,password:'IntegrationFixture123!'});
+    create.flush({data:{id:101,employeeId:81,role,loginPhone:TEST_ACCOUNT.loginPhone,accountType:'EMPLOYEE',accountStatus:'ACTIVE'}});render();
+    root().querySelector<HTMLAnchorElement>('app-account-create a[href="/accounts"]')!.click();await settle();
+    api('/api/accounts/employees').flush({data:createAccountPage([{...TEST_ACCOUNT,role}])});render();
+    vi.useFakeTimers();
+    try {
+      search('Fall');await vi.advanceTimersByTimeAsync(300);render();
+      const found=api('/api/accounts/employees');expect(found.request.params.get('q')).toBe('Fall');
+      found.flush({data:createAccountPage([{...TEST_ACCOUNT,role}])});render();
+      select('account-page-size','5');await vi.advanceTimersByTimeAsync(0);render();
+      api('/api/accounts/employees').flush({data:createAccountPage([{...TEST_ACCOUNT,role}],1,0,5)});render();
+      const currentUrl=router.url;
+      for(const status of ['BLOCKED','ACTIVE'] as const){
+        click('.change-status');select('account-status-target',status);click('.confirm-status');
+        const put=api('/api/accounts/101/status');expect(put.request.body).toEqual({status});put.flush(null);render();
+        const fresh=api('/api/accounts/employees');expect(fresh.request.params.get('q')).toBe('Fall');
+        expect(fresh.request.params.get('page')).toBe('0');expect(fresh.request.params.get('size')).toBe('5');
+        fresh.flush({data:createAccountPage([{...TEST_ACCOUNT,role,accountStatus:status,loginEnabled:status==='ACTIVE'}],1,0,5)});render();
+        expect(root().querySelector('.change-status')!.textContent).toBe(status);expect(router.url).toBe(currentUrl);
+      }
+    }finally{vi.useRealTimers();}
+    auth.logout();await settle();await login(role,101,81);
+    expect(auth.currentUser()?.accountId).toBe(101);expect(auth.currentUser()?.employeeId).toBe(81);
+    expect(root().querySelector('nav a[href="/accounts"]')).toBeNull();
+    for(const path of ['/accounts','/accounts/create']){await open(path);expect(router.url).toBe('/dashboard');}
+    http.expectNone(req=>req.url.includes('/accounts'));
+  });
+
+  it('should recover a stale candidate conflict through an explicit empty selection refresh',async()=>{
+    await login('ADMIN');await openCreation();field('password','IntegrationFixture123!');field('confirmation','IntegrationFixture123!');
+    root().querySelector('app-account-create form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));render();
+    api('/api/accounts/employees').flush({}, {status:409,statusText:'Conflict'});render();
+    expect(root().querySelector('.create-error')!.textContent).toContain('bereits ein Konto');
+    expect(root().querySelector<HTMLInputElement>('#password')!.value).toBe('');
+    http.expectNone(req=>req.url.includes('/accounts'));
+    click('.reload-candidates');api('/api/accounts/employees/candidates').flush({data:createAccountPage([])});render();
+    expect(root().querySelector('.empty-state')!.textContent).toContain('Keine aktiven Mitarbeiter ohne Konto');
+    expect(root().querySelector('app-account-create form')).toBeNull();
+  });
+
+  it('should cancel an unacknowledged create on navigation and rely on a fresh list instead of showing success',async()=>{
+    await login('ADMIN');await openCreation();field('password','IntegrationFixture123!');field('confirmation','IntegrationFixture123!');
+    root().querySelector('app-account-create form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));render();
+    const pending=api('/api/accounts/employees');
+    root().querySelector<HTMLAnchorElement>('app-account-create a[href="/accounts"]')!.click();await settle();
+    expect(pending.cancelled).toBe(true);
+    api('/api/accounts/employees').flush({data:createAccountPage([TEST_ACCOUNT])});render();
+    expect(root().querySelector('app-account-create')).toBeNull();
+    expect(root().querySelector('.success-panel')).toBeNull();expect(root().querySelector('tbody')!.textContent).toContain('Awa Fall');
+    http.expectNone(req=>req.method==='POST');
   });
 });

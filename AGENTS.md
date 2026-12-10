@@ -17,7 +17,7 @@
 
 - The user explicitly prioritized internal employee-account management before further customer development. Review/plan that work first; do not continue 07.8.2+ customer features without a new instruction.
 - Preserve implemented 07.8.1 customer-list work and tests. The user confirmed its empty state against an empty customer database; full manual verification with customer data remains outstanding. Do not remove or claim full acceptance of that work.
-- The user approved the sequence and requested 08.1 implementation. Sequence: 08.1 safe ADMIN-only internal account list/read contract, 08.2 pagination/search, 08.3 employee-account creation, 08.4 status management, 08.5 integration/acceptance. 08.1 through 08.4 and the compact table headings are fully accepted; implement later steps only when requested. Keep the existing customer numbering for later resumption.
+- The user approved the sequence and requested 08.1 implementation. Sequence: 08.1 safe ADMIN-only internal account list/read contract, 08.2 pagination/search, 08.3 employee-account creation, 08.4 status management, 08.5 integration/acceptance. 08.1 through 08.5 and the compact table headings are fully accepted; chapter 08 is closed within its agreed scope; implement later steps only when requested. Keep the existing customer numbering for later resumption.
 - Scope internal lists to employee accounts. Preserve account/employee ID distinctions, existing EMPLOYEE/MANAGER-only creation roles, password rules, session invalidation and last-enabled-ADMIN protection. Role changes, password reset and account archiving require separately defined scope; do not silently introduce them.
 
 ## Angular architecture
@@ -48,4 +48,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, user accepted 08.4 account status management. All six Markdown files reconciled for acceptance. Documentation-only update; no new tests, agent-observed browser check, staging or commit. Previous verification remains in both contexts. Next scope is 08.5 integration/acceptance when requested; further customer development remains deferred.
+Latest review: 2026-12-10, user reported correct manual behavior, accepted 08.5 and approved closing chapter 08 within the agreed internal account scope. All six Markdown files reconciled. Documentation-only acceptance update; no new tests, agent-observed browser check, staging or commit. Previous results remain in both contexts. Agree on the next scope before implementation; customer development remains deferred until requested. Role changes, password reset and additional provisioning are not implied completed features.
