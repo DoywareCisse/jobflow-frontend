@@ -2,15 +2,23 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
+## Project documentation
+
+Read [context.md](context.md) for the current implementation, actual verification results, acceptance status, limitations, and next step. [AGENTS.md](AGENTS.md) defines collaboration and engineering rules. Backend instructions and context are in `../../jobflow-management-api/jobflow/`.
+
+After changes and acceptance, maintain both projects' context and agent files and reconcile affected Markdown documentation. Keep changing test counts in the context files.
+
 ## Development server
 
 To start a local development server, run:
 
 ```bash
-ng serve
+ng serve --proxy-config proxy.conf.json
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+
+Start the backend on port 8080 before exercising API flows. Authentication is held in memory; browser reloads and new tabs require login again. Use the application's RouterLink navigation to retain the current session.
 
 ## Code scaffolding
 
@@ -41,18 +49,26 @@ This will compile your project and store the build artifacts in the `dist/` dire
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
 
 ```bash
-ng test
+npm test -- --watch=false
 ```
 
-## Running end-to-end tests
+## Integration and security verification
 
-For end-to-end (e2e) testing, run:
+`src/app/employee-workflow.integration.spec.ts` tests the real Angular application services and routes with simulated HTTP transport. Backend signed-JWT/PostgreSQL tests verify the server boundary. Neither suite alone is a live browser-to-backend test. The separately performed browser workflow and its scope are recorded in `context.md`.
 
-```bash
-ng e2e
+Milestone 07.6.5 was accepted by the user on 2026-12-10. The next planned step is 07.7.1 server-side pagination; implementation has not started. Current test evidence and commit status remain in `context.md`.
+
+The normal employee list excludes soft-archived rows. A database row count can therefore exceed the visible employee count; an INACTIVE employment status alone does not hide an unarchived employee.
+
+Complete frontend verification also includes:
+
+```powershell
+node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
+node node_modules/typescript/bin/tsc --noEmit -p tsconfig.spec.json
+npm run build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+There is currently no configured `ng e2e` target. Use synthetic data for browser checks; keep confirmation, self-archive protection, session boundaries, and last-ADMIN handling intact. Do not automatically retry writes or infer backend rollback from client cancellation.
 
 ## Additional Resources
 

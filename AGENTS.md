@@ -7,6 +7,7 @@
 - Work in small, understandable steps. Explain the relevant Angular and RxJS concepts, implementation, and test results. Allow the user to review each step before moving to the next one.
 - If the user explicitly authorizes multiple steps or coordinated backend/frontend work, complete that scope without requesting repeated intermediate approval.
 - Keep `context.md` current after every change and after user acceptance. Record the implemented scope, actual validation results, acceptance status, known limitations, and the next small step. Distinguish implemented, automatically verified, and manually accepted work; do not claim unperformed checks or completed lessons.
+- After every implementation step, documentation change, and acceptance, maintain both `context.md` and `AGENTS.md` in both projects. Update the documentation review note below even if durable rules remain unchanged. Review the remaining project Markdown files and update affected README/help instructions. This maintenance is part of the task, not an optional follow-up.
 - For coordinated changes, also update `../../jobflow-management-api/jobflow/context.md` and follow that project's `AGENTS.md`. Keep changing test counts and commit/acceptance status in the context files, not in these durable instructions.
 - Include the context update in the same proposed commit as the accepted implementation. Documentation-only changes do not require rerunning application tests.
 - After acceptance, provide concrete Git commands with an English commit message. Let the user execute them unless explicitly asked to perform the commit. Preserve existing staged and unstaged user changes.
@@ -37,3 +38,7 @@
 - Test DOM interactions and request contracts, including roles, confirmation/cancel, duplicate actions, failures, stale responses, route/session changes, and cleanup. Keep HTTP cleanup exception-safe.
 - If performing a mutation experiment, change one behavior at a time, verify a relevant assertion fails, restore the original code, and finish with regression. A failed mutation run is not the final test result.
 - Provide a small manual acceptance checklist using synthetic data. Do not claim browser acceptance, a commit, a deployment, or migration on the normal database unless observed or explicitly reported by the user.
+
+## Documentation review
+
+Latest review: 2026-12-10, user accepted 07.6.5 Integration & Security. `employee-workflow.integration.spec.ts`, backend signed-JWT/PostgreSQL checks, and the separately observed live ADMIN/anonym browser flow are documented in both context files. All six project Markdown files were reconciled for acceptance. Commits remain for the user to execute; next planned scope is 07.7.1 server-side pagination, not an implicit instruction to implement it. The archive-related difference between database and visible list counts is expected behavior. No application behavior or new test results were introduced by this documentation-only acceptance update.

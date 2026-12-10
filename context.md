@@ -1,12 +1,14 @@
 # JobFlow – Frontend-Kontext für Codex
 
-Stand: 9. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
+Stand: 10. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 ## Aktueller Übergabestand und laufende Pflege
 
 Diese Datei liegt im Frontend-Projekt und ist der laufend gepflegte Projektkontext. Die ursprüngliche Übergabe aus Downloads wurde übernommen; die historische Backend-Anlage bleibt als Hintergrund erhalten. Quellcode und tatsächlich ausgeführte Prüfungen bleiben maßgeblich.
 
 Nach jeder Änderung den Implementierungsstand, die ausgeführten Prüfungen und offene Punkte aktualisieren. Nach der Nutzerabnahme den Abnahmestand ergänzen. Implementiert, automatisiert geprüft und manuell abgenommen getrennt dokumentieren. Bei Dokumentationsänderungen genügt eine inhaltliche Prüfung; keine neuen Testergebnisse behaupten. Keine Secrets oder echten personenbezogenen Daten aufnehmen.
+
+Ergänzter ausdrücklicher Nutzerwunsch: Nach jeder Änderung und Abnahme beide `context.md` und beide `AGENTS.md` pflegen; in den Agentdateien eine kurze Dokumentations-Review-Notiz aktualisieren. Betroffene weitere Markdown-Anleitungen ebenfalls abgleichen. Am 10. Dezember 2026 wurde die Freigabe von 07.6.5 in allen sechs Projekt-Markdown-Dateien nachgeführt: Backend AGENTS/context/HELP und Frontend AGENTS/context/README. README enthält Proxy-Start und tatsächliche Integrationstests statt eines nicht konfigurierten `ng e2e`-Aufrufs. Backend HELP bleibt lokal ignoriert. Reiner Dokumentationsabschluss, keine Anwendungscodeänderung oder erneute Tests.
 
 Auf Nutzerauftrag wurden die Projektanweisungen aktualisiert: bestehende Frontend-`AGENTS.md` um Architektur-, Sitzungs-, ADMIN-/Archivierungs- und Prüfregeln erweitert; Backend-`AGENTS.md` neu angelegt. Beide verankern die Kontextpflege und berücksichtigen ausdrücklich die bereits erteilte Autorisierung für mehrere Schritte oder beide Projekte. Reine Dokumentationsänderung, keine neuen Anwendungstests. Die damalige offene fachliche Abnahme von 07.6.4 wurde inzwischen wie unten dokumentiert bestätigt.
 
@@ -37,7 +39,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-Freigegebenes 07.6.4 einschließlich Backend-ADMIN-Schutz mit Kontextänderungen getrennt in Backend und Frontend committen; Git-Befehle bereitstellen, keine automatischen Commits. Danach 07.6.5 Integration & Security. V19 ist weiterhin Voraussetzung für jede verwendete Anwendungsdatenbank; aus der Nutzerabnahme keine separat beobachtete Migration der normalen Datenbank ableiten.
+Abgenommenes 07.6.5 mit den neuen Tests und gepflegten Markdown-Dateien getrennt in Backend und Frontend committen; Git-Befehle bereitstellen, keine automatischen Commits. Danach 07.7.1 serverseitige Pagination als ersten kleinen Schritt von Pagination & Search. Noch keine Umsetzung von 07.7 begonnen.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -125,7 +127,60 @@ Die folgenden Punkte halten die Entscheidung vor Beginn fest. Die inzwischen imp
 - Neue Tests: 34 Archiv-/ADMIN-Fehlerfälle EA01–EA21 mit Parametrisierungen, plus RT32 für Archivierungserfolg und Listen-Neuladen. Edit insgesamt 152 Tests. Backend 17 Integrationsfälle und 2 echte PostgreSQL-Nebenläufigkeitsfälle. Ein bestehender Backend-Wiederherstellungstest archivierte vorher selbst und wurde auf einen anderen ADMIN-Akteur umgestellt; ursprüngliche fachliche Assertions erhalten.
 - Mutation Frontend: Mitarbeiter-ID irrtümlich mit Konto-ID verglichen. EU14, ET17, EA03 und EA04 scheiterten; Original wiederhergestellt. Mutation Backend: Mindestanzahlprüfung ausgeschaltet; Test erkannte HTTP 200 statt 409. Danach Original wiederhergestellt und vollständige Prüfungen ausgeführt.
 - **Abschlussprüfung Frontend: 414/414 Tests in 19 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend: sauberer Maven-Build (`clean test`, offline), 267/267 Tests in 28 Klassen, keine Fehler/Failures/Skipped, BUILD SUCCESS.** PostgreSQL-Migration und Sperrtests eingeschlossen. Alte generierte Berichte/Klassen wurden vor der finalen Backend-Zählung entfernt. Backend-Kontext ebenfalls gepflegt: ../../jobflow-management-api/jobflow/context.md.
-- **Manuelle Abnahme erfolgreich abgeschlossen und freigegeben:** Nach „Manuelle abnahme läuft perfekt“ bestätigte der Nutzer die ausdrückliche Nachfrage nach vollständigem und erfolgreichem Abschluss mit „ok“. Gilt für 07.6.4 einschließlich Backend-ADMIN-Schutz. Keine separaten Einzelprotokolle, unabhängig beobachteten Browserprüfungen oder Produktionsfreigabe ableiten. Implementierungs-Commits noch ausstehend. Wiederherstellungsoberfläche und endgültiges Löschen gehören nicht zu 07.6.4. Frühere bekannte Grenzen wie fehlende Runtime-DTO-Validierung, globaler Navigationsschutz und optimistische Versionskonflikte bleiben bestehen.
+- **Manuelle Abnahme erfolgreich abgeschlossen und freigegeben:** Nach „Manuelle abnahme läuft perfekt“ bestätigte der Nutzer die ausdrückliche Nachfrage nach vollständigem und erfolgreichem Abschluss mit „ok“. Gilt für 07.6.4 einschließlich Backend-ADMIN-Schutz. Keine separaten Einzelprotokolle, unabhängig beobachteten Browserprüfungen oder Produktionsfreigabe für diesen historischen Schritt ableiten. Implementierungs-Commits bestätigt: Backend `be1ca14`, Frontend `4a7e80e`. Wiederherstellungsoberfläche und endgültiges Löschen gehören nicht zu 07.6.4. Frühere bekannte Grenzen wie fehlende Runtime-DTO-Validierung, globaler Navigationsschutz und optimistische Versionskonflikte bleiben bestehen.
+
+### 07.6.5 – Integration & Security: geprüft und am 10. Dezember 2026 abgenommen
+
+- Nutzerauftrag: Integration und Security durchführen. Zu Beginn beide Arbeitsbäume sauber. 07.6.4-Commits bestätigt: Backend `be1ca14`, Frontend `4a7e80e`. Baseline Frontend 414/414; Backend-Baseline erfolgreich.
+- Vorhandene Tests und Sicherheitsgrenzen abgeglichen. Konkrete Lücke: Routingtests mockten bislang den EmployeeService, viele Komponententests den AuthService. Neue `src/app/employee-workflow.integration.spec.ts` integriert echte App, Router, AuthService, Interceptor und EmployeeService; nur HTTP-Transport wird durch HttpTestingController simuliert.
+- 15 neue Frontend-Fälle IW01–IW08 mit Parametrisierungen: Login über echtes Formular bis /me, Anlegen/Listendarstellung/PUT/erneutes Laden/Statuswechsel/Archivierung, Authorization-Header aller Requests, Basisdaten und Routenrechte für MANAGER/EMPLOYEE, anonyme Routen, PUT/PATCH/DELETE je 401 und 403, Selbst-Telefonwechsel, letzter-ADMIN-409 und Selbstarchivierungs-UI, Logout mit laufendem PUT und folgende EMPLOYEE-Sitzung.
+- 7 neue PostgreSQL-Backendfälle in EmployeeWorkflowSecurityIntegrationTest: tatsächlicher Passwort-Login, signierte JWTs und Filterkette, vollständiger Mitarbeiter-Lebenszyklus, Rollenmatrix für gültige direkte Requests, keine Nebenwirkungen bei Ablehnung, anonyme Requests und echter letzter-ADMIN-Zugang nach 409/403. CUSTOMER-Matrix nutzt einen signierten Token; echter Kunden-Rechnungslogin bleibt durch bestehende Tests abgedeckt.
+- Token-Widerruf nach Telefon-, Beschäftigungsstatus- und Archivierungsänderungen geprüft. Reaktivierung macht alte JWTs nicht gültig. Archivierte Mitarbeiter bleiben in der Datenbank und verschwinden aus normalen Details, Listen und Suche. Wiederholtes DELETE erzeugt keine weitere Session-Version-Erhöhung.
+- Mutationsexperiment: Interceptor 401 zu 403 vertauscht; alle sechs neuen IW04/IW05-Fälle scheiterten fachlich an falschem Logout-/Sitzungsverhalten. Original wiederhergestellt. Keine dauerhafte Produktionscodeänderung erforderlich für die geprüften Szenarien.
+- **Abschlussläufe: Frontend 429/429 Tests in 20 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend 274/274 Tests in 29 Klassen, 0 Fehler/Failures/Skipped, BUILD SUCCESS.** Backend-Bericht target/integration-security-final.log. Testanzahlen sind keine Coverage-Angabe.
+
+#### Prüfmatrix 07.6.5
+
+| Bereich | Erwartetes Ergebnis | Nachweis / aktuelles Ergebnis |
+|---|---|---|
+| Login und /me | Vollständig authentifiziert erst nach Identitätsabfrage; JWT nur an API | IW01, bestehende ST/Auth-Tests; erfolgreich |
+| ADMIN-Lebenszyklus | Anlegen → Liste → Edit → PUT → Status → Archivierung → frische Liste | IW01 plus Backend-Lebenszyklus mit PostgreSQL; erfolgreich |
+| MANAGER / EMPLOYEE | Basisdaten lesbar, keine administrativen Details/Schreibrechte | IW02, bestehende Routing-/Listentests, neue Backend-Rollenmatrix; erfolgreich |
+| CUSTOMER / ACCOUNTING / anonym | Keine Mitarbeiterverwaltung bzw. keine geschützten administrativen Zugriffe | Bestehende Routen plus neue direkte Backend-Matrix, IW03; erfolgreich |
+| HTTP 401 bei PUT/PATCH/DELETE | Sitzung löschen, Edit verlassen, Login anzeigen | IW04 mit echtem Interceptor/Root-App; alle drei erfolgreich |
+| HTTP 403 bei PUT/PATCH/DELETE | Sitzung erhalten und Fehler zeigen | IW05; alle drei erfolgreich |
+| Alter JWT | Nach Telefon-/Status-/Archivierungsänderung ungültig; keine Wiederbelebung durch Reaktivierung | Neuer Backend-Lebenszyklus, bestehende JWT-Tests; erfolgreich |
+| Logout und Identitätswechsel | Laufende Requests abbrechen, keine alten Details/Entwürfe/Antworten in neuer Bearbeitung | IW08 plus bestehende EE/EU/ET/EA/ST-Sitzungstests; erfolgreich innerhalb dieser Szenarien |
+| Selbstarchivierung / letzter ADMIN | 403 bzw. 409, abgelehnte Änderung lässt Zugang intakt | IW07, neuer tatsächlicher ADMIN-Login, bestehende Guard-/PostgreSQL-Sperrtests; erfolgreich |
+| Offene/laufende Aufträge | Archivierung 409 ohne Nebenwirkungen | Bestehende CustomerLifecycleIntegrationTest-Fälle OPEN/IN_PROGRESS; erfolgreich im Gesamtlauf |
+| Fehler / unklarer Speicherstand | Keine automatische Schreibwiederholung; Entwurf erhalten, Serverstand prüfen | Bestehende EC/EE/EU/ET/EA-Fälle für 0/400/404/409/500; erfolgreich |
+| Tatsächlicher Browser + laufendes Backend | Reale Bedienung vom Anlegen bis Archivieren und Logout bestätigen | B01–B11 unten mit lokal laufender Anwendung erfolgreich; andere Rollen/Fehlerszenarien separat automatisiert |
+
+#### Live-Browser und Abschlussgrenzen
+
+- Nutzer startete die Anwendung auf Port 4200, meldete sich im In-App-Browser selbst an und gab mit „du kannst die kontrolle übernehmen“ zurück. Keine Zugangsdaten angefordert, aus Konfiguration ausgelesen oder im Chat erfasst. Nachfolgende Schritte wurden durch die sichtbare echte UI beobachtet; kein injizierter HTTP-Mock in diesem Browserlauf.
+
+| Browserfall | Aktion und beobachtetes Ergebnis |
+|---|---|
+| B01 Sitzung / Navigation | Angemeldete ADMIN-Sitzung auf Dashboard, Wechsel über Mitarbeiter-Link; administrative Liste mit 5 Mitarbeitern geladen. |
+| B02 Create-Validierung | Leeres Anlageformular abgesendet: Pflichtfeldfehler sichtbar, Seite bleibt im Formular. Kein Mitarbeiter angelegt. |
+| B03 Anlegen / Liste | Ausschließlich synthetisch: „Integration SecurityTest“ mit Testtelefon und Berufsbezeichnung angelegt. Erfolg mit ID 7 und Hinweis „kein Benutzerkonto“. Zurück zur Liste: 6 Mitarbeiter, Datensatz und Bearbeiten-Link sichtbar. |
+| B04 Edit / Vorbelegung | Bearbeiten-Link für ID 7 öffnet dynamische Route; Name, leere optionale E-Mail und Berufsbezeichnung korrekt vorbelegt. |
+| B05 Ungültiger Entwurf / Sperren | Vorname auf Leerzeichen gesetzt und Speichern geklickt: Feldfehler sichtbar; Status- und Archivierungsbuttons nachweislich deaktiviert. |
+| B06 PUT / erneutes Laden | Vorname korrigiert, Berufsbezeichnung mit Rand-Leerzeichen auf „Browser checked 07.6.5“ geändert und gespeichert. Erfolgspanel, Liste und erneut geöffnetes Edit zeigen den getrimmten gespeicherten Wert. |
+| B07 Status abbrechen | „Auf Inaktiv setzen“ öffnet Bestätigung mit Name/Zielstatus; Profilinputs, PUT und Archivierung gesperrt. „Zurück“ schließt Bestätigung, Status bleibt Aktiv und Eingaben wieder verfügbar. |
+| B08 Status bestätigen | Erneut bestätigt: nach Nachladen Inaktiv sichtbar. Danach „Auf Aktiv setzen“ bestätigt: Aktiv sichtbar. ADMIN-Sitzung bleibt bestehen. |
+| B09 Archiv abbrechen | Bestätigung zeigt synthetischen Namen und ID; übrige Schreibaktionen gesperrt. „Zurück“ erhält Profil und Status unverändert. |
+| B10 Archiv bestätigen / Liste | Erneut geöffnet und bestätigt: Erfolg „Mitarbeiter erfolgreich archiviert“. Über Link zur Liste: wieder 5 Mitarbeiter; Bearbeiten-Link des synthetischen Mitarbeiters nicht mehr vorhanden. |
+| B11 Selbstschutz / Logout / anonym | Eigenes ADMIN-Profil ausschließlich gelesen: Hinweis gegen Selbstarchivierung, kein Archivierungsbutton. Abmelden führt zur Loginseite ohne geschützte Ansicht; danach direkter Aufruf der bekannten Edit-URL führt wieder zum Login. |
+
+- Testdatenabschluss: Nur der eigens angelegte synthetische Mitarbeiter ID 7 wurde verändert und zum Schluss soft-archiviert. Sein Datensatz bleibt bewusst im Archiv; kein Konto für ihn angelegt, keine echten/bestehenden Mitarbeiterprofile verändert. Browser zum Ende abgemeldet. Keine physische Datenbereinigung durchgeführt.
+- Live nicht wiederholt: MANAGER-/EMPLOYEE-Anmeldung, JWT-Manipulation, Selbstdeaktivierung des ADMIN, parallele Änderungen und Netzausfall. Dafür gelten die dokumentierten erfolgreichen automatisierten Prüfungen, nicht erfundene Browserergebnisse.
+- Liste zeigt weiterhin nur erste Seite 0/20. Bei vollem Testbestand kann ein neuer Mitarbeiter dort fehlen; Pagination/Suche folgt 07.7. Für die Browserabnahme einen passenden synthetischen Datensatz auf der ersten Seite verwenden oder diese Grenze ausdrücklich protokollieren. Backend-Lebenszyklustest berücksichtigt echte serverseitige Pagination.
+- Automatisierte Angular-HTTP-Tests und MockMvc/PostgreSQL prüfen zwei Integrationsgrenzen. Der zusätzliche Live-ADMIN-/Anonym-Lauf B01–B11 bestätigt den tatsächlichen Browserablauf mit laufendem Backend. Die bisherige Nutzerabnahme 07.6.4 bleibt getrennte historische Evidenz. Keine unabhängig beobachtete Migration der normalen Datenbank oder Produktionsfreigabe ableiten.
+- Weitere bekannte Grenzen bleiben bestehen: keine Runtime-DTO-Validierung, kein globaler Unsaved-Changes-/Navigationsschutz, kein optimistischer Schutz gegen parallele Profilbearbeitung. Kein genereller Penetrationstest oder Nachweis allgemeiner Fehlerfreiheit.
+- **Nutzerfreigabe am 10. Dezember 2026:** „ok wir können 07.6.5 abschließen“. Damit sind automatisierte Prüfungen und dokumentierter Live-Browserumfang abgenommen. Commits dieses Prüfschritts noch ausstehend. Keine neuen Fehler in den geprüften Szenarien festgestellt; kein allgemeiner Sicherheitsnachweis darüber hinaus. Seit den erfolgreichen Regressionen nur Browseraktionen und Dokumentation, keine weiteren Codeänderungen; keine erneute Regression erforderlich.
+- Rückfrage zu 7 gespeicherten und 5 sichtbaren Mitarbeitern durch Soft Archive erklärt und vom Nutzer bestätigt. Kein Anzeige-Fix erforderlich: `archived_at IS NULL` entscheidet die normale Sichtbarkeit; INACTIVE allein blendet einen nicht archivierten Mitarbeiter nicht aus.
 
 Die restlichen Abschnitte bewahren den bisherigen Projektkontext. Angaben zum alten Teststand oder zu damals noch fehlendem lokalen Quellcode sind historische Übergabeinformationen; für den aktuellen Fortschritt gelten die obigen Einträge.
 
@@ -135,7 +190,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 07.6.1 bis 07.6.4 einschließlich Backend-ADMIN-Schutz umgesetzt, automatisiert geprüft und vom Nutzer abgenommen.** Frontend 414/414 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 267/267 Tests im sauberen Maven-Build erfolgreich. Implementierungs-Commits von 07.6.4 noch ausstehend. Backend benötigt V19. Anschließend 07.6.5 Integration & Security.
+**Aktueller Stand: 07.6.1 bis 07.6.5 umgesetzt, geprüft und vom Nutzer abgenommen.** Frontend 429/429 Tests, beide TypeScript-Prüfungen und Build erfolgreich; Backend 274/274 Tests erfolgreich. Commits von 07.6.5 noch ausstehend. Backend benötigt V19. Nächster kleiner Umsetzungsschritt: 07.7.1 Pagination; noch nicht begonnen.
 
 ### Verbindliche Arbeitsweise für Codex
 
