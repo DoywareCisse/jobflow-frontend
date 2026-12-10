@@ -2,6 +2,7 @@
   <header class="page-header">
     <div><h1>Kontenverwaltung</h1><p>Interne Mitarbeiterkonten</p></div>
     @if (canViewAccounts()) {
+      <a class="create-account-link" routerLink="/accounts/create">+ Mitarbeiterkonto anlegen</a>
       <button type="button" class="refresh-button" [disabled]="loading()" (click)="loadAccounts()">Aktualisieren</button>
     }
   </header>
@@ -36,13 +37,13 @@
       <div class="table-wrapper" role="region" aria-label="Interne Kontenübersicht" tabindex="0">
         <table>
           <caption class="sr-only">Interne Mitarbeiterkonten</caption>
-          <thead><tr><th scope="col">Konto-ID</th><th scope="col">Mitarbeiter-ID</th><th scope="col">Mitarbeiter</th>
-            <th scope="col">Login-Telefon</th><th scope="col">Rolle</th><th scope="col">Kontostatus</th>
-            <th scope="col">Beschäftigung</th><th scope="col">Mitarbeiter archiviert</th><th scope="col">Login möglich</th></tr></thead>
+          <thead><tr><th scope="col" title="Konto-ID" aria-label="Konto-ID">Konto-ID</th><th scope="col" title="Mitarbeitername" aria-label="Mitarbeitername">Mitarbeiter</th>
+            <th scope="col" title="Login-Telefon" aria-label="Login-Telefon">Login-Tel.</th><th scope="col" title="Rolle" aria-label="Rolle">Rolle</th><th scope="col" title="Kontostatus" aria-label="Kontostatus">Konto</th>
+            <th scope="col" title="Beschäftigungsstatus" aria-label="Beschäftigungsstatus">Beschäft.</th><th scope="col" title="Mitarbeiter archiviert" aria-label="Mitarbeiter archiviert">MA archiv.</th><th scope="col" title="Login möglich" aria-label="Login möglich">Login</th></tr></thead>
           <tbody>
             @for (account of accounts(); track account.id) {
-              <tr><td>{{ account.id }}</td><td>{{ account.employeeId ?? '—' }}</td>
-                <td>{{ account.employeeFirstName ?? '—' }} {{ account.employeeLastName ?? '' }}</td>
+              <tr><td>{{ account.id }}</td>
+                <td [attr.title]="account.employeeId === null ? null : 'Mitarbeiter-ID: ' + account.employeeId">{{ account.employeeFirstName ?? '—' }} {{ account.employeeLastName ?? '' }}</td>
                 <td>{{ account.loginPhone }}</td><td>{{ account.role }}</td><td>{{ account.accountStatus }}</td>
                 <td>{{ account.employmentStatus === 'ACTIVE' ? 'Aktiv' : account.employmentStatus === 'INACTIVE' ? 'Inaktiv' : '—' }}</td>
                 <td>{{ account.employeeArchived ? 'Ja' : 'Nein' }}</td><td>{{ account.loginEnabled ? 'Ja' : 'Nein' }}</td></tr>

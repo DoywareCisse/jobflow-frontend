@@ -127,3 +127,15 @@ Restart the backend: GET `/api/accounts/employees` now accepts optional `q` with
 Search waits 300 ms and immediately cancels obsolete work. New queries or page sizes reset page to 0; refresh/retry retain the filter. Sizes are 5/10/20/50/100. Back/forward restores q/page/size from the URL (zero-based page, one-based display). Invalid/duplicate values and unavailable pages are corrected with replacement history; defaults are omitted and unrelated parameters/fragments retained. The single-line, horizontally scrollable table remains intact.
 
 The user confirmed correct manual behavior and accepted 08.2 on 2026-12-10. Acceptance covered search, size/page changes, history, missing terms, clearing and refresh within the logged-in app. Authentication remains memory-only, no login return-URL feature. This step adds no account mutation controls; creation follows in 08.3 when requested. Both contexts record actual verification evidence.
+
+## Create an employee account – 08.3
+
+Restart the backend, sign in as ADMIN and use **Konten → Mitarbeiterkonto anlegen** (`/accounts/create`). The new paginated GET `/api/accounts/employees/candidates` selects active, non-archived employees without any existing account, including archived accounts. Candidate pages contain at most 20 options; page changes/refresh clear the draft. Empty selection is valid when no employee qualifies.
+
+The form posts only employeeId, EMPLOYEE/MANAGER role and the unchanged password to existing POST `/api/accounts/employees`. Login phone comes from the employee profile. Password: nonblank, 8–64 UTF-16 units, at most 72 UTF-8 bytes, exact confirmation. It is never trimmed and confirmation is not sent. Password fields clear immediately after submission and must be re-entered after failure. No automatic write retry. On uncertain errors check the list before creating again; cancellation does not imply server rollback.
+
+After confirmed success, use the list link to load fresh data. Session changes and destroy clear drafts/cancel requests; old results are ignored. Creation remains ADMIN-only and cannot create ADMIN/ACCOUNTING/CUSTOMER accounts. No password reset, role change, status editing or archive feature was added. The user confirmed successful creation and accepted 08.3 on 2026-12-10. Use a synthetic employee without an account for further checks and never share credentials in chat. Both contexts contain actual test evidence. Customer work remains deferred.
+
+## Compact list headings
+
+Account headings: Konto-ID, Mitarbeiter, Login-Tel., Rolle, Konto, Beschäft., MA archiv., Login. Employee ID is retained in the DTO/name tooltip, not a separate account-list column. Employee headings use Tel., Pos. and Aktion alongside the remaining labels. Full header meanings remain available through title and aria-label. Values and authorization are unchanged; horizontal scrolling remains available. The user confirmed both tables and account creation and accepted 08.3 on 2026-12-10.

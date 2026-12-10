@@ -13,3 +13,11 @@ export interface AccountResponse {
   employeeArchived: boolean;
   loginEnabled: boolean;
 }
+
+export interface AccountCandidate { id: number; firstName: string; lastName: string; phone: string; }
+export interface AccountCreateRequest { employeeId: number; role: 'EMPLOYEE' | 'MANAGER'; password: string; }
+export interface AccountCreatedResponse {
+  id: number; loginPhone: string; role: 'EMPLOYEE' | 'MANAGER'; accountType: 'EMPLOYEE';
+  accountStatus: 'ACTIVE'; employeeId: number; employeeFirstName: string; employeeLastName: string;
+  customerId: null; customerFirstName: null; customerLastName: null;
+}

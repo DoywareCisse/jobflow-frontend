@@ -43,4 +43,15 @@ describe('AccountService', () => {
     expect(request.request.urlWithParams).toContain('A%26B%2B%25_');
     request.flush({ data: createAccountPage([]) });
   });
+
+  it('should read paginated account candidates from the dedicated endpoint', () => {
+    service.candidates(1,20).subscribe();
+    const request=http.expectOne('/api/accounts/employees/candidates?page=1&size=20'); expect(request.request.method).toBe('GET');
+    request.flush({ data:createAccountPage([]) });
+  });
+  it('should post only employeeId role and the unchanged password', () => {
+    const body={ employeeId:81,role:'MANAGER' as const,password:' 12345678 ' };
+    service.create(body).subscribe(); const request=http.expectOne('/api/accounts/employees');
+    expect(request.request.method).toBe('POST'); expect(request.request.body).toEqual(body); request.flush({data:{}});
+  });
 });

@@ -38,9 +38,11 @@ describe('AccountList', () => {
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_ACCOUNT.loginPhone);
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_ACCOUNT.role);
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_ACCOUNT.accountStatus);
-    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['Konto-ID', 'Mitarbeiter-ID', 'Mitarbeiter', 'Login-Telefon', 'Rolle', 'Kontostatus', 'Beschäftigung', 'Mitarbeiter archiviert', 'Login möglich']);
+    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['Konto-ID', 'Mitarbeiter', 'Login-Tel.', 'Rolle', 'Konto', 'Beschäft.', 'MA archiv.', 'Login']);
+    expect(Array.from(root().querySelectorAll('th'), th => th.getAttribute('aria-label'))).toEqual([
+      'Konto-ID', 'Mitarbeitername', 'Login-Telefon', 'Rolle', 'Kontostatus', 'Beschäftigungsstatus', 'Mitarbeiter archiviert', 'Login möglich']);
     expect(root().querySelector('form')).toBeNull();
-    expect(root().querySelector('a')).toBeNull();
+    expect(root().querySelector('.create-account-link')!.getAttribute('href')).toBe('/accounts/create');
     http.expectNone(req => req.url === '/api/accounts/employees');
   });
   it.each<UserRole | null>(['MANAGER', 'EMPLOYEE', 'ACCOUNTING', 'CUSTOMER', null])('should deny the list and handler without requests for %s', role => {
@@ -61,7 +63,7 @@ describe('AccountList', () => {
   });
   it('should show placeholders and accurately disclose the first page and total count', () => {
     render(); request().flush({ data: createAccountPage([{ ...TEST_ACCOUNT, employeeId: null, employeeFirstName: null, employeeLastName: null, employmentStatus: null }], 45) }); render();
-    expect(root().querySelector('tbody')!.textContent!.match(/—/g)?.length).toBe(3);
+    expect(root().querySelector('tbody')!.textContent!.match(/—/g)?.length).toBe(2);
     expect(root().querySelector('.account-count')!.textContent).toContain('45');
     expect(root().querySelector('footer')!.textContent).toContain('1 von 45 Konten');
     expect(root().querySelector('footer')!.textContent).toContain('Seite 1 von 3');
@@ -132,18 +134,18 @@ describe('AccountList', () => {
     }]) }); render();
     const cells = root().querySelectorAll('tbody td');
     expect(cells[0].textContent).toBe('101');
-    expect(cells[1].textContent).toBe('81');
-    expect(cells[5].textContent).toBe(accountStatus);
-    expect(cells[6].textContent).toBe('Inaktiv');
-    expect(cells[8].textContent).toBe('Nein');
+    expect(cells[1].getAttribute('title')).toBe('Mitarbeiter-ID: 81');
+    expect(cells[4].textContent).toBe(accountStatus);
+    expect(cells[5].textContent).toBe('Inaktiv');
+    expect(cells[7].textContent).toBe('Nein');
   });
   it.each([true, false])('should display owner archive state %s without hiding the account', employeeArchived => {
     render(); request().flush({ data: createAccountPage([{
       ...TEST_ACCOUNT, employeeArchived, loginEnabled: !employeeArchived
     }]) }); render();
     const cells = root().querySelectorAll('tbody td');
-    expect(cells[7].textContent).toBe(employeeArchived ? 'Ja' : 'Nein');
-    expect(cells[8].textContent).toBe(employeeArchived ? 'Nein' : 'Ja');
+    expect(cells[6].textContent).toBe(employeeArchived ? 'Ja' : 'Nein');
+    expect(cells[7].textContent).toBe(employeeArchived ? 'Nein' : 'Ja');
   });
 
   it('should reject invalid paging actions without requests or navigation', () => {

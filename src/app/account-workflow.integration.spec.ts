@@ -59,14 +59,14 @@ describe('Account list workflow integration', () => {
     request.flush({ data: createAccountPage([TEST_ACCOUNT]) }); render();
     expect(root().querySelector('app-account-list tbody')!.textContent).toContain('Awa Fall');
     expect(root().querySelector('app-account-list form')).toBeNull();
-    expect(root().querySelector('app-account-list a')).toBeNull();
+    expect(root().querySelector('.create-account-link')!.getAttribute('href')).toBe('/accounts/create');
     expect(root().querySelector('nav a[href="/accounts"]')!.getAttribute('aria-current')).toBe('page');
     http.expectNone(req => req.url.includes('/accounts'));
   });
   it.each<UserRole>(['MANAGER', 'EMPLOYEE', 'ACCOUNTING', 'CUSTOMER'])('should hide navigation and reject account list navigation for %s before HTTP', async role => {
     await login(role);
     expect(root().querySelector('nav a[href="/accounts"]')).toBeNull();
-    await open('/accounts');
+    await open('/accounts/create');
     expect(router.url).toBe('/dashboard');
     expect(root().querySelector('app-account-list')).toBeNull();
     http.expectNone(req => req.url.includes('/accounts'));
@@ -195,5 +195,47 @@ describe('Account list workflow integration', () => {
     api('/api/accounts/employees').flush({}, { status, statusText: 'Denied' }); await settle();
     expect(auth.isAuthenticated()).toBe(status === 403);
     expect(router.url).toBe(status === 401 ? '/login' : '/accounts?q=Fall&page=1&size=5');
+  });
+
+  function field(id: string, value: string): void {
+    const input = root().querySelector<HTMLInputElement>(`#${id}`)!;
+    input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); render();
+  }
+  function select(id: string, value: string): void {
+    const input = root().querySelector<HTMLSelectElement>(`#${id}`)!;
+    input.value = value; input.dispatchEvent(new Event('change', { bubbles: true })); render();
+  }
+  async function openCreation(): Promise<void> {
+    await open('/accounts'); api('/api/accounts/employees').flush({ data: createAccountPage([]) }); render();
+    root().querySelector<HTMLAnchorElement>('.create-account-link')!.click(); await settle();
+    const candidates = api('/api/accounts/employees/candidates');
+    candidates.flush({ data: { ...createAccountPage([]), content: [{ id: 81, firstName: 'Awa', lastName: 'Fall', phone: TEST_ACCOUNT.loginPhone }], numberOfElements: 1, totalElements: 1, totalPages: 1, empty: false } }); render();
+    const option = root().querySelector<HTMLSelectElement>('#employeeId')!.options[1].value;
+    select('employeeId', option);
+  }
+  it.each(['EMPLOYEE','MANAGER'] as const)('should create a %s account through the actual form and return to a fresh list', async role => {
+    await login('ADMIN'); await openCreation(); expect(router.url).toBe('/accounts/create');
+    select('role',role); field('password','CreateFixture123!'); field('confirmation','CreateFixture123!');
+    root().querySelector('app-account-create form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); render();
+    const create = api('/api/accounts/employees'); expect(create.request.method).toBe('POST');
+    expect(create.request.body).toEqual({ employeeId: 81, role, password: 'CreateFixture123!' });
+    expect(root().querySelector<HTMLInputElement>('#password')!.value).toBe('');
+    create.flush({ data: { id: 101, employeeId: 81, role, loginPhone: TEST_ACCOUNT.loginPhone, accountType:'EMPLOYEE', accountStatus:'ACTIVE' } }); render();
+    expect(root().querySelector('.success-panel')).not.toBeNull();
+    root().querySelector<HTMLAnchorElement>('app-account-create a[href="/accounts"]')!.click(); await settle();
+    const list = api('/api/accounts/employees'); list.flush({ data: createAccountPage([{ ...TEST_ACCOUNT, role }]) }); render();
+    expect(root().querySelector('tbody')!.textContent).toContain(role); expect(auth.isAuthenticated()).toBe(true);
+  });
+  it.each([401,403])('should preserve existing session semantics on create HTTP %s and clear passwords', async status => {
+    await login('ADMIN'); await openCreation(); field('password','CreateFixture123!'); field('confirmation','CreateFixture123!');
+    root().querySelector('app-account-create form')!.dispatchEvent(new Event('submit', { bubbles:true,cancelable:true })); render();
+    api('/api/accounts/employees').flush({}, { status,statusText:'Denied' }); await settle();
+    expect(auth.isAuthenticated()).toBe(status===403);
+    if(status===401) expect(router.url).toBe('/login');
+    else { expect(root().querySelector<HTMLInputElement>('#password')!.value).toBe(''); expect(root().querySelector('.create-error')).not.toBeNull(); }
+    http.expectNone(req=>req.url.includes('/accounts/'));
+  });
+  it('should reject anonymous account creation navigation before loading candidates', async () => {
+    await open('/accounts/create'); expect(router.url).toBe('/login'); http.expectNone(()=>true);
   });
 });

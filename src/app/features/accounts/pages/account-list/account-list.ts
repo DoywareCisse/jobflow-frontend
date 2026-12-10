@@ -7,7 +7,7 @@ import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-poli
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
 import { PageResponse } from '../../../../shared/models/page-response';
 import { AccountResponse } from '../../models/account.models';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ACCOUNT_PAGE_SIZES, AccountListQuery, accountListQueryParams, hasCanonicalAccountListQuery, parseAccountListQuery, sameAccountListQuery } from './account-list-query';
 import { AccountService } from '../../services/account.service';
 
@@ -20,6 +20,7 @@ type AccountListState =
 
 @Component({
   selector: 'app-account-list',
+  imports: [RouterLink],
   templateUrl: './account-list.html',
   styleUrl: './account-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

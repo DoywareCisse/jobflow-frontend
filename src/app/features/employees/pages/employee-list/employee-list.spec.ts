@@ -238,7 +238,7 @@ describe('EmployeeList', () => {
       render();
 
       expect(element().querySelector('.edit-link')).toBeNull();
-      expect(headers()).not.toContain('Aktionen');
+      expect(headers()).not.toContain('Aktion');
     }
   );
 
@@ -440,14 +440,14 @@ describe('EmployeeList', () => {
 
       'Name',
 
-      'Telefon',
+      'Tel.',
 
       'E-Mail',
 
-      'Position',
+      'Pos.',
 
       'Status',
-      'Aktionen'
+      'Aktion'
     ]);
   });
 
@@ -461,7 +461,7 @@ describe('EmployeeList', () => {
     expect(headers()).toEqual([
       'ID',
       'Name',
-      'Telefon'
+      'Tel.'
     ]);
   });
 
@@ -475,7 +475,7 @@ describe('EmployeeList', () => {
     expect(headers()).toEqual([
       'ID',
       'Name',
-      'Telefon'
+      'Tel.'
     ]);
   });
 

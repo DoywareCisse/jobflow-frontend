@@ -1,0 +1,41 @@
+<section [attr.aria-busy]="loading() || submitting()">
+  <header><h1>Mitarbeiterkonto anlegen</h1><a routerLink="/accounts">Zur Kontenliste</a></header>
+  @if (!allowed()) { <p role="alert">Keine Berechtigung.</p> }
+  @else if (created(); as account) {
+    <div class="success-panel" role="status"><h2>Konto angelegt</h2><p>Konto-ID {{ account.id }} · {{ account.loginPhone }} · {{ account.role }}</p></div>
+  } @else {
+    <p>Wähle einen aktiven Mitarbeiter ohne Konto. Die Login-Telefonnummer wird aus dessen Profil übernommen.</p>
+    <button type="button" class="reload-candidates" [disabled]="loading() || submitting()" (click)="loadCandidates()">Auswahl aktualisieren</button>
+    @if (loading()) { <p role="status">Mitarbeiter werden geladen …</p> }
+    @if (loadingError(); as message) { <p role="alert">{{ message }}</p> }
+    @if (page(); as candidates) {
+      @if (candidates.empty) { <p class="empty-state" role="status">Keine aktiven Mitarbeiter ohne Konto vorhanden.</p> }
+      @else {
+        <p>{{ candidates.totalElements }} Mitarbeiter verfügbar · Seite {{ candidates.number + 1 }} von {{ candidates.totalPages }}</p>
+        <nav aria-label="Mitarbeiterauswahl">
+          <button type="button" class="previous-candidates" [disabled]="candidates.first || submitting()" (click)="loadCandidates(candidates.number - 1)">Zurück</button>
+          <button type="button" class="next-candidates" [disabled]="candidates.last || submitting()" (click)="loadCandidates(candidates.number + 1)">Weiter</button>
+        </nav>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <label for="employeeId">Mitarbeiter</label>
+          <select id="employeeId" formControlName="employeeId" [attr.aria-invalid]="form.controls.employeeId.touched && form.controls.employeeId.invalid">
+            <option [ngValue]="null">Bitte auswählen</option>
+            @for (employee of candidates.content; track employee.id) {
+              <option [ngValue]="employee.id">{{ employee.firstName }} {{ employee.lastName }} · {{ employee.phone }} · ID {{ employee.id }}</option>
+            }
+          </select>
+          @if (form.controls.employeeId.touched && form.controls.employeeId.invalid) { <p role="alert">Bitte einen Mitarbeiter auswählen.</p> }
+          <label for="role">Rolle</label><select id="role" formControlName="role"><option value="EMPLOYEE">EMPLOYEE</option><option value="MANAGER">MANAGER</option></select>
+          <label for="password">Passwort</label><input id="password" type="password" autocomplete="new-password" formControlName="password" aria-describedby="password-rules" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+          <p>Nach dem Absenden werden die Passwortfelder geleert. Bei einem Fehler bitte erneut eingeben.</p>
+          <p id="password-rules">8–64 Zeichen, maximal 72 UTF-8-Bytes. Das Passwort wird nicht gekürzt oder getrimmt.</p>
+          @if (form.controls.password.touched && form.controls.password.invalid) { <p role="alert">Bitte die Passwortregeln beachten.</p> }
+          <label for="confirmation">Passwort wiederholen</label><input id="confirmation" type="password" autocomplete="new-password" formControlName="confirmation" [attr.aria-invalid]="form.controls.confirmation.touched && (form.controls.confirmation.invalid || form.hasError('mismatch'))" />
+          @if (form.controls.confirmation.touched && (form.controls.confirmation.invalid || form.hasError('mismatch'))) { <p role="alert">Die Passwörter müssen übereinstimmen.</p> }
+          <button type="submit" [disabled]="form.invalid || form.disabled || submitting()">{{ submitting() ? 'Konto wird angelegt …' : 'Konto anlegen' }}</button>
+        </form>
+      }
+    }
+    @if (error(); as message) { <p class="create-error" role="alert">{{ message }}</p> }
+  }
+</section>

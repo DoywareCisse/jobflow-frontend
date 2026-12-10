@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { ApiResponse } from '../../../shared/models/api-response';
 import { PageResponse } from '../../../shared/models/page-response';
-import { AccountResponse } from '../models/account.models';
+import { AccountResponse, AccountCandidate, AccountCreateRequest, AccountCreatedResponse } from '../models/account.models';
 
 @Injectable({ providedIn: 'root' })
 export class AccountService {
@@ -13,6 +13,17 @@ export class AccountService {
     let params = new HttpParams().set('page', page).set('size', size);
     if (query.trim()) params = params.set('q', query.trim());
     return this.http.get<ApiResponse<PageResponse<AccountResponse>>>('/api/accounts/employees', { params })
+      .pipe(map(response => response.data));
+  }
+
+  candidates(page = 0, size = 20): Observable<PageResponse<AccountCandidate>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<ApiResponse<PageResponse<AccountCandidate>>>('/api/accounts/employees/candidates', { params })
+      .pipe(map(response => response.data));
+  }
+
+  create(request: AccountCreateRequest): Observable<AccountCreatedResponse> {
+    return this.http.post<ApiResponse<AccountCreatedResponse>>('/api/accounts/employees', request)
       .pipe(map(response => response.data));
   }
 }

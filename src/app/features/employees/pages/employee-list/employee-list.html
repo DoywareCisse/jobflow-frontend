@@ -169,24 +169,24 @@
 
             <tr>
 
-              <th scope="col">ID</th>
+              <th scope="col" title="Mitarbeiter-ID" aria-label="Mitarbeiter-ID">ID</th>
 
-              <th scope="col">Name</th>
+              <th scope="col" title="Mitarbeitername" aria-label="Mitarbeitername">Name</th>
 
-              <th scope="col">Telefon</th>
+              <th scope="col" title="Telefon" aria-label="Telefon">Tel.</th>
 
               @if (canViewDetails()) {
 
-                <th scope="col">E-Mail</th>
+                <th scope="col" title="E-Mail" aria-label="E-Mail">E-Mail</th>
 
-                <th scope="col">Position</th>
+                <th scope="col" title="Position" aria-label="Position">Pos.</th>
 
-                <th scope="col">Status</th>
+                <th scope="col" title="Beschäftigungsstatus" aria-label="Beschäftigungsstatus">Status</th>
 
               }
 
               @if (canEditEmployee()) {
-                <th scope="col">Aktionen</th>
+                <th scope="col" title="Aktionen" aria-label="Aktionen">Aktion</th>
               }
 
             </tr>

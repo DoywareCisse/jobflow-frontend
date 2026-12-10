@@ -438,8 +438,8 @@ describe('Employee workflow integration', () => {
         expect(root().querySelector('.edit-link') !== null).toBe(role === 'ADMIN');
         const headers = Array.from(root().querySelectorAll('th'), th => th.textContent!.trim());
         expect(headers).toEqual(role === 'ADMIN'
-          ? ['ID', 'Name', 'Telefon', 'E-Mail', 'Position', 'Status', 'Aktionen']
-          : ['ID', 'Name', 'Telefon']);
+          ? ['ID', 'Name', 'Tel.', 'E-Mail', 'Pos.', 'Status', 'Aktion']
+          : ['ID', 'Name', 'Tel.']);
         if (role !== 'ADMIN') http.expectNone(req => req.url.startsWith('/api/admin/'));
       } finally { vi.useRealTimers(); }
     }
