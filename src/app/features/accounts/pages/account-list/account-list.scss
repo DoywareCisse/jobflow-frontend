@@ -21,3 +21,10 @@ footer { margin-top: 1rem; color: #475569; }
 .list-controls input { min-width: 0; width: 18rem; max-width: 100%; }
 .list-controls input, .list-controls select { padding: 0.6rem; font: inherit; }
 footer nav { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+
+.status-confirmation { margin-bottom: 1rem; padding: 1rem; border: 1px solid #64748b; border-radius: 0.5rem; background: #fff; }
+.status-confirmation select { padding: 0.5rem; font: inherit; max-width: 100%; }
+.status-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.status-error { color: #991b1b; }
+.status-notice { padding: 0.75rem; background: #ecfdf5; }
+.change-status { padding: 0.3rem 0.5rem; }

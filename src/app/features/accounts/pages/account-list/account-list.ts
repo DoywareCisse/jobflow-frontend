@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, of, timer, distinctUntilChanged, EMPTY, startWith, Subject, switchMap, tap } from 'rxjs';
+import { catchError, of, timer, distinctUntilChanged, EMPTY, startWith, Subject, Subscription, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
 import { PageResponse } from '../../../../shared/models/page-response';
-import { AccountResponse } from '../../models/account.models';
+import { AccountResponse, AccountStatus } from '../../models/account.models';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ACCOUNT_PAGE_SIZES, AccountListQuery, accountListQueryParams, hasCanonicalAccountListQuery, parseAccountListQuery, sameAccountListQuery } from './account-list-query';
 import { AccountService } from '../../services/account.service';
@@ -17,6 +17,11 @@ type AccountListState =
   | { status: 'loading'; session: AccountSession }
   | { status: 'success'; session: AccountSession; page: PageResponse<AccountResponse> }
   | { status: 'error'; session: AccountSession; message: string };
+
+type StatusChange = {
+  account: AccountResponse; session: AccountSession; query: AccountListQuery;
+  target: AccountStatus; phase: 'confirm' | 'saving' | 'error'; message?: string;
+};
 
 @Component({
   selector: 'app-account-list',
@@ -66,12 +71,80 @@ export class AccountList implements OnInit {
   private pendingSearch = false;
   private navigationVersion = 0;
 
+  private readonly action = signal<StatusChange | null>(null);
+  private statusWrite?: Subscription;
+  readonly statusChange = computed(() => {
+    const action = this.action();
+    return action && this.belongsToSession(action.session) && sameAccountListQuery(this.currentQuery, action.query) ? action : null;
+  });
+  readonly statusSaving = computed(() => this.statusChange()?.phase === 'saving');
+  readonly statusNotice = signal<string | null>(null);
+  readonly statuses: readonly AccountStatus[] = ['ACTIVE', 'PENDING', 'BLOCKED', 'DISABLED'];
+
+  requestStatus(id: number): void {
+    const account = this.accounts().find(row => row.id === id);
+    if (!account || !Number.isSafeInteger(account.id) || account.id <= 0 || (this.auth.currentUser()?.accountId ?? 0) <= 0 || !this.canViewAccounts() || this.loading() || this.statusSaving() || this.pendingSearch ||
+        this.searchText().trim() !== this.currentQuery?.query || !Number.isSafeInteger(this.auth.currentUser()?.accountId)) return;
+    this.statusNotice.set(null);
+    this.action.set({ account, session: this.session(), query: this.currentQuery!, target: account.accountStatus, phase: 'confirm' });
+  }
+
+  selectStatus(value: string): void {
+    const action = this.statusChange();
+    if (!action || action.phase === 'saving' || !this.statuses.some(status => status === value)) return;
+    this.action.set({ ...action, target: value as AccountStatus, phase: 'confirm', message: undefined });
+  }
+
+  activationBlocked(account: AccountResponse): boolean {
+    return account.employeeArchived || account.employmentStatus === 'INACTIVE';
+  }
+
+  ownAccount(id: number): boolean { return this.auth.currentUser()?.accountId === id; }
+
+  cancelStatus(): void {
+    if (!this.statusSaving()) this.action.set(null);
+  }
+
+  confirmStatus(): void {
+    const action = this.statusChange();
+    if (!action || action.phase !== 'confirm' || this.loading() || this.pendingSearch ||
+        !this.accounts().some(row => row === action.account) || action.target === action.account.accountStatus ||
+        !this.statuses.includes(action.target) || (action.target === 'ACTIVE' && this.activationBlocked(action.account))) return;
+    this.action.set({ ...action, phase: 'saving' });
+    this.statusWrite = this.service.updateStatus(action.account.id, action.target)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          if (!this.belongsToSession(action.session) || !sameAccountListQuery(this.currentQuery, action.query)) return;
+          this.action.set(null);
+          if (this.ownAccount(action.account.id)) { this.auth.logout(); return; }
+          this.statusNotice.set('Statusänderung gespeichert. Die Kontendaten werden erneut geladen.');
+          this.refresh.next();
+        },
+        error: (error: unknown) => {
+          if (!this.belongsToSession(action.session) || !sameAccountListQuery(this.currentQuery, action.query)) return;
+          const status = error instanceof HttpErrorResponse ? error.status : null;
+          this.action.set({ ...action, phase: 'error', message:
+            status === 409 ? 'Mindestens ein zugangsfähiger Administrator muss erhalten bleiben. Die Änderung wurde abgelehnt.' :
+            status === 400 ? 'Die Statusänderung wurde abgelehnt. Ein inaktiver oder archivierter Mitarbeiter kann nicht aktiviert werden.' :
+            status === 403 ? 'Keine Berechtigung zur Statusänderung.' :
+            status === 404 ? 'Konto nicht mehr verfügbar. Bitte die Kontenliste aktualisieren.' :
+            'Statusänderung nicht sicher bestätigt. Bitte die Kontenliste aktualisieren, bevor du erneut änderst.' });
+        }
+      });
+  }
+
+  private clearStatusContext(): void {
+    this.statusWrite?.unsubscribe(); this.action.set(null); this.statusNotice.set(null);
+  }
+
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.clearStatusContext());
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       ++this.navigationVersion;
       const query = parseAccountListQuery(params);
       const changed = !sameAccountListQuery(this.currentQuery, query);
       const restoreDraft = this.pendingSearch;
+      if (changed) this.clearStatusContext();
       this.currentQuery = query;
       this.pageIndex.set(query.page); this.pageSize.set(query.size); this.searchText.set(query.query);
       this.pendingSearch = false;
@@ -83,6 +156,7 @@ export class AccountList implements OnInit {
     this.sessionChanges.pipe(
       startWith(this.session()), distinctUntilChanged(),
       switchMap(session => {
+        this.clearStatusContext();
         this.pendingSearch = false;
         this.searchText.set(this.currentQuery?.query ?? '');
         if (!session.allowed || !this.belongsToSession(session)) {
@@ -121,11 +195,14 @@ export class AccountList implements OnInit {
   }
 
   loadAccounts(): void {
-    if (this.canViewAccounts() && !this.loading()) this.refresh.next();
+    if (this.canViewAccounts() && !this.loading() && !this.statusSaving()) {
+      this.action.set(null); this.refresh.next();
+    }
   }
 
   changeSearch(value: string): void {
-    if (!this.canViewAccounts()) return;
+    if (!this.canViewAccounts() || this.statusSaving()) return;
+    this.cancelStatus();
     const previous = this.searchText().trim();
     this.searchText.set(value);
     if (value.trim() === previous) return;
@@ -136,7 +213,7 @@ export class AccountList implements OnInit {
 
   changePage(index: number): void {
     const page = this.page();
-    if (!this.canViewAccounts() || this.loading() || !page ||
+    if (!this.canViewAccounts() || this.statusSaving() || this.loading() || !page ||
         !Number.isSafeInteger(index) || index < 0 ||
         index >= page.totalPages || index === this.pageIndex()) return;
     this.navigateQuery({ query: this.currentQuery?.query ?? '', page: index, size: this.pageSize() });
@@ -144,7 +221,7 @@ export class AccountList implements OnInit {
 
   changePageSize(value: string): void {
     const size = Number(value);
-    if (!this.canViewAccounts() || !this.pageSizes.some(allowed => allowed === size) ||
+    if (!this.canViewAccounts() || this.statusSaving() || !this.pageSizes.some(allowed => allowed === size) ||
         size === this.pageSize()) return;
     this.navigateQuery({ query: this.searchText().trim(), page: 0, size });
   }

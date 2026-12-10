@@ -238,4 +238,53 @@ describe('Account list workflow integration', () => {
   it('should reject anonymous account creation navigation before loading candidates', async () => {
     await open('/accounts/create'); expect(router.url).toBe('/login'); http.expectNone(()=>true);
   });
+
+  async function statusList(row = TEST_ACCOUNT): Promise<void> {
+    await open('/accounts?q=Fall&page=1&size=5');
+    api('/api/accounts/employees').flush({data:createAccountPage([row],6,1,5)});render();
+    click('.change-status');select('account-status-target','BLOCKED');
+  }
+  it('should confirm a foreign status change and reload the same filtered page from the server',async()=>{
+    await login('ADMIN');await statusList();const currentUrl=router.url;
+    click('.confirm-status');const put=api('/api/accounts/101/status');
+    expect(put.request.method).toBe('PUT');expect(put.request.body).toEqual({status:'BLOCKED'});
+    expect(root().querySelector<HTMLSelectElement>('#account-page-size')!.disabled).toBe(true);
+    put.flush(null);render();const fresh=api('/api/accounts/employees');
+    expect(fresh.request.params.get('q')).toBe('Fall');expect(fresh.request.params.get('page')).toBe('1');expect(fresh.request.params.get('size')).toBe('5');
+    expect(root().querySelector('table')).toBeNull();
+    fresh.flush({data:createAccountPage([{...TEST_ACCOUNT,accountStatus:'BLOCKED',loginEnabled:false}],6,1,5)});render();
+    expect(root().querySelector('.change-status')!.textContent).toBe('BLOCKED');expect(router.url).toBe(currentUrl);expect(auth.isAuthenticated()).toBe(true);
+  });
+  it.each([200,409])('should handle own account status result %s with correct session consequences',async status=>{
+    await login('ADMIN');const id=auth.currentUser()!.accountId;
+    await statusList({...TEST_ACCOUNT,id,employeeId:999,role:'ADMIN'});
+    expect(root().querySelector('.self-status-notice')).not.toBeNull();click('.confirm-status');const put=api(`/api/accounts/${id}/status`);
+    if(status===200)put.flush(null);else put.flush({message:'At least one enabled administrator must remain'},{status:409,statusText:'Conflict'});
+    await settle();
+    expect(auth.isAuthenticated()).toBe(status===409);
+    expect(router.url).toBe(status===200?'/login':'/accounts?q=Fall&page=1&size=5');
+    if(status===409)expect(root().querySelector('.status-error')!.textContent).toContain('Administrator muss erhalten bleiben');
+    http.expectNone(req=>req.url.includes('/accounts/'));
+  });
+  it.each([401,403])('should use the actual interceptor for status HTTP %s',async status=>{
+    await login('ADMIN');await statusList();click('.confirm-status');
+    api('/api/accounts/101/status').flush({}, {status,statusText:'Denied'});await settle();
+    expect(auth.isAuthenticated()).toBe(status===403);
+    if(status===401)expect(router.url).toBe('/login');else expect(root().querySelector('.status-error')!.textContent).toContain('Keine Berechtigung');
+    http.expectNone(req=>req.url.includes('/accounts/'));
+  });
+  it('should cancel a status write when the route context changes and ignore its old confirmation',async()=>{
+    await login('ADMIN');await statusList();click('.confirm-status');const put=api('/api/accounts/101/status');
+    await open('/accounts?q=Other&size=10');expect(put.cancelled).toBe(true);
+    api('/api/accounts/employees').flush({data:createAccountPage([],0,0,10)});render();
+    expect(root().querySelector('.status-confirmation')).toBeNull();expect(root().querySelector('.status-notice')).toBeNull();
+  });
+  it('should retain the confirmed-write notice if the subsequent GET fails and retry only the read',async()=>{
+    await login('ADMIN');await statusList();click('.confirm-status');api('/api/accounts/101/status').flush(null);render();
+    api('/api/accounts/employees').flush({}, {status:500,statusText:'Error'});render();
+    expect(root().querySelector('.status-notice')!.textContent).toContain('gespeichert');expect(root().querySelector('.error-state')).not.toBeNull();
+    click('.retry-button');const retry=api('/api/accounts/employees');expect(retry.request.params.get('page')).toBe('1');
+    retry.flush({data:createAccountPage([{...TEST_ACCOUNT,accountStatus:'BLOCKED',loginEnabled:false}],6,1,5)});render();
+    http.expectNone(req=>req.method==='PUT');
+  });
 });

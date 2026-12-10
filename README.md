@@ -139,3 +139,11 @@ After confirmed success, use the list link to load fresh data. Session changes a
 ## Compact list headings
 
 Account headings: Konto-ID, Mitarbeiter, Login-Tel., Rolle, Konto, Beschäft., MA archiv., Login. Employee ID is retained in the DTO/name tooltip, not a separate account-list column. Employee headings use Tel., Pos. and Aktion alongside the remaining labels. Full header meanings remain available through title and aria-label. Values and authorization are unchanged; horizontal scrolling remains available. The user confirmed both tables and account creation and accepted 08.3 on 2026-12-10.
+
+## Manage account status – 08.4
+
+As ADMIN, click the current account status in its existing table cell. Choose ACTIVE/PENDING/BLOCKED/DISABLED and explicitly confirm or cancel. ACTIVE requires an active, unarchived employee; restricted statuses prevent login. Same-status submissions are blocked. No extra table column was added.
+
+The service sends PUT `/api/accounts/{accountId}/status` with only `{status}` and accepts the existing empty success body. Confirmed foreign writes reload the same filtered page. If this read fails, the UI distinguishes the acknowledged write from the loading failure; retry repeats only the GET. No automatic write retries. Changing your own account warns first and logs out after success; last-ADMIN 409 preserves the current session. Existing 401/403 behavior, backend locking and token invalidation remain unchanged. Query/session changes and destroy cancel obsolete client work; this is not a rollback guarantee.
+
+The user accepted 08.4 on 2026-12-10. For further checks use an expendable foreign test account: choose BLOCKED and cancel, then confirm BLOCKED and restore ACTIVE. Check the refreshed status/login flag and retained query/page. Do not restrict your normal ADMIN merely for testing. Own-session and last-ADMIN cases are automated. Previous target tokens remain revoked after reactivation. No role/password/archive controls were added. Actual checks are recorded in both contexts.

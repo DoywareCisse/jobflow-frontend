@@ -1,24 +1,44 @@
-<section class="account-page" [attr.aria-busy]="loading()">
+<section class="account-page" [attr.aria-busy]="loading() || statusSaving()">
   <header class="page-header">
     <div><h1>Kontenverwaltung</h1><p>Interne Mitarbeiterkonten</p></div>
     @if (canViewAccounts()) {
-      <a class="create-account-link" routerLink="/accounts/create">+ Mitarbeiterkonto anlegen</a>
-      <button type="button" class="refresh-button" [disabled]="loading()" (click)="loadAccounts()">Aktualisieren</button>
+      <a class="create-account-link" [routerLink]="statusSaving() ? null : '/accounts/create'" [attr.aria-disabled]="statusSaving()">+ Mitarbeiterkonto anlegen</a>
+      <button type="button" class="refresh-button" [disabled]="loading() || statusSaving()" (click)="loadAccounts()">Aktualisieren</button>
     }
   </header>
   @if (canViewAccounts()) {
     <div class="list-controls">
       <label for="account-search">Konten suchen</label>
-      <input id="account-search" type="search" [value]="searchText()"
+      <input id="account-search" type="search" [disabled]="statusSaving()" [value]="searchText()"
         (input)="changeSearch($any($event.target).value)" placeholder="Mitarbeitername oder Login-Telefon" />
       @if (searchText()) {
-        <button type="button" class="clear-search" (click)="changeSearch('')">Suche zurücksetzen</button>
+        <button type="button" class="clear-search" [disabled]="statusSaving()" (click)="changeSearch('')">Suche zurücksetzen</button>
       }
       <label for="account-page-size">Konten pro Seite</label>
-      <select id="account-page-size" [value]="pageSize()" (change)="changePageSize($any($event.target).value)">
+      <select id="account-page-size" [disabled]="statusSaving()" [value]="pageSize()" (change)="changePageSize($any($event.target).value)">
         @for (size of pageSizes; track size) { <option [value]="size">{{ size }}</option> }
       </select>
     </div>
+  }
+  @if (statusNotice(); as notice) { <p class="status-notice" role="status">{{ notice }}</p> }
+  @if (statusChange(); as change) {
+    <section class="status-confirmation" role="region" aria-labelledby="status-change-title" [attr.aria-busy]="statusSaving()">
+      <h2 id="status-change-title">Kontostatus ändern</h2>
+      <p>Konto {{ change.account.id }} · {{ change.account.employeeFirstName ?? '—' }} {{ change.account.employeeLastName ?? '' }} · {{ change.account.loginPhone }}</p>
+      <p>Aktueller Status: {{ change.account.accountStatus }}</p>
+      <p>ACTIVE: Aktiv. PENDING: Ausstehend. BLOCKED: Gesperrt. DISABLED: Deaktiviert. Nur ACTIVE kann einen Login erlauben; der Mitarbeiter muss ebenfalls aktiv und nicht archiviert sein.</p>
+      @if (ownAccount(change.account.id)) { <p class="self-status-notice">Du änderst dein eigenes Konto. Nach erfolgreicher Änderung wirst du abgemeldet.</p> }
+      @if (activationBlocked(change.account)) { <p>Aktivierung nicht möglich: Der Mitarbeiter ist inaktiv oder archiviert.</p> }
+      <label for="account-status-target">Neuer Kontostatus</label>
+      <select id="account-status-target" [value]="change.target" [disabled]="statusSaving()" (change)="selectStatus($any($event.target).value)">
+        @for (status of statuses; track status) { <option [value]="status" [disabled]="status === 'ACTIVE' && activationBlocked(change.account)">{{ status }}</option> }
+      </select>
+      @if (change.message) { <p class="status-error" role="alert">{{ change.message }}</p> }
+      <div class="status-actions">
+        <button type="button" class="cancel-status" [disabled]="statusSaving()" (click)="cancelStatus()">Abbrechen</button>
+        <button type="button" class="confirm-status" [disabled]="statusSaving() || change.phase !== 'confirm' || change.target === change.account.accountStatus || (change.target === 'ACTIVE' && activationBlocked(change.account))" (click)="confirmStatus()">{{ statusSaving() ? 'Wird gespeichert …' : 'Änderung bestätigen' }}</button>
+      </div>
+    </section>
   }
   @if (!canViewAccounts()) {
     <div class="state-panel error-state" role="alert">Keine Berechtigung zum Anzeigen der Konten.</div>
@@ -44,7 +64,9 @@
             @for (account of accounts(); track account.id) {
               <tr><td>{{ account.id }}</td>
                 <td [attr.title]="account.employeeId === null ? null : 'Mitarbeiter-ID: ' + account.employeeId">{{ account.employeeFirstName ?? '—' }} {{ account.employeeLastName ?? '' }}</td>
-                <td>{{ account.loginPhone }}</td><td>{{ account.role }}</td><td>{{ account.accountStatus }}</td>
+                <td>{{ account.loginPhone }}</td><td>{{ account.role }}</td><td><button type="button" class="change-status" [disabled]="loading() || statusSaving()"
+                  [attr.aria-label]="'Kontostatus für Konto ' + account.id + ' ändern'" title="Kontostatus ändern"
+                  (click)="requestStatus(account.id)">{{ account.accountStatus }}</button></td>
                 <td>{{ account.employmentStatus === 'ACTIVE' ? 'Aktiv' : account.employmentStatus === 'INACTIVE' ? 'Inaktiv' : '—' }}</td>
                 <td>{{ account.employeeArchived ? 'Ja' : 'Nein' }}</td><td>{{ account.loginEnabled ? 'Ja' : 'Nein' }}</td></tr>
             }
@@ -52,8 +74,8 @@
         </table>
       </div>
       <footer>{{ currentPage.numberOfElements }} von {{ currentPage.totalElements }} Konten · Seite {{ currentPage.number + 1 }} von {{ currentPage.totalPages }}<nav aria-label="Kontenseiten">
-        <button type="button" class="previous-page" [disabled]="loading() || currentPage.first" (click)="changePage(currentPage.number - 1)">Zurück</button>
-        <button type="button" class="next-page" [disabled]="loading() || currentPage.last" (click)="changePage(currentPage.number + 1)">Weiter</button>
+        <button type="button" class="previous-page" [disabled]="loading() || statusSaving() || currentPage.first" (click)="changePage(currentPage.number - 1)">Zurück</button>
+        <button type="button" class="next-page" [disabled]="loading() || statusSaving() || currentPage.last" (click)="changePage(currentPage.number + 1)">Weiter</button>
       </nav></footer>
     </div>
   }

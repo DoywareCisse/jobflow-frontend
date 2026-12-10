@@ -54,4 +54,10 @@ describe('AccountService', () => {
     service.create(body).subscribe(); const request=http.expectOne('/api/accounts/employees');
     expect(request.request.method).toBe('POST'); expect(request.request.body).toEqual(body); request.flush({data:{}});
   });
+
+  it('should PUT only the account status and accept an empty response body', () => {
+    let received=false;service.updateStatus(101,'BLOCKED').subscribe(()=>received=true);
+    const request=http.expectOne('/api/accounts/101/status');expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({status:'BLOCKED'});request.flush(null);expect(received).toBe(true);
+  });
 });

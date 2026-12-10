@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { ApiResponse } from '../../../shared/models/api-response';
 import { PageResponse } from '../../../shared/models/page-response';
-import { AccountResponse, AccountCandidate, AccountCreateRequest, AccountCreatedResponse } from '../models/account.models';
+import { AccountResponse, AccountCandidate, AccountCreateRequest, AccountCreatedResponse, AccountStatus } from '../models/account.models';
 
 @Injectable({ providedIn: 'root' })
 export class AccountService {
@@ -25,5 +25,9 @@ export class AccountService {
   create(request: AccountCreateRequest): Observable<AccountCreatedResponse> {
     return this.http.post<ApiResponse<AccountCreatedResponse>>('/api/accounts/employees', request)
       .pipe(map(response => response.data));
+  }
+
+  updateStatus(id: number, status: AccountStatus): Observable<void> {
+    return this.http.put<void>(`/api/accounts/${id}/status`, { status });
   }
 }
