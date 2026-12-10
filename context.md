@@ -3,6 +3,24 @@
 Stand: 10. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 
+## 08.2 – Pagination und Suche für interne Konten implementiert (10. Dezember 2026; vom Nutzer abgenommen)
+
+- Nutzerauftrag ausdrücklich erteilt; beide Arbeitsbäume zu Beginn sauber. 08.1 inklusive Tabellenformatierung bleibt abgenommen. Interne Konten weiter vor zusätzlichen Kundenfeatures priorisiert; keine Kundenfunktion geändert.
+- GET `/api/accounts/employees` unterstützt jetzt optional `q` zusätzlich zu `page`/`size`. Fehlendes/leeres/blankes q behält den 08.1-Vertrag. Sichere EmployeeAccountListDto-Felder und ADMIN-Autorisierung (HTTP plus Controller/Service) unverändert. Bestehender POST und alle Schreib-/Status-/Archivierungsregeln unverändert.
+- Teilstringsuche über Mitarbeiter-Vorname, Nachname (ohne Groß-/Kleinschreibung) und gespeichertes Login-Telefon. Rand-Leerzeichen entfernen; LIKE-Sonderzeichen `%`, `_`, `!` als Text maskieren. Keine zusätzliche Telefonnummernnormalisierung, Mehrwortzerlegung, Rollen-/Status-/ID-Suche. Left join erhält Bootstrap-Konten ohne Mitarbeiterzuordnung bei passendem Login-Telefon.
+- Suchfilter liegt im Backend vor Pagination/Zählung; weiterhin nur EMPLOYEE-Konten, Konto nicht archiviert, sortiert nach Konto-ID. Kunden/archivierte Konten ausgeschlossen; gesperrte Konten und Konten inaktiver/archivierter Mitarbeiter weiterhin auffindbar. Gefilterte Gesamtzahlen/Seiten statt clientseitigem Filtern einer Teilseite. Keine Schema-/Index-/Flyway-Änderung.
+- UI: Suchfeld, Zurücksetzen, Größe 5/10/20/50/100 (Standard 20), Vor/Zurück mit Servergrenzen und einbasierter Anzeige. Neuer Begriff oder Größenwechsel setzt Seite auf 0. Refresh/Retry behält q/page/size; Leerzustand unterscheidet „Keine Treffer“ und „Keine internen Konten vorhanden“. Einzeilige Überschriften/Zellwerte mit horizontalem Scrollen bleiben erhalten.
+- URL als angewendeter Filter: q/page/size, ausgelassene Standardwerte, reaktive Queryparameter, Browser-Zurück/Vorwärts. Strikter Parser: Dezimalziffern, nichtnegativer Java-int-Seitenindex, erlaubte UI-Größen; ungültige/mehrfache Werte unabhängig auf Standardwerte, Normalisierung mit replaceUrl, andere Queryparameter/Fragment erhalten. Beispiel `/accounts?q=Fall&page=1&size=5` = zweite Seite.
+- Eingabeentwurf wartet 300 ms; neue Eingabe beendet sofort alten Timer/GET und verbirgt alte Zeilen. Erst die angewendete Route lädt HTTP. Leeren/Größe/Seite ohne Suchverzögerung. Verschwundene Seite auf letzte gültige Seite korrigieren und URL ersetzen. Semantisch gleiche Queryparameter ohne doppelte GETs; bewusster Refresh/Retry lädt neu ohne History-Eintrag.
+- Bestehender reaktiver Identitäts-/Sitzungsfluss bleibt als äußerer switchMap erhalten, Such-/Ladeaktionen als innerer switchMap. Berechtigungsverlust/Identitätswechsel/Destroy beendet auch Timer; Antworten und fehlgeschlagene Navigation gegen Session/Version/Rolle prüfen. Navigation-Fehler zeigt wiederholbaren Fehler des zuletzt übernommenen Filters. 401/403 nutzt weiterhin echten Interceptor. Keine Auth-Persistenz/Login-Rückleitung.
+- Tatsächlich ausgeführte Baselines: Frontend **598/598**, Backend vollständige Regression erfolgreich (**303 Tests**). Gezielt **79/79 Frontendfälle** in vier Dateien, danach zwei weitere Komponentenfälle für Grenzen/Navigationserholung ergänzt. Abschließend **639/639 Frontend-Tests in 27 Dateien**, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. 41 zusätzliche Fälle: 31 Queryparser, 7 App/Router/HTTP-Integrationsfälle, 1 Service und 2 Komponententests.
+- Backend EmployeeAccountListContractTest um 8 Suchfälle erweitert: Rollenmatrix, gefilterte Zähler/Folgeseite/Sortierung, interne/archive Filter, eingeschränkte Konten, Telefon/Bootstrap, literale Sonderzeichen, blank/kein Treffer sowie Paging-Validierung. Gezielt 19/19 Vertragsfälle plus bestehende UserAccountServiceTest erfolgreich auf H2 mit echten Filtern/signierten JWTs. Vollständige Backend-Regression erfolgreich: **311/311 Tests in 31 Klassen, keine Fehler oder übersprungenen Tests**, einschließlich vorhandener PostgreSQL-Suiten.
+- Alle sechs Projekt-Markdown-Dateien abgeglichen; HELP bleibt lokal ignoriert. Nutzer hat 08.2 mit „Alles funktioniert korrekt“ genehmigt und zum Commit freigegeben. Keine zusätzliche Browserprüfung oder Commit durch den Agenten.
+- Prüfanleitung zur inzwischen vom Nutzer bestätigten Abnahme: Backend neu starten; als ADMIN innerhalb angemeldeter App Konten öffnen. Namens-/Telefonteil suchen, Rand-Leerzeichen/Großschreibung und einen Begriff ohne Treffer prüfen; Zurücksetzen. Größe 5 wählen, bei mehr Treffern Weiter/Zurück; URL und gefilterte Zähler prüfen. Browser-Zurück/Vorwärts stellt Suchfeld, Größe, Seite und Ergebnisse wieder her. Aktualisieren behält Filter. Bei höchstens fünf Treffern bleiben Seitenknöpfe am Rand deaktiviert. Keine echten Konten allein zur Prüfung anlegen oder sperren.
+- Grenzen: Offset-Seiten können bei parallelen Datenänderungen Zeilen verschieben; Suchwerte stehen in URL/History; Reload verlangt weiterhin Login. Keine Anlage-/Statusänderungs-/Rollen-/Passwort-/Archivierungsaktionen. Nächster Schritt: englische Git-Befehle für das abgenommene 08.2 bereitstellen; danach 08.3 Mitarbeiterkonto anlegen konkretisieren.
+
+Abnahme-Nachtrag 08.2 (10. Dezember 2026): Nutzer bestätigt „Alles funktioniert korrekt. 08.2 ist genehmigt, wir können committen.“ Beide context/AGENTS sowie README/HELP abgeglichen. Reine Dokumentationsänderung, kein erneuter Anwendungstest oder Commit durch den Agenten. Letzter Prüfstand bleibt Frontend 639/639 plus beide TypeScript-Prüfungen/Build und Backend 311/311 erfolgreich. Commits führt der Nutzer aus; 08.3 erst nach neuem Implementierungsauftrag.
+
 ## 08.1 – Interne Kontenliste implementiert (10. Dezember 2026; vollständig vom Nutzer abgenommen)
 
 - Nutzer hat die Reihenfolge bestätigt und mit „Ok beginnen wir“ die Umsetzung von 08.1 beauftragt. Interne Konten bleiben vor weiterer Kundenentwicklung priorisiert. Vorhandene uncommittete Kundenimplementierung/Tests und Dokumentation in beiden Arbeitsbäumen erhalten; keine Staging-/Commit-Aktion durch den Agenten.
@@ -179,7 +197,7 @@ Token und Benutzerinformationen liegen ausschließlich im Arbeitsspeicher. URL-E
 
 ### Nächster kleiner Implementierungsschritt
 
-08.1 interne Kontenliste ist implementiert, automatisch geprüft und inklusive Tabellenformatierung vollständig vom Nutzer abgenommen. Anschließend 08.2 Pagination/Suche. Weitere Kundenentwicklung bleibt zurückgestellt. 07.8.1 bleibt implementiert; Nutzer bestätigt den Leerzustand, volle Abnahme mit Daten offen. Neue Reihenfolge und geprüfter Iststand stehen oben.
+08.1 bleibt abgenommen. 08.2 Pagination/Suche ist implementiert, automatisch geprüft und vom Nutzer abgenommen. Danach 08.3 Mitarbeiterkonto anlegen konkretisieren. Weitere Kundenentwicklung bleibt zurückgestellt. 07.8.1 bleibt implementiert; Nutzer bestätigt den Leerzustand, volle Abnahme mit Daten offen. Neue Reihenfolge und geprüfter Iststand stehen oben.
 
 ### 07.6.4 – Nutzerentscheidung vor Umsetzung (historischer Anforderungsstand)
 
@@ -330,7 +348,7 @@ JobFlow ist eine Verwaltungsanwendung für einen Dienstleistungsbetrieb im Seneg
 
 Der Nutzer lernt Angular durch die tatsächliche Implementierung. Nicht einfach ungefragt das gesamte Projekt umschreiben: Architektur, Datenfluss, Verantwortlichkeiten, Code und Tests erklären. Pro Lektion ungefähr 20 % Theorie, 60 % Praxis, 20 % Analyse. Kleine nachvollziehbare Änderungen, vollständige relevante Dateien oder präzise Diffs, Testmatrix, Mutationsexperimente, manuelle Abnahme, Definition of Done und Git-Commit. Keine Secrets oder echten personenbezogenen Testdaten ausgeben.
 
-**Aktueller Stand: 08.1 interne Kontenliste implementiert, automatisch geprüft und vollständig vom Nutzer abgenommen.** Frontend 598/598 Tests, beide TypeScript-Prüfungen und Build erfolgreich. Kundenliste bleibt erhalten/zurückgestellt; aktueller Backend-Prüfstand oben. Kapitel 07.7 bleibt abgeschlossen. Aktueller Backend-Prüfstand und Vertrag siehe oben; keine neue Migration.
+**Aktueller Stand: 08.2 Kontensuche/Pagination implementiert, automatisch geprüft und vom Nutzer abgenommen.** Frontend 639/639 Tests, beide TypeScript-Prüfungen und Build erfolgreich. 08.1 bleibt abgenommen. Kundenliste bleibt erhalten/zurückgestellt; aktueller Backend-Prüfstand oben. Kapitel 07.7 bleibt abgeschlossen. Aktueller Backend-Prüfstand und Vertrag siehe oben; keine neue Migration.
 
 ### Verbindliche Arbeitsweise für Codex
 

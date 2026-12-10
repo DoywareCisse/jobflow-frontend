@@ -17,7 +17,7 @@
 
 - The user explicitly prioritized internal employee-account management before further customer development. Review/plan that work first; do not continue 07.8.2+ customer features without a new instruction.
 - Preserve implemented 07.8.1 customer-list work and tests. The user confirmed its empty state against an empty customer database; full manual verification with customer data remains outstanding. Do not remove or claim full acceptance of that work.
-- The user approved the sequence and requested 08.1 implementation. Sequence: 08.1 safe ADMIN-only internal account list/read contract, 08.2 pagination/search, 08.3 employee-account creation, 08.4 status management, 08.5 integration/acceptance. 08.1 is fully accepted, including its table formatting correction; implement later steps only when requested. Keep the existing customer numbering for later resumption.
+- The user approved the sequence and requested 08.1 implementation. Sequence: 08.1 safe ADMIN-only internal account list/read contract, 08.2 pagination/search, 08.3 employee-account creation, 08.4 status management, 08.5 integration/acceptance. 08.1 and 08.2 are fully accepted, including the preserved table formatting; implement later steps only when requested. Keep the existing customer numbering for later resumption.
 - Scope internal lists to employee accounts. Preserve account/employee ID distinctions, existing EMPLOYEE/MANAGER-only creation roles, password rules, session invalidation and last-enabled-ADMIN protection. Role changes, password reset and account archiving require separately defined scope; do not silently introduce them.
 
 ## Angular architecture
@@ -48,4 +48,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, user fully accepted 08.1, including corrected table formatting, and requested Git commands. All six project Markdown files reconciled. This acceptance update changes documentation only; no new tests, agent-observed browser check, staging or agent commit. Commands must explicitly identify the still-uncommitted customer-list groundwork included with the account work; customer development remains deferred and populated-data acceptance outstanding. Next feature scope is 08.2 when requested.
+Latest review: 2026-12-10, user reported correct manual behavior, accepted 08.2 and requested Git commands. All six Markdown files reconciled for acceptance. Documentation-only update; no new tests, agent-observed browser check, staging or commit. Previous evidence remains in both contexts. Internal account creation (08.3) is next when explicitly requested; further customer work remains deferred.

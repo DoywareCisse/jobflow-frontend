@@ -5,6 +5,20 @@
       <button type="button" class="refresh-button" [disabled]="loading()" (click)="loadAccounts()">Aktualisieren</button>
     }
   </header>
+  @if (canViewAccounts()) {
+    <div class="list-controls">
+      <label for="account-search">Konten suchen</label>
+      <input id="account-search" type="search" [value]="searchText()"
+        (input)="changeSearch($any($event.target).value)" placeholder="Mitarbeitername oder Login-Telefon" />
+      @if (searchText()) {
+        <button type="button" class="clear-search" (click)="changeSearch('')">Suche zurücksetzen</button>
+      }
+      <label for="account-page-size">Konten pro Seite</label>
+      <select id="account-page-size" [value]="pageSize()" (change)="changePageSize($any($event.target).value)">
+        @for (size of pageSizes; track size) { <option [value]="size">{{ size }}</option> }
+      </select>
+    </div>
+  }
   @if (!canViewAccounts()) {
     <div class="state-panel error-state" role="alert">Keine Berechtigung zum Anzeigen der Konten.</div>
   } @else if (loading()) {
@@ -15,7 +29,7 @@
       <button type="button" class="retry-button" (click)="loadAccounts()">Erneut versuchen</button>
     </div>
   } @else if (empty()) {
-    <div class="state-panel empty-state" role="status"><h2>Keine internen Konten vorhanden</h2><p>Es wurden keine Mitarbeiterkonten gefunden.</p></div>
+    <div class="state-panel empty-state" role="status"><h2>{{ searchText().trim() ? 'Keine Treffer' : 'Keine internen Konten vorhanden' }}</h2><p>Es wurden keine Mitarbeiterkonten gefunden.</p></div>
   } @else if (page(); as currentPage) {
     <div class="account-card">
       <div class="table-header"><h2>Mitarbeiterkonten</h2><span class="account-count">{{ currentPage.totalElements }} Konten</span></div>
@@ -36,7 +50,10 @@
           </tbody>
         </table>
       </div>
-      <footer>{{ currentPage.numberOfElements }} von {{ currentPage.totalElements }} Konten · Erste Seite (maximal 20)</footer>
+      <footer>{{ currentPage.numberOfElements }} von {{ currentPage.totalElements }} Konten · Seite {{ currentPage.number + 1 }} von {{ currentPage.totalPages }}<nav aria-label="Kontenseiten">
+        <button type="button" class="previous-page" [disabled]="loading() || currentPage.first" (click)="changePage(currentPage.number - 1)">Zurück</button>
+        <button type="button" class="next-page" [disabled]="loading() || currentPage.last" (click)="changePage(currentPage.number + 1)">Weiter</button>
+      </nav></footer>
     </div>
   }
 </section>

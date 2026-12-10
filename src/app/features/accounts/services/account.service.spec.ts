@@ -34,4 +34,13 @@ describe('AccountService', () => {
     http.expectOne('/api/accounts/employees?page=0&size=20').flush({}, { status: 403, statusText: 'Forbidden' });
     expect(status).toBe(403);
   });
+
+  it('should trim and encode the optional query while retaining page and size', () => {
+    service.findAll(1, 5, ' A&B+%_ ').subscribe();
+    const request = http.expectOne(req => req.url === '/api/accounts/employees');
+    expect(request.request.params.get('q')).toBe('A&B+%_');
+    expect(request.request.params.get('page')).toBe('1'); expect(request.request.params.get('size')).toBe('5');
+    expect(request.request.urlWithParams).toContain('A%26B%2B%25_');
+    request.flush({ data: createAccountPage([]) });
+  });
 });

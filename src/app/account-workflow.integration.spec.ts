@@ -1,8 +1,10 @@
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
@@ -18,9 +20,9 @@ describe('Account list workflow integration', () => {
   let http: HttpTestingController;
   let auth: AuthService;
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes),
+    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes), provideLocationMocks(),
       provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
-    router = TestBed.inject(Router); http = TestBed.inject(HttpTestingController); auth = TestBed.inject(AuthService);
+    router = TestBed.inject(Router); router.setUpLocationChangeListener(); http = TestBed.inject(HttpTestingController); auth = TestBed.inject(AuthService);
     fixture = TestBed.createComponent(App); await open('/login');
   });
   afterEach(() => { try { http.verify(); } finally { TestBed.resetTestingModule(); } });
@@ -90,5 +92,108 @@ describe('Account list workflow integration', () => {
     root().querySelector<HTMLButtonElement>('header button')!.click(); await settle();
     expect(pending.cancelled).toBe(true); expect(router.url).toBe('/login');
     await open('/accounts'); expect(router.url).toBe('/login'); http.expectNone(() => true);
+  });
+
+  function search(value: string): void {
+    const field = root().querySelector<HTMLInputElement>('#account-search')!;
+    field.value = value; field.dispatchEvent(new Event('input')); render();
+  }
+  function click(selector: string): void { root().querySelector<HTMLButtonElement>(selector)!.click(); render(); }
+
+  it('should combine debounced search, cancellation, size, paging, history, retry and clear', async () => {
+    await login('ADMIN'); await open('/accounts');
+    const initial = api('/api/accounts/employees');
+    vi.useFakeTimers();
+    try {
+      search(' Fi'); expect(initial.cancelled).toBe(true);
+      await vi.advanceTimersByTimeAsync(200); search(' Fixture ');
+      await vi.advanceTimersByTimeAsync(299); http.expectNone(req => req.url.includes('/accounts/'));
+      await vi.advanceTimersByTimeAsync(1); render();
+      const obsolete = api('/api/accounts/employees');
+      expect(obsolete.request.params.get('q')).toBe('Fixture');
+      search('Fall'); expect(obsolete.cancelled).toBe(true);
+      await vi.advanceTimersByTimeAsync(300); render();
+      const filtered = api('/api/accounts/employees');
+      expect(filtered.request.params.get('q')).toBe('Fall');
+      filtered.flush({ data: createAccountPage([TEST_ACCOUNT], 6) }); render();
+      const select = root().querySelector<HTMLSelectElement>('#account-page-size')!;
+      select.value = '5'; select.dispatchEvent(new Event('change'));
+      await vi.advanceTimersByTimeAsync(0); render();
+      const resized = api('/api/accounts/employees');
+      expect(resized.request.params.get('page')).toBe('0'); expect(resized.request.params.get('size')).toBe('5');
+      expect(resized.request.params.get('q')).toBe('Fall');
+      resized.flush({ data: createAccountPage([TEST_ACCOUNT], 6, 0, 5) }); render();
+      click('.next-page'); await vi.advanceTimersByTimeAsync(0); render();
+      const next = api('/api/accounts/employees'); expect(next.request.params.get('page')).toBe('1');
+      next.flush({ data: createAccountPage([TEST_ACCOUNT], 6, 1, 5) }); render();
+      expect(root().querySelector<HTMLButtonElement>('.next-page')!.disabled).toBe(true);
+      for (const [direction, page] of [['back', 0], ['forward', 1]] as const) {
+        TestBed.inject(Location)[direction](); await vi.advanceTimersByTimeAsync(0); render();
+        const restored = api('/api/accounts/employees');
+        expect(restored.request.params.get('q')).toBe('Fall'); expect(restored.request.params.get('page')).toBe(String(page));
+        restored.flush({ data: createAccountPage([TEST_ACCOUNT], 6, page, 5) }); render();
+      }
+      const currentUrl = router.url;
+      click('.refresh-button'); api('/api/accounts/employees').flush({}, { status: 500, statusText: 'Error' }); render();
+      click('.retry-button');
+      const retry = api('/api/accounts/employees'); expect(retry.request.params.get('page')).toBe('1');
+      expect(retry.request.params.get('q')).toBe('Fall'); expect(retry.request.params.get('size')).toBe('5');
+      retry.flush({ data: createAccountPage([TEST_ACCOUNT], 6, 1, 5) }); render(); expect(router.url).toBe(currentUrl);
+      click('.clear-search'); await vi.advanceTimersByTimeAsync(0); render();
+      const cleared = api('/api/accounts/employees'); expect(cleared.request.params.has('q')).toBe(false);
+      expect(cleared.request.params.get('page')).toBe('0');
+      cleared.flush({ data: createAccountPage([], 0, 0, 5) }); render();
+      expect(root().querySelector('.empty-state')!.textContent).toContain('Keine internen Konten');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('should apply a literal URL query once and cancel a draft on external navigation', async () => {
+    await login('ADMIN'); await open('/accounts?q=A%26B%2B%25_&page=1&size=5');
+    const pending = api('/api/accounts/employees'); expect(pending.request.params.get('q')).toBe('A&B+%_');
+    await open('/accounts?q=Other&size=10'); expect(pending.cancelled).toBe(true);
+    api('/api/accounts/employees').flush({ data: createAccountPage([TEST_ACCOUNT], 1, 0, 10) }); render();
+    vi.useFakeTimers();
+    try {
+      search('Uncommitted'); await router.navigateByUrl('/accounts?q=Restored&size=5'); render();
+      const restored = api('/api/accounts/employees'); expect(restored.request.params.get('q')).toBe('Restored');
+      restored.flush({ data: createAccountPage([], 0, 0, 5) }); render();
+      await vi.advanceTimersByTimeAsync(300); http.expectNone(req => req.url.includes('/accounts/'));
+      expect(root().querySelector<HTMLInputElement>('#account-search')!.value).toBe('Restored');
+      expect(root().querySelector('.empty-state')!.textContent).toContain('Keine Treffer');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('should canonicalize duplicate or unsafe URL parameters without duplicate HTTP', async () => {
+    await login('ADMIN'); await open('/accounts?q=One&q=Two&page=2147483648&size=1&tab=kept#section'); await settle();
+    const request = api('/api/accounts/employees'); expect(request.request.params.has('q')).toBe(false);
+    expect(request.request.params.get('page')).toBe('0'); expect(request.request.params.get('size')).toBe('20');
+    request.flush({ data: createAccountPage([]) }); render();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ tab: 'kept' });
+    expect(router.parseUrl(router.url).fragment).toBe('section');
+  });
+
+  it('should replace an unavailable filtered page with the final valid page', async () => {
+    await login('ADMIN'); await open('/accounts?q=Fall&page=9&size=5');
+    api('/api/accounts/employees').flush({ data: createAccountPage([], 6, 9, 5) }); await settle();
+    const corrected = api('/api/accounts/employees'); expect(corrected.request.params.get('page')).toBe('1');
+    corrected.flush({ data: createAccountPage([TEST_ACCOUNT], 6, 1, 5) }); render();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ q: 'Fall', page: '1', size: '5' });
+    expect(root().querySelector('footer')!.textContent).toContain('Seite 2 von 2');
+  });
+
+  it('should cancel a pending search timer on logout without leaking a later request', async () => {
+    await login('ADMIN'); await open('/accounts'); api('/api/accounts/employees').flush({ data: createAccountPage([TEST_ACCOUNT]) }); render();
+    vi.useFakeTimers();
+    try {
+      search('Fall'); auth.logout(); await vi.advanceTimersByTimeAsync(300); render();
+      expect(router.url).toBe('/login'); http.expectNone(req => req.url.includes('/accounts/'));
+    } finally { vi.useRealTimers(); }
+  });
+
+  it.each([401, 403])('should preserve existing session behavior for filtered HTTP %s', async status => {
+    await login('ADMIN'); await open('/accounts?q=Fall&page=1&size=5');
+    api('/api/accounts/employees').flush({}, { status, statusText: 'Denied' }); await settle();
+    expect(auth.isAuthenticated()).toBe(status === 403);
+    expect(router.url).toBe(status === 401 ? '/login' : '/accounts?q=Fall&page=1&size=5');
   });
 });

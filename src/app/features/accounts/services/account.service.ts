@@ -9,8 +9,9 @@ import { AccountResponse } from '../models/account.models';
 export class AccountService {
   private readonly http = inject(HttpClient);
 
-  findAll(page = 0, size = 20): Observable<PageResponse<AccountResponse>> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  findAll(page = 0, size = 20, query = ''): Observable<PageResponse<AccountResponse>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (query.trim()) params = params.set('q', query.trim());
     return this.http.get<ApiResponse<PageResponse<AccountResponse>>>('/api/accounts/employees', { params })
       .pipe(map(response => response.data));
   }

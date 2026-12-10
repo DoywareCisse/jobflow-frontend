@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { computed, signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountList } from './account-list';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
@@ -21,7 +22,7 @@ describe('AccountList', () => {
   beforeEach(() => {
     version = 1; user.set({ ...TEST_CURRENT_USER });
     TestBed.configureTestingModule({ imports: [AccountList], providers: [
-      provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }
+      provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }
     ] });
     http = TestBed.inject(HttpTestingController); fixture = TestBed.createComponent(AccountList);
   });
@@ -63,7 +64,7 @@ describe('AccountList', () => {
     expect(root().querySelector('tbody')!.textContent!.match(/—/g)?.length).toBe(3);
     expect(root().querySelector('.account-count')!.textContent).toContain('45');
     expect(root().querySelector('footer')!.textContent).toContain('1 von 45 Konten');
-    expect(root().querySelector('footer')!.textContent).toContain('maximal 20');
+    expect(root().querySelector('footer')!.textContent).toContain('Seite 1 von 3');
   });
   it('should display an empty state without a table', () => {
     render(); request().flush({ data: createAccountPage([]) }); render();
@@ -143,5 +144,24 @@ describe('AccountList', () => {
     const cells = root().querySelectorAll('tbody td');
     expect(cells[7].textContent).toBe(employeeArchived ? 'Ja' : 'Nein');
     expect(cells[8].textContent).toBe(employeeArchived ? 'Nein' : 'Ja');
+  });
+
+  it('should reject invalid paging actions without requests or navigation', () => {
+    render(); request().flush({ data: createAccountPage([TEST_ACCOUNT]) }); render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+    for (const page of [-1, 0, 1, 0.5, NaN, Infinity]) fixture.componentInstance.changePage(page);
+    for (const size of ['0', '1', '101', '5.5', 'invalid', '20']) fixture.componentInstance.changePageSize(size);
+    expect(navigate).not.toHaveBeenCalled(); http.expectNone(() => true);
+    expect(root().querySelector<HTMLButtonElement>('.previous-page')!.disabled).toBe(true);
+    expect(root().querySelector<HTMLButtonElement>('.next-page')!.disabled).toBe(true);
+  });
+  it('should recover a rejected navigation on the last applied query', async () => {
+    render(); request().flush({ data: createAccountPage([TEST_ACCOUNT]) }); render();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValueOnce(false);
+    fixture.componentInstance.changePageSize('5'); await Promise.resolve(); render();
+    expect(fixture.componentInstance.errorMessage()).toContain('Navigation');
+    expect(fixture.componentInstance.pageSize()).toBe(20); http.expectNone(() => true);
+    fixture.componentInstance.loadAccounts(); request().flush({ data: createAccountPage([]) }); render();
+    expect(root().querySelector('.empty-state')).not.toBeNull();
   });
 });

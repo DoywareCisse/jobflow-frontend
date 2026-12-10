@@ -5,7 +5,7 @@ export const TEST_ACCOUNT: AccountResponse = {
   employeeId: 81, employeeFirstName: 'Awa', employeeLastName: 'Fall', employmentStatus: 'ACTIVE',
   employeeArchived: false, loginEnabled: true
 };
-export function createAccountPage(content: AccountResponse[], totalElements = content.length): PageResponse<AccountResponse> {
-  return { content, number: 0, size: 20, totalElements, totalPages: Math.ceil(totalElements / 20),
-    numberOfElements: content.length, first: true, last: totalElements <= 20, empty: content.length === 0 };
+export function createAccountPage(content: AccountResponse[], totalElements = content.length, page = 0, size = 20): PageResponse<AccountResponse> {
+  return { content, number: page, size, totalElements, totalPages: Math.ceil(totalElements / size),
+    numberOfElements: content.length, first: page === 0, last: page + 1 >= Math.ceil(totalElements / size), empty: content.length === 0 };
 }
