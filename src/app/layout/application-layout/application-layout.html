@@ -57,6 +57,10 @@
 
         }
 
+        @if (canViewJobs()) {
+          <a routerLink="/jobs" routerLinkActive="active" ariaCurrentWhenActive="page">Leistungen</a>
+        }
+
         @if (canViewCustomers()) {
           <a routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Kunden</a>
         }

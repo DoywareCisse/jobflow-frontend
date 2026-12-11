@@ -151,14 +151,14 @@ describe('ApplicationLayout', () => {
       .not.toBeNull();
   });
 
-  it('should render four navigation links for ADMIN', () => {
+  it('should render five navigation links for ADMIN', () => {
 
     const links =
       fixture.nativeElement.querySelectorAll(
         'nav a'
       );
 
-    expect(links.length).toBe(4);
+    expect(links.length).toBe(5);
   });
 
   // Neuer Test 1
@@ -237,5 +237,14 @@ describe('ApplicationLayout', () => {
   });
   it('should hide customer navigation after logout', () => {
     user.set(null); fixture.detectChanges(); expect(findLink('/customers')).toBeNull();
+  });
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE', 'ACCOUNTING'])('should show catalogue navigation for %s', role => {
+    setRole(role); expect(findLink('/jobs')?.textContent?.trim()).toBe('Leistungen');
+  });
+  it('should hide catalogue navigation for CUSTOMER', () => {
+    setRole('CUSTOMER'); expect(findLink('/jobs')).toBeNull();
+  });
+  it('should hide catalogue navigation immediately after logout', () => {
+    user.set(null); fixture.detectChanges(); expect(findLink('/jobs')).toBeNull();
   });
 });

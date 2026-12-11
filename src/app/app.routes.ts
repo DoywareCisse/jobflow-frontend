@@ -60,6 +60,13 @@ export const routes: Routes = [
       },
 
       {
+        path: 'jobs',
+        canActivate: [roleGuard],
+        data: { roles: ACCESS_POLICY.jobs },
+        loadComponent: () => import('./features/jobs/pages/job-list/job-list').then(m => m.JobList)
+      },
+
+      {
         path: 'customers',
         canActivate: [roleGuard],
         data: { roles: ACCESS_POLICY.customers },

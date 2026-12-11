@@ -125,4 +125,10 @@ describe('Access Policy', () => {
   it.each<UserRole | null>(['ACCOUNTING', 'CUSTOMER', null])('should deny customer management list access for %s', role => {
     expect(hasAllowedRole(role, ACCESS_POLICY.customers)).toBe(false);
   });
+  it.each<UserRole>(['ADMIN', 'MANAGER', 'EMPLOYEE', 'ACCOUNTING'])('should allow catalogue reads for %s', role => {
+    expect(hasAllowedRole(role, ACCESS_POLICY.jobs)).toBe(true);
+  });
+  it.each<UserRole | null>(['CUSTOMER', null])('should deny catalogue access for %s', role => {
+    expect(hasAllowedRole(role, ACCESS_POLICY.jobs)).toBe(false);
+  });
 });

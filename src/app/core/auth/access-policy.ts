@@ -10,6 +10,8 @@ export const ACCESS_POLICY = {
 
   customers: ['ADMIN', 'MANAGER', 'EMPLOYEE'],
 
+  jobs: ['ADMIN', 'MANAGER', 'EMPLOYEE', 'ACCOUNTING'],
+
   accounts: [
     'ADMIN'
   ],
