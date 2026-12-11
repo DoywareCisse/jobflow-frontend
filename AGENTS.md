@@ -15,10 +15,17 @@
 
 ## Current development priority
 
-- The user explicitly prioritized internal employee-account management before further customer development. Review/plan that work first; do not continue 07.8.2+ customer features without a new instruction.
-- Preserve implemented 07.8.1 customer-list work and tests. The user confirmed its empty state against an empty customer database; full manual verification with customer data remains outstanding. Do not remove or claim full acceptance of that work.
-- The user approved the sequence and requested 08.1 implementation. Sequence: 08.1 safe ADMIN-only internal account list/read contract, 08.2 pagination/search, 08.3 employee-account creation, 08.4 status management, 08.5 integration/acceptance. 08.1 through 08.5 and the compact table headings are fully accepted; chapter 08 is closed within its agreed scope; implement later steps only when requested. Keep the existing customer numbering for later resumption.
-- Scope internal lists to employee accounts. Preserve account/employee ID distinctions, existing EMPLOYEE/MANAGER-only creation roles, password rules, session invalidation and last-enabled-ADMIN protection. Role changes, password reset and account archiving require separately defined scope; do not silently introduce them.
+- Chapter 08 is accepted and closed within its agreed internal employee-account scope. Preserve its account/employee ID distinctions, restricted creation roles, password/session rules and last-enabled-ADMIN protection. Role changes, password reset and account archiving require separately agreed scope.
+- The current user requirement is intake-first: a new customer must be created atomically with their first assignment/invoice and automatic customer account; no customer self-registration or standalone customer-create UI. 09.1 now implements this through POST /api/assignments with exactly one of customerId or newCustomer. 09.1 was manually accepted by the user on 2026-12-11; distinguish user-reported acceptance from agent-observed checks.
+- Proposed sequence is 09.1 atomic backend intake contract, 09.2 read catalogue, 09.3 intake form with existing/new customer, 09.4 invoice result, 09.5 assignment/status/payment, 09.6 customer login/owned views, 09.7 integration. Only 09.1 is implemented; later steps are proposals. The user will specify frontend navigation later; do not implement or prescribe it in this backend step. Defer 07.8.2 and broader customer administration; minimal customer lookup belongs to intake.
+- Preserve implemented 07.8.1 customer-list work and tests. Only its empty state was user-confirmed; populated-list manual acceptance remains open. Older standalone customer-create/resumption plans are superseded by the current intake-first proposal.
+- Preserve atomic transactions, normalized-phone uniqueness and database lock ordering. Extend existing actor-scoped intake idempotency to cover new customer data. Never implement customer POST followed by assignment POST as an atomic substitute; do not blindly retry writes.
+- Assignment intake already creates its invoice and provisions/reuses the CUSTOMER account transactionally. Never issue a second invoice POST from the frontend. Existing account restrictions must not be removed by later invoices. Prices and invoice snapshots remain server-authoritative.
+- Customer login uses phone plus invoice number, not password registration. Current assignment writers are ADMIN/MANAGER with their own active employee identity; do not silently grant EMPLOYEE intake access. Preserve customer ownership checks.
+- Preserve the legacy standalone customer POST and pre-existing customers for compatibility. New intake reuses CustomerCreateDto validation/normalization and rejects duplicates with 409; do not auto-merge or overwrite profiles. Existing-customer intake and PUT contracts remain compatible.
+- New-customer intake requires a UUID Idempotency-Key. Keep legacy existing-customer fingerprints stable. The outer transaction includes customer, account, order, invoice, optional payment and idempotency record; no separate frontend customer POST.
+- Intake lock order is database idempotency stripe -> global phone guard for a new customer -> customer -> employee -> new assignment/invoice. Never acquire the global phone guard after owner locks. Refresh the accepting employee under its database lock before validating employment; the actor account may have eagerly loaded stale state. Preserve database constraints and existing ADMIN guard ordering.
+- Treat translated pessimistic-lock/deadlock conflicts as 409 with rollback; never blindly retry writes or promise universal deadlock freedom. Concurrency tests must demonstrate real PostgreSQL overlap, bounded waits and fixture/worker cleanup.
 
 ## Angular architecture
 
@@ -40,6 +47,7 @@
 
 ## Verification
 
+- Shipped Postman environment templates must contain no real credentials/tokens. Preserve saved request bodies and idempotency keys across uncertain writes; never regenerate them automatically. Distinguish script/fixture validation from actual API/Postman acceptance.
 - Establish the baseline before behavioral changes. Run focused tests, full regression, both TypeScript checks, and the production build for completed application changes. Use actual results, not expected counts.
 - Commands from this directory: `npm test -- --watch=false`, `node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json`, `node node_modules/typescript/bin/tsc --noEmit -p tsconfig.spec.json`, `npm run build`.
 - Test DOM interactions and request contracts, including roles, confirmation/cancel, duplicate actions, failures, stale responses, route/session changes, and cleanup. Keep HTTP cleanup exception-safe.
@@ -48,4 +56,4 @@
 
 ## Documentation review
 
-Latest review: 2026-12-10, user reported correct manual behavior, accepted 08.5 and approved closing chapter 08 within the agreed internal account scope. All six Markdown files reconciled. Documentation-only acceptance update; no new tests, agent-observed browser check, staging or commit. Previous results remain in both contexts. Agree on the next scope before implementation; customer development remains deferred until requested. Role changes, password reset and additional provisioning are not implied completed features.
+Latest review: 2026-12-11, user reported successful manual Postman acceptance of 09.1. Recorded acceptance across both contexts/AGENTS, README/HELP and Postman instructions. Documentation-only update; no new application tests, agent-observed API/browser check, database changes, staging or commit. Provide English commit messages/commands first; 09.2 remains unimplemented and navigation is awaiting the user's decision.
