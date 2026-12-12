@@ -1,0 +1,65 @@
+ AGENTS.md                                          |  14 [32m+[m[31m-[m
+ README.md                                          |  42 [32m++++[m
+ context.md                                         | 107 [32m++++++++[m[31m-[m
+ public/images/jobs/README.md                       | 152 [32m+++++++++++++[m
+ public/images/jobs/bathrobe.webp                   | Bin [31m0[m -> [32m45570[m bytes
+ public/images/jobs/bazin.webp                      | Bin [31m0[m -> [32m73696[m bytes
+ public/images/jobs/bed-linen.webp                  | Bin [31m0[m -> [32m17532[m bytes
+ public/images/jobs/blanket.webp                    | Bin [31m0[m -> [32m66810[m bytes
+ public/images/jobs/carpet.webp                     | Bin [31m0[m -> [32m42600[m bytes
+ public/images/jobs/casual-wear.webp                | Bin [31m0[m -> [32m24062[m bytes
+ public/images/jobs/coat.webp                       | Bin [31m0[m -> [32m15566[m bytes
+ public/images/jobs/delivery.webp                   | Bin [31m0[m -> [32m30030[m bytes
+ public/images/jobs/djellaba.webp                   | Bin [31m0[m -> [32m16614[m bytes
+ public/images/jobs/dress.webp                      | Bin [31m0[m -> [32m16032[m bytes
+ public/images/jobs/drying.webp                     | Bin [31m0[m -> [32m34998[m bytes
+ public/images/jobs/duvet.webp                      | Bin [31m0[m -> [32m20596[m bytes
+ public/images/jobs/express.webp                    | Bin [31m0[m -> [32m24514[m bytes
+ public/images/jobs/folding.webp                    | Bin [31m0[m -> [32m42558[m bytes
+ public/images/jobs/general.webp                    | Bin [31m0[m -> [32m34592[m bytes
+ public/images/jobs/headscarf.webp                  | Bin [31m0[m -> [32m32710[m bytes
+ public/images/jobs/ironing.webp                    | Bin [31m0[m -> [32m25094[m bytes
+ public/images/jobs/jacket.webp                     | Bin [31m0[m -> [32m20396[m bytes
+ public/images/jobs/khamiss.webp                    | Bin [31m0[m -> [32m8270[m bytes
+ public/images/jobs/pickup.webp                     | Bin [31m0[m -> [32m28280[m bytes
+ public/images/jobs/scarf.webp                      | Bin [31m0[m -> [32m38980[m bytes
+ public/images/jobs/shirt.webp                      | Bin [31m0[m -> [32m11770[m bytes
+ public/images/jobs/skirt.webp                      | Bin [31m0[m -> [32m17344[m bytes
+ public/images/jobs/sneakers.webp                   | Bin [31m0[m -> [32m33716[m bytes
+ public/images/jobs/sofa.webp                       | Bin [31m0[m -> [32m16278[m bytes
+ public/images/jobs/suit.webp                       | Bin [31m0[m -> [32m15160[m bytes
+ public/images/jobs/super100.webp                   | Bin [31m0[m -> [32m13570[m bytes
+ public/images/jobs/sweater.webp                    | Bin [31m0[m -> [32m64948[m bytes
+ public/images/jobs/tie.webp                        | Bin [31m0[m -> [32m19598[m bytes
+ public/images/jobs/towel.webp                      | Bin [31m0[m -> [32m49928[m bytes
+ public/images/jobs/tracksuit.webp                  | Bin [31m0[m -> [32m29812[m bytes
+ public/images/jobs/trousers.webp                   | Bin [31m0[m -> [32m13528[m bytes
+ public/images/jobs/washing.webp                    | Bin [31m0[m -> [32m41748[m bytes
+ public/images/jobs/wax-dress.webp                  | Bin [31m0[m -> [32m74964[m bytes
+ src/app/app.routes.ts                              |   9 [32m+[m
+ .../assignment-intake-workflow.integration.spec.ts | 158 [32m+++++++++++++[m
+ src/app/core/auth/access-policy.spec.ts            |   4 [32m+[m
+ src/app/core/auth/access-policy.ts                 |   4 [32m+[m
+ .../features/assignments/intake-preview.spec.ts    |  61 [32m++++++[m
+ src/app/features/assignments/intake-preview.ts     |  59 [32m+++++[m
+ .../pages/assignment-intake/assignment-intake.html | 133 [32m+++++++++++[m
+ .../pages/assignment-intake/assignment-intake.scss |  14 [32m++[m
+ .../assignment-intake/assignment-intake.spec.ts    | 188 [32m++++++++++++++++[m
+ .../pages/assignment-intake/assignment-intake.ts   | 244 [32m+++++++++++++++++++++[m
+ .../customers/services/customer.service.spec.ts    |   6 [32m+[m
+ .../customers/services/customer.service.ts         |   5 [32m+[m
+ .../jobs/components/job-illustration.spec.ts       |  16 [32m++[m
+ .../features/jobs/components/job-illustration.ts   |  24 [32m++[m
+ src/app/features/jobs/models/job-illustrations.ts  | 141 [32m++++++++++++[m
+ src/app/features/jobs/models/job.models.ts         |   1 [32m+[m
+ src/app/features/jobs/pages/job-list/job-list.html |  22 [32m+[m[31m-[m
+ src/app/features/jobs/pages/job-list/job-list.scss |   4 [32m+[m
+ .../features/jobs/pages/job-list/job-list.spec.ts  |  59 [32m++++[m[31m-[m
+ src/app/features/jobs/pages/job-list/job-list.ts   |  73 [32m+++++[m[31m-[m
+ src/app/features/jobs/services/job.service.spec.ts |   5 [32m+[m
+ src/app/features/jobs/services/job.service.ts      |   4 [32m+[m
+ src/app/job-workflow.integration.spec.ts           |  26 [32m++[m[31m-[m
+ .../application-layout/application-layout.html     |   4 [32m+[m
+ .../application-layout/application-layout.spec.ts  |  11 [32m+[m[31m-[m
+ .../application-layout/application-layout.ts       |   3 [32m+[m
+ 64 files changed, 1578 insertions(+), 15 deletions(-)
