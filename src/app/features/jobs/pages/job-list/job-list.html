@@ -2,9 +2,27 @@
   <header class="page-header">
     <div><h1>Leistungen</h1><p>Leistungskatalog mit Preisen je Einheit</p></div>
     @if (canViewJobs()) {
-      <button type="button" class="refresh-button" [disabled]="loading()" (click)="loadJobs()">Aktualisieren</button>
+      <button type="button" class="refresh-button" [disabled]="loading() || imageSaving()" (click)="loadJobs()">Aktualisieren</button>
     }
   </header>
+  @if (imageNotice(); as message) { <p role="status" class="image-notice">{{ message }}</p> }
+  @if (imageEditor(); as editor) {
+    <section class="image-editor" aria-labelledby="image-editor-title" [attr.aria-busy]="imageSaving()">
+      <h2 id="image-editor-title">Bild für {{ editor.job.name }} zuordnen</h2>
+      <p>Nur die Illustration wird geändert.</p>
+      <app-job-illustration [illustrationKey]="editor.key" />
+      <label for="illustrationKey">Motiv</label>
+      <select id="illustrationKey" [value]="editor.key" [disabled]="imageSaving() || editor.phase === 'uncertain'" (change)="chooseImage($any($event.target).value)">
+        @for (option of imageOptions; track option.key) { <option [value]="option.key">{{ option.label }}</option> }
+      </select>
+      @if (editor.message) { <p role="alert">{{ editor.message }}</p> }
+      <div class="image-actions">
+        <button type="button" class="save-image" [disabled]="imageSaving() || editor.phase === 'uncertain' || editor.key === (editor.job.illustrationKey ?? 'GENERAL')" (click)="saveImage()">{{ imageSaving() ? 'Wird gespeichert …' : 'Bildzuordnung speichern' }}</button>
+        <button type="button" class="cancel-image" [disabled]="imageSaving()" (click)="cancelImageEditor()">Abbrechen</button>
+        @if (editor.phase === 'uncertain') { <button type="button" (click)="loadJobs()">Gespeicherte Zuordnung prüfen</button> }
+      </div>
+    </section>
+  }
   @if (!canViewJobs()) {
     <div class="state-panel error-state" role="alert">Keine Berechtigung zum Anzeigen der Leistungen.</div>
   } @else if (loading()) {
@@ -25,7 +43,7 @@
           <thead><tr><th scope="col">ID</th><th scope="col">Leistung</th><th scope="col">Beschreibung</th><th scope="col">Einheit</th><th scope="col">Preis</th></tr></thead>
           <tbody>
             @for (job of jobs(); track job.id) {
-              <tr><td class="job-id">{{ job.id }}</td><td>{{ job.name }}</td><td>{{ job.description || '—' }}</td>
+              <tr><td class="job-id">{{ job.id }}</td><td><div class="job-name"><app-job-illustration [illustrationKey]="job.illustrationKey" /><span>{{ job.name }}</span></div>@if (canManageImages()) { <button type="button" class="assign-image" [disabled]="imageSaving() || imageEditor() !== null" [attr.aria-label]="'Bild für ' + job.name + ' zuordnen'" (click)="openImageEditor(job)">Bild zuordnen</button> }</td><td>{{ job.description || '—' }}</td>
                 <td class="unit">{{ unitLabel(job.unit) }}</td><td class="price">{{ formatPrice(job.unitPrice) }} {{ job.currency }}</td></tr>
             }
           </tbody>

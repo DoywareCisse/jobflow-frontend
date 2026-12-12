@@ -5,4 +5,5 @@ export interface JobResponse {
   unitPrice: number;
   unit: 'piece' | 'kg';
   currency: 'FCFA';
+  illustrationKey?: string | null;
 }

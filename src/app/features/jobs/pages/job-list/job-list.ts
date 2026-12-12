@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, combineLatest, distinctUntilChanged, EMPTY, startWith, Subject, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, EMPTY, startWith, Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
+import { JOB_ILLUSTRATIONS } from '../../models/job-illustrations';
 import { JobResponse } from '../../models/job.models';
+import { JobIllustration } from '../../components/job-illustration';
 import { JobService } from '../../services/job.service';
 
 type JobSession = { user: CurrentUser | null; version: number; role: UserRole | null; allowed: boolean };
@@ -15,8 +17,11 @@ type JobListState =
   | { status: 'success'; session: JobSession; jobs: JobResponse[] }
   | { status: 'error'; session: JobSession; message: string };
 
+type ImageEditor = { session: JobSession; job: JobResponse; key: string; phase: 'editing' | 'saving' | 'error' | 'uncertain'; message?: string };
+
 @Component({
   selector: 'app-job-list',
+  imports: [JobIllustration],
   templateUrl: './job-list.html',
   styleUrl: './job-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -56,12 +61,66 @@ export class JobList implements OnInit {
     return state.status === 'error' ? state.message : null;
   });
 
+  private readonly cancelEdit = new Subject<void>();
+  private readonly imageState = signal<ImageEditor | null>(null);
+  private readonly notice = signal<{ session: JobSession; message: string } | null>(null);
+  readonly canManageImages = computed(() => this.canViewJobs() && hasAllowedRole(this.auth.role(), ACCESS_POLICY.jobManagement));
+  readonly imageOptions = Object.entries(JOB_ILLUSTRATIONS).map(([key, value]) => ({ key, label: value.label }));
+  readonly imageEditor = computed(() => {
+    const editor = this.imageState();
+    return editor && this.canManageImages() && this.belongsToSession(editor.session) ? editor : null;
+  });
+  readonly imageSaving = computed(() => this.imageEditor()?.phase === 'saving');
+  readonly imageNotice = computed(() => {
+    const notice = this.notice(); return notice && this.belongsToSession(notice.session) ? notice.message : null;
+  });
+  openImageEditor(job: JobResponse): void {
+    if (!this.canManageImages() || this.imageSaving() || this.loading() || !this.jobs().includes(job) || !Number.isSafeInteger(job.id) || job.id <= 0) return;
+    if (this.imageEditor()) return;
+    this.notice.set(null);
+    this.imageState.set({ session: this.session(), job, key: job.illustrationKey ?? 'GENERAL', phase: 'editing' });
+  }
+  chooseImage(key: string): void {
+    const editor = this.imageEditor();
+    if (!editor || editor.phase === 'saving' || editor.phase === 'uncertain' || !Object.hasOwn(JOB_ILLUSTRATIONS, key)) return;
+    this.imageState.set({ ...editor, key, phase: 'editing' });
+  }
+  cancelImageEditor(): void {
+    if (this.imageSaving()) return;
+    this.cancelEdit.next(); this.imageState.set(null);
+  }
+  saveImage(): void {
+    const editor = this.imageEditor();
+    if (!editor || !Number.isSafeInteger(editor.job.id) || editor.job.id <= 0 || editor.phase === 'saving' || editor.phase === 'uncertain' || !Object.hasOwn(JOB_ILLUSTRATIONS, editor.key) ||
+        editor.key === (editor.job.illustrationKey ?? 'GENERAL')) return;
+    this.imageState.set({ ...editor, phase: 'saving' });
+    this.service.updateIllustration(editor.job.id, editor.key).pipe(takeUntil(this.cancelEdit), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: job => {
+        if (!this.belongsToSession(editor.session) || !this.canManageImages()) return;
+        if (!job || job.id !== editor.job.id || job.illustrationKey !== editor.key) {
+          this.imageState.set({ ...editor, phase: 'uncertain', message: 'Die Bestätigung konnte nicht zugeordnet werden. Bitte die Liste neu laden und das gespeicherte Bild prüfen.' }); return;
+        }
+        this.imageState.set(null);
+        this.notice.set({ session: editor.session, message: 'Bildzuordnung gespeichert. Die Liste wird neu geladen.' });
+        this.refresh.next();
+      },
+      error: (error: unknown) => {
+        if (!this.belongsToSession(editor.session) || !this.canManageImages()) return;
+        const uncertain = !(error instanceof HttpErrorResponse) || error.status === 0 || error.status >= 500;
+        this.imageState.set({ ...editor, phase: uncertain ? 'uncertain' : 'error', message: uncertain
+          ? 'Speicherung nicht bestätigt. Bitte die Liste neu laden und die Zuordnung prüfen; nicht automatisch erneut speichern.'
+          : 'Bildzuordnung konnte nicht gespeichert werden. Berechtigung oder Aktualität der Leistung prüfen.' });
+      }
+    });
+  }
+
   ngOnInit(): void {
     combineLatest([
       this.sessionChanges.pipe(startWith(this.session()), distinctUntilChanged()),
       this.refresh.pipe(startWith(undefined))
     ]).pipe(
       switchMap(([session]) => {
+        this.cancelEdit.next(); this.imageState.set(null);
         if (!session.allowed || !this.belongsToSession(session)) {
           this.state.set({ status: 'idle' });
           return EMPTY;
@@ -84,7 +143,17 @@ export class JobList implements OnInit {
   }
 
   loadJobs(): void {
-    if (this.canViewJobs() && !this.loading()) this.refresh.next();
+    if (!this.canViewJobs() || this.loading() || this.imageSaving()) return;
+    if (this.imageEditor() && !window.confirm('Bildauswahl schließen und gespeicherte Zuordnung neu laden?')) return;
+    this.refresh.next();
+  }
+
+  canLeave(): boolean {
+    const editor = this.imageEditor();
+    if (!editor) return true;
+    if (editor.phase === 'saving' || editor.phase === 'uncertain')
+      return window.confirm('Die Speicherung ist noch nicht geklärt und kann trotzdem wirksam werden. Seite verlassen und die gespeicherte Zuordnung später prüfen?');
+    return editor.key === (editor.job.illustrationKey ?? 'GENERAL') || window.confirm('Ungespeicherte Bildauswahl verwerfen?');
   }
 
   private belongsToSession(session: JobSession): boolean {

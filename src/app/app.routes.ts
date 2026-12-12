@@ -60,8 +60,17 @@ export const routes: Routes = [
       },
 
       {
+        path: 'assignments/create',
+        canActivate: [roleGuard],
+        canDeactivate: [(component: {canLeave(): boolean}) => component.canLeave()],
+        data: { roles: ACCESS_POLICY.assignmentIntake },
+        loadComponent: () => import('./features/assignments/pages/assignment-intake/assignment-intake').then(m => m.AssignmentIntake)
+      },
+
+      {
         path: 'jobs',
         canActivate: [roleGuard],
+        canDeactivate: [(component: {canLeave(): boolean}) => component.canLeave()],
         data: { roles: ACCESS_POLICY.jobs },
         loadComponent: () => import('./features/jobs/pages/job-list/job-list').then(m => m.JobList)
       },

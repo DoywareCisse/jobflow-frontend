@@ -131,4 +131,8 @@ describe('Access Policy', () => {
   it.each<UserRole | null>(['CUSTOMER', null])('should deny catalogue access for %s', role => {
     expect(hasAllowedRole(role, ACCESS_POLICY.jobs)).toBe(false);
   });
+  it.each<UserRole>(['ADMIN', 'MANAGER'])('should allow intake for %s', role => {expect(hasAllowedRole(role, ACCESS_POLICY.assignmentIntake)).toBe(true);});
+  it.each<UserRole | null>(['EMPLOYEE', 'ACCOUNTING', 'CUSTOMER', null])('should deny intake for %s', role => {expect(hasAllowedRole(role, ACCESS_POLICY.assignmentIntake)).toBe(false);});
+  it('should allow ADMIN to manage catalogue illustrations', () => {expect(hasAllowedRole('ADMIN',ACCESS_POLICY.jobManagement)).toBe(true);});
+  it.each<UserRole | null>(['MANAGER','EMPLOYEE','ACCOUNTING','CUSTOMER',null])('should deny catalogue illustration writes for %s', role => {expect(hasAllowedRole(role,ACCESS_POLICY.jobManagement)).toBe(false);});
 });

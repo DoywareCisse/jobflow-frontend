@@ -34,4 +34,10 @@ describe('CustomerService', () => {
     http.expectOne('/api/customers?page=0&size=20').flush({}, { status: 403, statusText: 'Forbidden' });
     expect(status).toBe(403);
   });
+  it('should search customers with trimmed encoded query and explicit pagination', () => {
+    let result: unknown; const page = createCustomerPage([TEST_CUSTOMER]);
+    service.search(' Awa & Fall ', 2, 10).subscribe(value => result = value);
+    const request = http.expectOne('/api/customers/search?q=Awa%20%26%20Fall&page=2&size=10');
+    expect(request.request.method).toBe('GET');request.flush({data:page});expect(result).toEqual(page);
+  });
 });

@@ -19,3 +19,7 @@ footer { margin-top: 1rem; color: #475569; }
 
 .price, .unit, .job-id { white-space: nowrap; overflow-wrap: normal; }
 .price { text-align: right; font-variant-numeric: tabular-nums; }
+
+.job-name { display: flex; align-items: center; gap: .75rem; } .job-name app-job-illustration { width: 64px; flex: 0 0 64px; }
+
+.image-editor { padding: 1.25rem; margin-bottom: 1rem; background: #edf8f5; border: 1px solid #9bbdb7; border-radius: .6rem; } .image-editor app-job-illustration { width: 150px; margin: .75rem 0; } .image-editor label { display: block; margin-bottom: .4rem; } .image-editor select { font: inherit; padding: .65rem; max-width: 100%; } .image-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; } .assign-image { margin-top: .5rem; } .image-notice { color: #165a53; }

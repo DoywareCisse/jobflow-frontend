@@ -30,4 +30,9 @@ describe('JobService', () => {
     http.expectOne('/api/jobs').flush({}, { status: 403, statusText: 'Forbidden' });
     expect(status).toBe(403); http.expectNone('/api/jobs');
   });
+  it('should patch only the illustration key and unwrap the job response', () => {
+    let result: unknown; service.updateIllustration(12,'SHIRT').subscribe(value=>result=value);
+    const request=http.expectOne('/api/jobs/12/illustration');expect(request.request.method).toBe('PATCH');expect(request.request.body).toEqual({illustrationKey:'SHIRT'});
+    request.flush({data:{...TEST_JOB,illustrationKey:'SHIRT'}});expect(result).toEqual({...TEST_JOB,illustrationKey:'SHIRT'});
+  });
 });

@@ -11,4 +11,8 @@ export class JobService {
   findAll(): Observable<JobResponse[]> {
     return this.http.get<ApiResponse<JobResponse[]>>('/api/jobs').pipe(map(response => response.data));
   }
+  updateIllustration(id: number, illustrationKey: string): Observable<JobResponse> {
+    return this.http.patch<ApiResponse<JobResponse>>(`/api/jobs/${id}/illustration`, { illustrationKey })
+      .pipe(map(response => response.data));
+  }
 }

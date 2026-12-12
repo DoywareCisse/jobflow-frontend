@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
@@ -18,12 +18,13 @@ describe('Job catalogue workflow integration', () => {
   let http: HttpTestingController;
   let auth: AuthService;
   beforeEach(async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
     TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes),
       provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
     router = TestBed.inject(Router); http = TestBed.inject(HttpTestingController); auth = TestBed.inject(AuthService);
     fixture = TestBed.createComponent(App); await open('/login');
   });
-  afterEach(() => { try { http.verify(); } finally { TestBed.resetTestingModule(); } });
+  afterEach(() => { try { http.verify(); } finally { vi.restoreAllMocks(); TestBed.resetTestingModule(); } });
   function root(): HTMLElement { return fixture.nativeElement; }
   function render(): void { fixture.detectChanges(); TestBed.tick(); fixture.detectChanges(); }
   async function settle(): Promise<void> { render(); await fixture.whenStable(); render(); }
@@ -109,5 +110,26 @@ describe('Job catalogue workflow integration', () => {
     request.flush({ data: [] }); render();
     expect(root().querySelector('.empty-state')!.textContent).toContain('Keine Leistungen vorhanden');
     http.expectNone(req => req.method !== 'GET');
+  });
+  function chooseShirt(): void {
+    root().querySelector<HTMLButtonElement>('.assign-image')!.click();render();
+    const select=root().querySelector<HTMLSelectElement>('#illustrationKey')!;select.value='SHIRT';select.dispatchEvent(new Event('change',{bubbles:true}));render();
+  }
+  it('should assign an image as ADMIN using only a key PATCH and a fresh GET', async () => {
+    await login('ADMIN');await open('/jobs');api('/api/jobs').flush({data:[TEST_JOB]});render();chooseShirt();
+    root().querySelector<HTMLButtonElement>('.save-image')!.click();render();
+    const patch=api('/api/jobs/'+TEST_JOB.id+'/illustration');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({illustrationKey:'SHIRT'});
+    patch.flush({data:{...TEST_JOB,illustrationKey:'SHIRT'}});render();api('/api/jobs').flush({data:[{...TEST_JOB,illustrationKey:'SHIRT'}]});render();
+    expect(root().querySelector<HTMLImageElement>('tbody img')!.getAttribute('src')).toContain('/shirt.webp');
+  });
+  it('should terminate the session on an image PATCH 401 without replaying the write', async () => {
+    await login('ADMIN');await open('/jobs');api('/api/jobs').flush({data:[TEST_JOB]});render();chooseShirt();
+    root().querySelector<HTMLButtonElement>('.save-image')!.click();render();api('/api/jobs/'+TEST_JOB.id+'/illustration').flush({}, {status:401,statusText:'Unauthorized'});await settle();
+    expect(router.url).toBe('/login');http.expectNone(req=>req.url.includes('/api/jobs'));expect(window.confirm).not.toHaveBeenCalled();
+  });
+  it('should guard unsaved image navigation through the real router', async () => {
+    await login('ADMIN');await open('/jobs');api('/api/jobs').flush({data:[TEST_JOB]});render();chooseShirt();
+    vi.mocked(window.confirm).mockReturnValue(false);await open('/dashboard');expect(router.url).toBe('/jobs');http.expectNone(()=>true);
+    root().querySelector<HTMLButtonElement>('.cancel-image')!.click();render();await open('/dashboard');expect(router.url).toBe('/dashboard');
   });
 });
