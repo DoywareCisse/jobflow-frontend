@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -26,7 +27,7 @@ function quantityValidator(unit: string): ValidatorFn {
 }
 
 
-@Component({selector: 'app-assignment-intake', imports: [ReactiveFormsModule, JobIllustration],
+@Component({selector: 'app-assignment-intake', imports: [ReactiveFormsModule, JobIllustration, RouterLink],
   templateUrl: './assignment-intake.html', styleUrl: './assignment-intake.scss', changeDetection: ChangeDetectionStrategy.OnPush})
 export class AssignmentIntake implements OnInit {
   private readonly auth = inject(AuthService);

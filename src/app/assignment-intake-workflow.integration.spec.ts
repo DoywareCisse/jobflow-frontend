@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { invoiceFixture } from './features/invoices/invoice.fixtures';
 import { storedFixture } from './features/assignments/testing/intake.fixtures';
 import { App } from './app';
 import { routes } from './app.routes';
@@ -220,6 +221,24 @@ describe('Assignment intake workflow integration', () => {
     await login('MANAGER');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
     expect(root().querySelector('.saved-panel')).toBeNull();expect(root().querySelector('.review-panel')).toBeNull();
     expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('');http.expectNone(()=>true);
+  });
+
+  it('should open a fresh invoice from saved intake and return without another submission', async () => {
+    const pending=await submitNewIntake();pending.flush({data:storedFixture(JSON.parse(pending.request.body))});render();
+    const link=root().querySelector<HTMLAnchorElement>('.view-invoice')!;expect(link.getAttribute('href')).toBe('/invoices/801');link.click();await settle();
+    expect(router.url).toBe('/invoices/801');const request=api('/api/invoices/801');expect(request.request.method).toBe('GET');
+    const bill=invoiceFixture();bill.amountPaid=200;bill.balance=800;request.flush({data:bill});render();
+    expect(root().querySelector('.payment-status')!.textContent).toBe('Teilweise bezahlt');
+    root().querySelector<HTMLAnchorElement>('app-invoice-detail a')!.click();await settle();
+    expect(router.url).toBe('/assignments/create');expect(root().querySelector('.saved-panel')).not.toBeNull();http.expectNone(()=>true);
+  });
+  it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should deny invoice route for %s without an invoice request',async role=>{
+    await login(role);await open('/invoices/801');expect(router.url).toBe('/dashboard');http.expectNone(()=>true);
+  });
+  it('should protect direct invoice navigation before login',async()=>{await open('/invoices/801');expect(router.url).toBe('/login');http.expectNone(()=>true);});
+  it('should logout on expired invoice access without displaying previous data',async()=>{
+    await login('ADMIN');await open('/invoices/801');api('/api/invoices/801').flush({}, {status:401,statusText:'Unauthorized'});await settle();
+    expect(router.url).toBe('/login');expect(auth.isAuthenticated()).toBe(false);expect(root().querySelector('app-invoice-detail')).toBeNull();http.expectNone(()=>true);
   });
 
 });

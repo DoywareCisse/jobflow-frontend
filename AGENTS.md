@@ -15,6 +15,8 @@
 
 ## Current development priority
 
+- 09.4.1 navigation and initial ADMIN/MANAGER UI access were approved; the read-only detail page, intake link and return navigation were manually accepted by the user on 2026-12-13. Backend invoice GETs currently allow authenticated internal roles and customer ownership-restricted reads; do not silently narrow them. Fresh detail data is distinct from an idempotent intake receipt: handle later revisions, other accepting employees, partial payments and cancelled invoices (balance zero does not imply paid). InvoiceResponseDto has no dueDate/customerId. Do not reuse the intake confirmation validator unchanged.
+
 - 09.3.4 integration closure was manually accepted by the user on 2026-12-13; chapter 09.3 is closed within its agreed scope. Next discuss 09.4 invoice read contract and navigation before implementation. Preserve the accepted intake contract and bounded session-owned command. Technical closure tests do not imply final user acceptance or live browser/backend end-to-end evidence. The three new app integration cases cover paid EXPRESS existing-customer intake, uncertain replay across navigation, and logout/relogin while submitting. Invoice detail/PDF and additional illustration registration remain separate scope.
 
 - Additional photo-based motifs (2026-12-13) are prepared PNG assets only in frontend public/images/jobs/new-motifs, not registered keys. Keep the 34 existing mappings unchanged until integration. Do not infer prices, kg-package rules, or unclear garment identities from the supplied photo. Preserve historical V20; future key registration needs a new constraint migration.
@@ -72,6 +74,6 @@
 
 ## Documentation review
 
-Latest review: 2026-12-13, user reported successful final acceptance of 09.3.4; chapter 09.3 closed. Both contexts/AGENTS, README/HELP and integration checklist updated. Documentation-only acceptance update without new tests, live agent check, database mutation, staging or commit. Next scope: 09.4 invoice details; prepared image additions remain separate. Provide scoped Git commands for user execution.
+Latest review: 2026-12-13, user confirmed invoice-link visibility, working invoice details and return navigation; 09.4.1 manually accepted. Both contexts/AGENTS and README/HELP updated. Documentation-only acceptance update without new tests, agent live invoice verification, database mutation, staging or commit. Provide scoped implementation/documentation Git commands; leave prepared image assets/docs separate. Agree the next invoice slice before implementing it.
 
 Housekeeping (2026-12-12): removed only the user-identified accidental untracked file with a trailing dot from the frontend root; verified absence. No application changes, tests, staging or commit.

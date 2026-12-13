@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
@@ -21,7 +22,7 @@ describe('AssignmentIntake draft', () => {
   beforeEach(() => {
     vi.useFakeTimers(); version = 1; user.set({...TEST_CURRENT_USER});
     vi.spyOn(window, 'confirm').mockReturnValue(true);
-    TestBed.configureTestingModule({imports: [AssignmentIntake], providers: [provideHttpClient(), provideHttpClientTesting(), {provide: AuthService, useValue: auth}]});
+    TestBed.configureTestingModule({imports: [AssignmentIntake], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), {provide: AuthService, useValue: auth}]});
     http = TestBed.inject(HttpTestingController); fixture = TestBed.createComponent(AssignmentIntake);
   });
   afterEach(() => {try {expect(http.match(r => r.method !== 'GET')).toHaveLength(0); fixture.destroy(); http.verify();} finally {vi.useRealTimers(); vi.restoreAllMocks(); TestBed.resetTestingModule();}});

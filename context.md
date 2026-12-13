@@ -3,6 +3,61 @@
 Stand: 13. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 
+## 09.4.1 vom Nutzer abgenommen (13. Dezember 2026)
+
+Der Nutzer bestätigt zunächst den sichtbaren Rechnungslink und anschließend mit „Ja es funktionniert auch“ das Öffnen der Rechnung, die Detailprüfung und die Rücknavigation. Damit ist die lesende Rechnungsdetailseite 09.4.1 manuell vom Nutzer abgenommen. Diese Bestätigung ist Nutzer-Evidenz; der Agent hatte zuvor nur den leeren Entwurfszustand live angesehen, nicht selbst Rechnungserfolg oder Beträge geprüft. Ältere offene Abnahmehinweise sind historische Stände.
+
+Beide context/AGENTS sowie README/HELP aktualisiert. Dokumentationsnachtrag ohne neue Anwendungstests: letzter Frontend-Prüfstand 1014/1014 in 38 Dateien plus beide TypeScript-Prüfungen/Produktionsbuild; Backend vorherige 437/437 in 33 Klassen nicht erneut ausgeführt. Keine Datenbankmutation, Staging oder Commit durch den Agenten. Nutzer erhält gezielte Git-Befehle für die Rechnungsdetailseite und Dokumentation. Die separat vorbereiteten Bildassets/-READMEs bleiben dabei ungestaged, ihre Registrierung ist weiterhin offen.
+
+Nächster Schritt: weitere Rechnungsnavigation bzw. 09.4.2 gemeinsam festlegen; Rechnungsliste/Suche oder Druck/PDF sind noch keine genehmigte Implementierung. 09.4 insgesamt wird durch diese einzelne Detailseitenabnahme nicht geschlossen.
+
+## Sichtbarkeit des Rechnungslinks geprüft (13. Dezember 2026)
+
+Auf die Nutzermeldung eines fehlenden Links die tatsächlich geöffnete Auftragsannahme mit Computer Use ausschließlich lesend angesehen. Beobachtet: Status „Entwurf – noch nicht gespeichert“ und leeres Kundenformular. Keine gespeicherte Erfolgsanzeige in diesem beobachteten Zustand. Keine Aussage darüber, was zuvor angezeigt wurde oder ob der laufende Browser alle aktuellen Quelldateien geladen hat.
+
+Der vorhandene Link „Rechnung anzeigen“ steht im Code direkt über „Neuen Auftrag aufnehmen“ innerhalb der Erfolgsanzeige. Eine neue Aufnahme leert deren In-Memory-Ergebnis; alte Rechnungen sind über das neue Formular ohne separate Rechnungsnavigation nicht erreichbar. Diese fehlt im vereinbarten ersten Detailseitenumfang bewusst noch. Keine neue Aufnahme allein für diesen Hinweis gespeichert, kein Reload/Logout durchgeführt. Kein Fehler der Linkdarstellung in der Erfolgsanzeige live nachgewiesen; manuelle 09.4.1-Abnahme weiterhin offen. Keine Codeänderung/neuen Tests; vorheriger Prüfstand Frontend 1014, Backend vorherige 437. Dokumentation beider Projekte abgeglichen.
+
+## 09.4.1 – Lesende Rechnungsdetailseite implementiert (13. Dezember 2026)
+
+Der Nutzer hat den konkreten Navigationsablauf und den anfänglichen ADMIN-/MANAGER-Frontend-Zugang ausdrücklich mit „Ja es passt“ genehmigt. Seite implementiert, automatische Prüfung abgeschlossen; manuelle Nutzerabnahme dieses neuen Verhaltens noch offen. Frühere Vorschlags-/Noch-nicht-implementiert-Aussagen unten sind historische Planungsstände.
+
+- Erfolgreiche Aufnahme bietet „Rechnung anzeigen“ mit invoice.id. Neue lazy Route /invoices/:id mit eigener ACCESS_POLICY.invoices (ADMIN/MANAGER), bestehenden Auth-/Role-Guards und zusätzlichem komponenteninternen Rollenschutz. Keine neue Backend-Einschränkung: dessen weiter gefasste Leserechte bleiben erhalten. Keine zusätzliche Hauptmenü-/Listenfunktion.
+- InvoiceService lädt GET /api/invoices/{id} und prüft die Antwort-ID, zentrale Felder, sichere IDs, Datumswerte, Währung, Summen-/Positionskonsistenz und Zahlungs-/Restlogik vor Anzeige. Eigener Rechnungs-Lesevertrag statt Intake-Erfolgsvalidator: spätere Revisionen, andere aufnehmende Mitarbeiter, Teilzahlungen und Storno sind gültig. Optionale Legacy-/Snapshotfelder zeigen einen Gedankenstrich.
+- Anzeige: gespeicherte Nummer, Rechnungs-/Ausstellungsdatum, Auftrag-ID, Priorität/Revision, Kunden-/Mitarbeiter-Snapshots, Leistung/Menge/Einzelpreis/Positionssumme sowie Zwischensumme/Zuschlag/Gesamt/Zahlung/Rest/Zahlungszeitpunkt. Stück-/kg-Darstellung und deutsche Zahlenformatierung. Kein zusätzlicher Auftrags-GET für einen im DTO nicht vorhandenen Termin. Tabellen lassen nötigenfalls gezieltes horizontales Scrollen zu; Nummern-/Betragsspalten bleiben zusammen.
+- Zahlungsstatus explizit Offen, Teilweise bezahlt, Bezahlt oder vorrangig Storniert. Storno mit balance=0 gilt nicht als Zahlungsnachweis. Nullrechnung darf bezahlt sein. Gespeicherte Snapshots werden weder aus aktuellem Kundenprofil noch Katalog nachgebaut.
+- Positive sichere numerische ID vor HTTP; paramMap reaktiv und switchMap cancelt veraltete GETs. Alte Daten sind bei ID-/Sitzungs-/Berechtigungswechsel sofort verborgen; Destroy räumt Abonnements auf. 401 bestehender Logout, 403 ohne Logout, 404 eigene Meldung, andere Fehler oder unplausible Antworten mit bewusster GET-Wiederholung. Kein automatischer Retry, kein neuer Schreibrequest und keine Auth-Persistenz.
+- „Zur Auftragsannahme“ führt per RouterLink zurück; der bisher bestätigte In-Memory-Vorgang bleibt innerhalb derselben Sitzung erhalten. Invoice-GET zeigt frische Daten statt des unveränderlichen alten Idempotenz-Receipts. Logout/Reload-Einschränkungen bleiben wie vereinbart.
+
+Prüfung: Baseline 977/977; abschließend 1014/1014 Tests in 38 Dateien (37 zusätzliche Fälle), beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Neue Komponenten-/Vertragsfälle für Zahlungs-/Storno-/Nullzustände, IDs, Sitzungen, Routenwechsel, Antwortfehler und Lesefehler; echte App-/Router-/Auth-/Interceptor-Integration für Erfolgslink/frischen GET/Rückkehr, denied Rollen, anonymen Direktaufruf und 401. HTTP-Transport simuliert; kein zusätzlicher Live-Browser-/API-Nachweis. Backend-Code unverändert; vorherige 437/437 aus 09.3.4 nicht erneut ausgeführt. Keine Migration, normale Datenbankmutation, Staging oder Commit. Vorhandene Zusatzbilder/-Dokumentation unverändert separat erhalten. Beide context/AGENTS sowie README/HELP aktualisiert.
+
+### Manuelle Abnahme 09.4.1 (offen)
+
+1. Als ADMIN oder MANAGER vorhandene bestätigte Aufnahme öffnen oder mit synthetischen Daten neu speichern (dies schreibt tatsächlich). „Rechnung anzeigen“ öffnet die passende Nummer und aktuelle Positionen/Beträge; Daten mit dem Backend vergleichen.
+2. „Zur Auftragsannahme“ zeigt die bestätigte Aufnahme wieder, ohne erneuten POST. Rechnung erneut öffnen, soweit vorhandene Daten verfügbar: unbezahlt/bezahlt prüfen; Teilzahlung/Storno nur mit bereits vorhandenen Testdaten, keine zusätzlichen Mutationen für diese Abnahme erforderlich.
+3. Aus der Rechnungsdetailseite abmelden: Logout darf nicht blockieren, nach erneuter Anmeldung keine alten Rechnungsdaten. Vollständiger Browser-Reload führt wegen Memory-only-Auth weiterhin zur Anmeldung. Ungültige/nicht vorhandene IDs und schnelle Routenwechsel sind zusätzlich automatisiert geprüft; eine Adressleisteneingabe mit Reload ist kein Test derselben angemeldeten Sitzung.
+
+Nächster Schritt nach Nutzerabnahme: Commit-Befehle; weitere 09.4-Ziele (z. B. Druck/PDF oder breitere interne Lesernavigation) separat abstimmen. Keine Zahlungs-/Stornoaktionen oder Kundenportal implizit implementiert.
+
+## 09.4.1 – Backend-Vertrag geprüft, Navigationsvorschlag (13. Dezember 2026)
+
+Auf „legen wir los“ den vereinbarten ersten Schritt Backend-Vertrag/Berechtigungen und Navigation geprüft. Noch keine Rechnungsdetailseite implementiert. Kapitel 09.3 bleibt abgeschlossen. Der konkrete Navigations-/Frontend-Rollenplan unten ist ein Vorschlag zur Entscheidung des Nutzers, keine bereits genehmigte neue Berechtigungsanforderung.
+
+Geprüfter Ist-Vertrag:
+- GET /api/invoices/{id} liefert ApiResponse<InvoiceResponseDto>. SecurityConfig erlaubt authentifizierte GETs; CurrentAccess.requireOwner beschränkt CUSTOMER auf die Rechnung des eigenen Kunden. Interne Rollen können Rechnungen lesen; die bisherige Aufnahme bleibt ADMIN/MANAGER. Keine neue Backend-Rollenbeschränkung implizit einführen.
+- DTO: id, invoiceNumber, invoiceDate, issuedAt, assignmentId, gespeicherte customerFirstName/LastName/Phone/Email/Address, employeeId/Name, priority, currency=FCFA, lines (jobId,name,unit,quantity,unitPrice,lineTotal), subtotal,surcharge,amountTotal,amountPaid,balance,paid,paidAt,cancelled,loginAllowed,revision. Kunden-/Positionsdaten sind Rechnungs-Snapshots, nicht aktuelle Katalog-/Profilwerte.
+- Kein customerId, Auftragstitel oder dueDate im Rechnungs-DTO. Für diesen ersten Leseschritt keinen zusätzlichen Auftrag-GET nur für den Termin einführen. Datum-/Nullable-Felder anhand tatsächlicher Daten behandeln.
+- InvoiceMapper liefert bei cancelled=true balance=0; daraus keinen Zahlungsstatus ableiten. Stornierung hat Vorrang in der Anzeige; bezahlt/unbezahlt bzw. Teilzahlung anhand Serverfeldern unterscheiden. Nicht den Intake-Erfolgsvalidator wiederverwenden: Detailansichten dürfen spätere Revisionen, andere annehmende Mitarbeiter, Teilzahlungen und Stornierungen enthalten.
+- Noch kein Frontend-Rechnungsfeature/Policy vorhanden. Bestehende Endpunkte für Rechnungsliste, Historie, Zahlung, Stornierung und Loginsperre sind keine automatische Freigabe neuer UI-Aktionen.
+
+Konkreter Vorschlag für die nächste Implementierung:
+1. In erfolgreicher Auftragsannahme Link „Rechnung anzeigen“ mit gespeicherter invoice.id; separate lazy Route /invoices/:id. Zunächst Frontend-Zugriff ADMIN/MANAGER passend zum Einstieg aus der Aufnahme; Backend-Leserechte unverändert. Andere interne Rollen und Kundenansicht später bewusst abstimmen.
+2. Reine lesende Detailseite mit Kunden-/Mitarbeiter-Snapshot, Nummer/Datumsangaben, Auftrags-ID, Positionen, Mengen/Einzelpreisen/Summen, Priorität, Währung und Zahlungs-/Stornostatus. Frischer GET bei Einstieg; keine Übernahme des alten Idempotenz-Receipts als aktueller Rechnungsstand.
+3. Navigation „Zur Auftragsannahme“ über Angular Router; der bisherige bestätigte Vorgang bleibt in derselben Sitzung erhalten. Neuer Auftrag weiterhin nur über die bestehende bewusste Aktion. Kein zusätzlicher Hauptmenüpunkt/keine Rechnungsliste in diesem kleinen Schritt.
+4. Positive sichere ID validieren; reaktive Routeparameter mit switchMap, alte Daten bei ID-/Sitzungswechsel sofort ausblenden, Antwort-ID prüfen. 401 bestehender Logout, 403 Zugriff verweigert ohne Logout, 404 nicht gefunden, Netzwerk-/Serverfehler mit bewusster GET-Wiederholung. Keine Rückleitungs-/Auth-Persistenz-Erweiterung.
+5. DOM-/Service-/Routertests für Erfolg, Rollen, kaputte IDs, schnelle Routenwechsel, unpassende Antwort, Sitzung, Fehler, Null-/Teilzahlungs-/Stornoanzeigen. PDF/Druck, Zahlung, Korrektur, Stornieren und Kundenportal separat.
+
+Beide context/AGENTS, README/HELP aktualisiert. Nur Codeinspektion und Dokumentation, keine Anwendungscodeänderung, keine neuen Tests oder Live-API-/Browserprüfung. Letzter tatsächlicher Stand Frontend 977/977 sowie beide TypeScript-Prüfungen/Build, Backend 437/437 in 33 Klassen. Keine Datenbankmutation, Staging oder Commit. Zusatzillustrationen bleiben separat.
+
 ## 09.3 abgeschlossen – Nutzerabnahme 09.3.4 (13. Dezember 2026)
 
 Der Nutzer bestätigt nach der Abschlusscheckliste „machen wir weiter alles läuft“. Damit ist 09.3.4 manuell vom Nutzer abgenommen und Kapitel 09.3 – Auftragsannahme innerhalb des vereinbarten Umfangs abgeschlossen. Dies ist Nutzer-Evidenz, kein zusätzlicher Live-Nachweis durch den Agenten.

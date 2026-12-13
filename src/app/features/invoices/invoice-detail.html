@@ -1,0 +1,22 @@
+<section class="invoice-page">
+ <a routerLink="/assignments/create">Zur Auftragsannahme</a>
+ <h1>Rechnung</h1>
+ @if (!allowed()) {<p role="alert">Keine Berechtigung für Rechnungen.</p>}
+ @else if (invoice(); as bill) {
+ <article aria-labelledby="invoice-number">
+ <h2 id="invoice-number">{{ bill.invoiceNumber }}</h2>
+ <p class="payment-status" role="status">{{ paymentStatus(bill) }}</p>
+ @if (bill.cancelled) {<p>Diese Rechnung ist storniert. Ein Restbetrag von null bedeutet hier keine vollständige Zahlung.</p>}
+ <dl><dt>Rechnungsdatum</dt><dd>{{ date(bill.invoiceDate) }}</dd><dt>Ausgestellt am</dt><dd>{{ date(bill.issuedAt) }}</dd><dt>Auftrags-ID</dt><dd>{{ bill.assignmentId }}</dd><dt>Priorität</dt><dd>{{ bill.priority }}</dd><dt>Revision</dt><dd>{{ bill.revision }}</dd></dl>
+ <h3>Kunde</h3><p>{{ bill.customerFirstName || '—' }} {{ bill.customerLastName || '' }}</p>
+ <dl><dt>Telefon</dt><dd>{{ bill.customerPhone || '—' }}</dd><dt>E-Mail</dt><dd>{{ bill.customerEmail || '—' }}</dd><dt>Adresse</dt><dd>{{ bill.customerAddress || '—' }}</dd><dt>Aufgenommen von</dt><dd>{{ bill.employeeName || '—' }}</dd></dl>
+ <h3>Leistungen</h3>
+ <div class="table-wrap" role="region" aria-label="Rechnungspositionen" tabindex="0"><table><caption>Gespeicherte Leistungen und Preise</caption><thead><tr><th scope="col">Leistung</th><th scope="col">Menge</th><th scope="col">Einzelpreis</th><th scope="col">Betrag</th></tr></thead><tbody>
+ @for (line of bill.lines; track $index) {<tr><td>{{ line.name }}</td><td>{{ quantity(line.quantity) }} {{ line.unit === 'piece' ? 'Stück' : line.unit }}</td><td>{{ money(line.unitPrice) }} FCFA</td><td>{{ money(line.lineTotal) }} FCFA</td></tr>}
+ </tbody></table></div>
+ <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(bill.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ money(bill.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(bill.amountTotal) }} FCFA</strong></dd><dt>Gezahlt</dt><dd>{{ money(bill.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ money(bill.balance) }} FCFA</dd><dt>Zahlungszeitpunkt</dt><dd>{{ paidAt(bill.paidAt) }}</dd></dl>
+ <p>Kundenangaben und Positionen entsprechen dem gespeicherten Rechnungsstand.</p>
+ </article>
+ } @else if (state()?.status === 'error') {<p role="alert">{{ state()?.message }}</p>@if(state()?.retryable){<button type="button" (click)="retry()">Erneut laden</button>}}
+ @else {<p role="status">Rechnung wird geladen …</p>}
+</section>

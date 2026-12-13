@@ -12,6 +12,8 @@ export const ACCESS_POLICY = {
 
   jobs: ['ADMIN', 'MANAGER', 'EMPLOYEE', 'ACCOUNTING'],
 
+  invoices: ['ADMIN', 'MANAGER'],
+
   assignmentIntake: ['ADMIN', 'MANAGER'],
 
   jobManagement: ['ADMIN'],

@@ -1,5 +1,19 @@
 # JobflowFrontend
 
+**09.4.1 abgenommen (13.12.2026):** Der Nutzer bestätigt den Rechnungslink, die funktionierende Detailansicht und Rücknavigation. Ältere offene Abnahmehinweise sind historisch. Dokumentationsnachtrag ohne neue Tests; letzter Frontend-Stand 1014 Tests sowie TypeScript/Build erfolgreich, Backend vorherige 437 nicht erneut ausgeführt. Weitere Rechnungsnavigation/PDF separat abstimmen; Zusatzbilder bleiben separat.
+
+## 09.4.1 – Rechnung anzeigen
+
+ADMIN/MANAGER können nach erfolgreicher Auftragsannahme über „Rechnung anzeigen“ die lazy Route /invoices/:id öffnen. Frischer GET /api/invoices/{id}, keine weitere Speicherung. Anzeige der Rechnungssnapshots/Positionen/Beträge mit eigenem Zahlungsstatus einschließlich Teilzahlung und Storno; bei Storno bedeutet Rest null nicht bezahlt. „Zur Auftragsannahme“ erhält die bestätigte Aufnahme innerhalb derselben Sitzung. Fehler-/Routen-/Sitzungswechsel sind abgesichert; Memory-only-Login bleibt erhalten. Backend-Leserechte unverändert, keine neue Rechnungsliste/Schreibaktionen/PDF.
+
+Implementiert, manuelle Nutzerabnahme offen; Checkliste im aktuellen context.md. Frontend 1014/1014 Tests in 38 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend vorherige 437 Tests nicht erneut ausgeführt; keine normale Datenbankmutation oder neue Live-Browserprüfung. Ältere Planungsabschnitte unten sind historisch.
+
+
+## 09.4.1 – Rechnungsdetail-Vertrag geprüft
+
+GET /api/invoices/{id} existiert bereits und liefert Rechnungssnapshots, Positionen, Summen und Zahlungs-/Stornodaten. Interne Konten dürfen lesen; Kunden nur eigene Rechnungen. Navigationsvorschlag: „Rechnung anzeigen“ nach erfolgreicher Aufnahme führt zu /invoices/:id mit frischem GET, zunächst ADMIN/MANAGER im Frontend. Backend-Leserechte bleiben unverändert. Vorschlag zur Nutzerentscheidung, noch keine Seite implementiert; kein zusätzliches Menü, keine Schreibaktionen/PDF. Details und Fehler-/Sitzungsregeln im aktuellen context.md. Stornierung darf bei balance=0 nicht als bezahlt interpretiert werden; das Rechnungs-DTO enthält keinen Auftragstermin. Dokumentations-/Codeinspektion ohne neue Tests oder Datenbankänderung.
+
+
 **Abnahme 13.12.2026:** Der Nutzer bestätigt die erfolgreiche Abschlussprüfung 09.3.4. Kapitel 09.3 – Auftragsannahme ist im vereinbarten Umfang abgeschlossen. Letzter Prüfstand: Frontend 977 Tests/TypeScript/Build, Backend 437 Tests erfolgreich; keine erneuten Tests für diesen Dokumentationsnachtrag. Historische offene Abnahmehinweise unten sind überholt. Nächster geplanter Schritt: 09.4 Rechnungsdetailansicht; Zusatzbilder bleiben separat.
 
 ## 09.3.4 – Integrationsabschluss (13.12.2026)
@@ -267,3 +281,5 @@ Validation: baseline 883 frontend; focused 95; full **933/933 in 36 files**, bot
 09.3.2 acceptance (2026-12-12): user confirmed correct manual behavior and approved commits. Validation, exact price preview, priority/full-payment draft choice and review are accepted; no order/customer/invoice/payment persistence is implemented. This is a documentation-only acceptance update, no test rerun or agent-observed live check. Last executed evidence: frontend 933/933 plus TypeScript/build, backend previous 437/437. Frontend's staged 09.3.1 must be committed before staging 09.3.2 to preserve separate steps; backend needs a documentation commit only. User executes commits; 09.3.3 requires a new instruction.
 
 Housekeeping (2026-12-12): removed only the user-identified accidental untracked file with a trailing dot from the frontend root; verified absence. No application changes, tests, staging or commit.
+
+Hinweis zur Rechnungsnavigation (13.12.2026): „Rechnung anzeigen“ steht ausschließlich in der gespeicherten Erfolgsanzeige direkt über „Neuen Auftrag aufnehmen“. Nach Start einer neuen Aufnahme oder nach Verlust der Memory-only-Sitzung ist diese Bestätigung nicht mehr vorhanden. Es gibt im bisherigen Umfang noch keine separate Rechnungsliste für ältere Rechnungen. Bei der lesenden Live-Prüfung war nur ein leerer, ungespeicherter Entwurf sichtbar; kein neuer Datensatz angelegt und kein Linkfehler der Erfolgsanzeige nachgewiesen.

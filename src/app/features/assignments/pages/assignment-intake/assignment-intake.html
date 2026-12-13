@@ -13,6 +13,7 @@
         <dl class="review-details"><dt>Auftrags-ID</dt><dd>{{ result.id }}</dd><dt>Kunden-ID</dt><dd>{{ result.customerId }}</dd><dt>Rechnungsnummer</dt><dd>{{ result.invoice.invoiceNumber }}</dd><dt>Kunde</dt><dd>{{ result.invoice.customerFirstName }} {{ result.invoice.customerLastName }}</dd><dt>Telefon</dt><dd>{{ result.invoice.customerPhone }}</dd><dt>Priorität</dt><dd>{{ result.priority }}</dd><dt>Termin</dt><dd>{{ serverDate(result.dueDate) }}</dd></dl>
         <dl class="totals"><dt>Zwischensumme</dt><dd>{{ serverMoney(result.invoice.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ serverMoney(result.invoice.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ serverMoney(result.invoice.amountTotal) }} FCFA</strong></dd><dt>Gespeicherte Zahlung</dt><dd>{{ serverMoney(result.invoice.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ serverMoney(result.invoice.balance) }} FCFA</dd><dt>Zahlungsstatus</dt><dd>{{ result.invoice.paid ? 'Bezahlt' : 'Offen' }}</dd></dl>
         @if (storedPriceChanged()) {<p role="status">Die gespeicherten Beträge oder Einheiten weichen von der Vorschau ab. Oben stehen die bestätigten Serverdaten.</p>}
+        <p><a class="view-invoice" [routerLink]="['/invoices', result.invoice.id]">Rechnung anzeigen</a></p>
         <button type="button" class="new-intake" (click)="newIntake()">Neuen Auftrag aufnehmen</button>
       </section>
     } @else if (displayReview(); as summary) {
