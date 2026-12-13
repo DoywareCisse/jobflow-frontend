@@ -5,16 +5,16 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { catchError, distinctUntilChanged, EMPTY, merge, startWith, Subject, switchMap, tap, timer } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
-import { CurrentUser } from '../../../../core/auth/auth.models';
 import { PageResponse } from '../../../../shared/models/page-response';
 import { CustomerResponse } from '../../../customers/models/customer.models';
 import { CustomerService } from '../../../customers/services/customer.service';
 import { JobResponse } from '../../../jobs/models/job.models';
 import { JobService } from '../../../jobs/services/job.service';
 import { JobIllustration } from '../../../jobs/components/job-illustration';
-import { calculatePreview, formatCents, IntakePriority, PreviewLine, provisionalDueDate, quantityMillis } from '../../intake-preview';
+import { amountCents, calculatePreview, formatCents, IntakePriority, provisionalDueDate, quantityMillis } from '../../intake-preview';
 
-type Session = {user: CurrentUser | null; version: number; allowed: boolean};
+import { IntakeReview, IntakeSession as Session, StoredIntake } from '../../models/intake.models';
+import { IntakeSubmissionService } from '../../services/intake-submission.service';
 type Load<T> = {status: 'idle' | 'loading' | 'error'; message?: string} | {status: 'success'; data: T};
 function trimmed(validator: ValidatorFn): ValidatorFn {
   return control => validator({value: typeof control.value === 'string' ? control.value.trim() : control.value} as AbstractControl);
@@ -25,12 +25,6 @@ function quantityValidator(unit: string): ValidatorFn {
   };
 }
 
-interface IntakeReview {
-  session: Session; fingerprint: string; title: string; description: string | null;
-  customer: {firstName: string; lastName: string; phone: string; email: string | null; address: string | null; id: number | null};
-  priority: IntakePriority; paymentSelected: boolean; dueDate: string;
-  lines: PreviewLine[]; subtotal: bigint; surcharge: bigint; total: bigint; paid: bigint; balance: bigint;
-}
 
 @Component({selector: 'app-assignment-intake', imports: [ReactiveFormsModule, JobIllustration],
   templateUrl: './assignment-intake.html', styleUrl: './assignment-intake.scss', changeDetection: ChangeDetectionStrategy.OnPush})
@@ -38,6 +32,7 @@ export class AssignmentIntake implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly customerService = inject(CustomerService);
   private readonly jobService = inject(JobService);
+  private readonly submission = inject(IntakeSubmissionService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshJobs = new Subject<void>();
@@ -135,7 +130,8 @@ export class AssignmentIntake implements OnInit {
     return value && this.canReview() && this.owns(value.session) && value.fingerprint === this.fingerprint() ? value : null;
   });
   openReview(): void {
-    if (!this.canEdit()) return;
+    if (!this.canEdit() || this.draftLocked()) return;
+    this.preflightError.set(null);
     this.attemptedReview.set(true);
     this.customerForm.markAllAsTouched(); this.orderForm.markAllAsTouched(); this.positions.markAllAsTouched(); this.optionsForm.markAllAsTouched();
     const preview = this.preview();
@@ -150,7 +146,60 @@ export class AssignmentIntake implements OnInit {
       description: optional(this.orderForm.controls.description.value), customer, priority: this.priority(), paymentSelected: this.paymentSelected(), dueDate: this.dueDate(),
       lines: preview.lines, subtotal: preview.subtotal, surcharge: preview.surcharge, total: preview.total, paid: preview.paid, balance: preview.balance});
   }
-  backToEditing(): void {this.reviewState.set(null);}
+  backToEditing(): void {
+    const state=this.submission.state();
+    if (state.phase==='rejected') {
+      const review=this.submission.editRejected();
+      if (review && (review.fingerprint!==this.fingerprint() || !this.jobsLoaded())) this.restoreRejectedDraft(review);
+    } else if (state.phase!=='idle') return;
+    this.reviewState.set(null); this.preflightError.set(null);
+  }
+
+  readonly submissionState = this.submission.state;
+  readonly saving = computed(() => this.submissionState().phase === 'sending');
+  readonly draftLocked = computed(() => this.submissionState().phase !== 'idle');
+  readonly displayReview = computed(() => {
+    if (!this.canEdit()) return null;
+    const state = this.submissionState();
+    return state.phase !== 'idle' && state.phase !== 'success' ? state.attempt.review : state.phase === 'idle' ? this.review() : null;
+  });
+  readonly savedResult = computed(() => {const state=this.submissionState();return this.canEdit() && state.phase==='success' ? state.result : null;});
+  readonly submitMessage = computed(() => {const state=this.submissionState();return state.phase==='rejected'||state.phase==='uncertain' ? state.message : null;});
+  readonly preflightError = signal<string | null>(null);
+  readonly restorationNotice = signal<string | null>(null);
+  private restoredPositions: {jobId: number; quantity: string}[] | null = null;
+  readonly storedPriceChanged = computed(() => {
+    const state=this.submissionState();
+    return state.phase==='success' && (amountCents(state.result.invoice.amountTotal)!==state.attempt.review.total ||
+      state.result.invoice.lines.some(line=>{const original=state.attempt.review.lines.find(item=>item.job.id===line.jobId);return !original || line.unit!==original.job.unit || amountCents(line.unitPrice)!==original.unitCents;}));
+  });
+  serverMoney(value: number): string {return formatCents(amountCents(value)!);}
+  serverDate(value: string): string {return new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));}
+  saveIntake(): void {
+    if (!this.canEdit()) return;
+    const state=this.submissionState();
+    if (state.phase==='rejected') {this.submission.retry();return;}
+    const review=this.review();
+    if (state.phase!=='idle' || !review || !this.canReview()) return;
+    this.preflightError.set(null);
+    try {this.submission.submit(review);} catch {this.preflightError.set('Die sichere Übermittlung konnte nicht vorbereitet werden. Es wurde keine Anfrage gesendet.');}
+  }
+  retryIntake(): void {if (this.canEdit() && this.submissionState().phase==='uncertain') this.submission.retry();}
+  newIntake(): void {
+    if (!this.canEdit() || !this.submission.startNew()) return;
+    this.clearDraft(); this.refreshJobs.next();
+  }
+  private restoreRejectedDraft(review: IntakeReview): void {
+    this.clearDraft();
+    this.customerForm.setValue({firstName:review.customer.firstName,lastName:review.customer.lastName,phone:review.customer.phone.slice(4),email:review.customer.email??'',address:review.customer.address??''});
+    this.orderForm.setValue({title:review.title,description:review.description??''});
+    this.optionsForm.setValue({priority:review.priority,paid:review.paymentSelected});
+    this.orderForm.markAsDirty();this.customerForm.markAsDirty();
+    this.restoredPositions=review.lines.map(line=>({jobId:line.job.id,quantity:line.quantity}));
+    this.restorationNotice.set('Entwurf wiederhergestellt. Aktuelle Leistungen werden geladen; Bestandskunden bitte erneut auswählen.');
+    this.refreshJobs.next();
+    if (review.customer.id!==null) {this.customerMode.set('existing');this.searchTerm.set(review.customer.phone);this.searches.next({term:review.customer.phone,page:0,immediate:true});}
+  }
 
   private readonly price = new Intl.NumberFormat('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   formatPrice(value: number): string {return this.price.format(value);}
@@ -165,8 +214,17 @@ export class AssignmentIntake implements OnInit {
         if (!this.owns(session) || !this.validId(session.user?.employeeId)) return EMPTY;
         return merge(
           this.refreshJobs.pipe(startWith(undefined), switchMap(() => {
+            if (this.draftLocked()) return EMPTY;
             this.jobState.set({status: 'loading'});
-            return this.jobService.findAll().pipe(tap(data => {if (this.owns(session)) this.jobState.set({status: 'success', data});}),
+            return this.jobService.findAll().pipe(tap(data => {if (this.owns(session)) {
+              this.jobState.set({status:'success',data});
+              if (this.restoredPositions) {
+                const restore=this.restoredPositions;this.restoredPositions=null;
+                for (const item of restore) {const job=data.find(job=>job.id===item.jobId);if(job){const line=this.createPosition(job);line.controls.quantity.setValue(item.quantity);this.positions.push(line);}}
+                this.positions.markAsDirty();
+                if (this.positions.length!==restore.length) this.restorationNotice.set('Nicht mehr verfügbare Leistungen wurden nicht übernommen. Positionen und Kundenauswahl prüfen.');
+              }
+            }}),
               catchError(error => {if (this.owns(session)) this.jobState.set({status: 'error', message: this.message(error, 'Leistungen')}); return EMPTY;}));
           })),
           this.searches.pipe(switchMap(request => {
@@ -181,26 +239,26 @@ export class AssignmentIntake implements OnInit {
   }
   private matches(session: Session, term: string): boolean {return this.owns(session) && this.customerMode() === 'existing' && this.searchTerm().trim() === term;}
   setCustomerMode(mode: 'new' | 'existing'): void {
-    if (!this.canEdit() || this.review() || mode === this.customerMode()) return;
+    if (!this.canEdit() || this.draftLocked() || this.review() || mode === this.customerMode()) return;
     if ((this.customerForm.dirty || this.selectedCustomer()) && !window.confirm('Kundenauswahl und erfasste Kundendaten verwerfen?')) return;
     this.customerForm.reset(); this.selectedCustomer.set(null); this.searchTerm.set(''); this.customerMode.set(mode);
     this.searches.next({term: '', page: 0});
   }
   searchCustomers(value: string): void {
-    if (!this.canEdit() || this.review() || this.customerMode() !== 'existing') return;
+    if (!this.canEdit() || this.draftLocked() || this.review() || this.customerMode() !== 'existing') return;
     this.searchTerm.set(value); this.selectedCustomer.set(null); this.customerState.set({status: 'idle'});
     this.searches.next({term: value.trim(), page: 0});
   }
   customerPageMove(delta: -1 | 1): void {
     const page = this.customerPage();
-    if (!this.canEdit() || this.review() || this.customerMode() !== 'existing' || !page || this.customerLoading()) return;
+    if (!this.canEdit() || this.draftLocked() || this.review() || this.customerMode() !== 'existing' || !page || this.customerLoading()) return;
     const target = page.number + delta;
     if (target < 0 || target >= page.totalPages) return;
     this.selectedCustomer.set(null); this.searches.next({term: this.searchTerm().trim(), page: target, immediate: true});
   }
-  retryCustomers(): void {if (this.canEdit() && !this.review() && !this.customerLoading()) this.searches.next({term: this.searchTerm().trim(), page: 0, immediate: true});}
+  retryCustomers(): void {if (this.canEdit() && !this.draftLocked() && !this.review() && !this.customerLoading()) this.searches.next({term: this.searchTerm().trim(), page: 0, immediate: true});}
   selectCustomer(customer: CustomerResponse): void {
-    if (!this.canEdit() || this.review() || this.customerMode() !== 'existing' || !this.validId(customer.id)) return;
+    if (!this.canEdit() || this.draftLocked() || this.review() || this.customerMode() !== 'existing' || !this.validId(customer.id)) return;
     const match = this.customerPage()?.content.find(c => c === customer);
     if (match) this.selectedCustomer.set(match);
   }
@@ -208,19 +266,20 @@ export class AssignmentIntake implements OnInit {
     return this.fb.group({job: this.fb.control(job), quantity: ['1', [Validators.required, quantityValidator(job.unit)]]});
   }
   addJob(job: JobResponse): void {
-    if (!this.canEdit() || this.review() || this.jobsLoading() || !this.jobs().includes(job) || !this.validId(job.id)) return;
+    if (!this.canEdit() || this.draftLocked() || this.review() || this.jobsLoading() || !this.jobs().includes(job) || !this.validId(job.id)) return;
     const existing = this.positions.controls.find(line => line.controls.job.value.id === job.id);
     if (existing) return; // One editable row per catalogue item.
     this.positions.push(this.createPosition(job)); this.positions.markAsDirty();
   }
-  removeJob(index: number): void {if (this.canEdit() && !this.review() && Number.isInteger(index) && index >= 0 && index < this.positions.length) {this.positions.removeAt(index); this.positions.markAsDirty();}}
+  removeJob(index: number): void {if (this.canEdit() && !this.draftLocked() && !this.review() && Number.isInteger(index) && index >= 0 && index < this.positions.length) {this.positions.removeAt(index); this.positions.markAsDirty();}}
   isSelected(id: number): boolean {this.positionValues(); return this.positions.controls.some(line => line.controls.job.value.id === id);}
   loadJobs(): void {
-    if (!this.canEdit() || this.review() || this.jobsLoading()) return;
+    if (!this.canEdit() || this.draftLocked() || this.review() || this.jobsLoading()) return;
     if (this.positions.length && !window.confirm('Leistungen neu laden und bisherige Positionen verwerfen?')) return;
     this.positions.clear(); this.refreshJobs.next();
   }
   private clearDraft(): void {
+    this.preflightError.set(null);this.restorationNotice.set(null);this.restoredPositions=null;
     this.reviewState.set(null); this.attemptedReview.set(false); this.optionsForm.reset({priority: 'NORMAL', paid: false});
     this.customerForm.reset(); this.orderForm.reset({title: 'Wäscheauftrag', description: ''}); this.positions.clear(); this.positions.markAsPristine(); this.positions.markAsUntouched();
     this.customerMode.set('new'); this.selectedCustomer.set(null); this.searchTerm.set('');
@@ -229,10 +288,14 @@ export class AssignmentIntake implements OnInit {
   canLeave(): boolean {
     const context = this.context();
     if (!context || !this.owns(context)) return true; // Session end must never be trapped by a draft.
+    const phase=this.submissionState().phase;
+    if (phase==='success') return true;
+    if (phase==='sending' || phase==='uncertain') return window.confirm('Der Speicherzustand ist noch nicht geklärt. Der Auftrag kann gespeichert werden. Innerhalb dieser Sitzung kannst du zur Aufnahme zurückkehren; Seite wirklich verlassen?');
+    if (phase==='rejected') return window.confirm('Die Aufnahme wurde abgelehnt. Prüfansicht verlassen?');
     return !(this.customerForm.dirty || this.orderForm.dirty || this.positions.dirty || this.optionsForm.dirty || this.selectedCustomer()) || window.confirm('Ungespeicherten Entwurf verwerfen?');
   }
   @HostListener('window:beforeunload', ['$event']) beforeUnload(event: BeforeUnloadEvent): void {
-    if (this.context() && this.owns(this.context()!) && (this.customerForm.dirty || this.orderForm.dirty || this.positions.dirty || this.optionsForm.dirty || this.selectedCustomer())) {event.preventDefault(); event.returnValue = '';}
+    if (this.submissionState().phase!=='success' && this.context() && this.owns(this.context()!) && (this.draftLocked() || this.customerForm.dirty || this.orderForm.dirty || this.positions.dirty || this.optionsForm.dirty || this.selectedCustomer())) {event.preventDefault(); event.returnValue = '';}
   }
   private message(error: unknown, noun: string): string {
     if (!(error instanceof HttpErrorResponse)) return `${noun} konnten nicht geladen werden.`;

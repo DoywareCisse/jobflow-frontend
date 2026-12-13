@@ -3,6 +3,8 @@ import { computed, signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { storedFixture } from '../../testing/intake.fixtures';
+import { IntakeRequest } from '../../models/intake.models';
 import { AssignmentIntake } from './assignment-intake';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
@@ -171,7 +173,7 @@ describe('AssignmentIntake draft', () => {
   });
   it('should never issue a write from repeated review requests or review navigation', () => {
     validNewDraft();component().openReview();component().openReview();render();component().backToEditing();component().openReview();render();http.expectNone(()=>true);
-    expect(root().querySelector('.review-panel')!.textContent).toContain('noch nicht gespeichert');
+    expect(root().querySelector('.review-panel')!.textContent).toContain('noch keine erfolgreiche Speicherung bestätigt');
   });
   it('should ignore new-customer validation when a current existing customer is selected', () => {
     load();search().flush({data:createCustomerPage([TEST_CUSTOMER])});render();root().querySelector<HTMLButtonElement>('.customer-option')!.click();component().addJob(component().jobs()[0]);render();
@@ -185,4 +187,47 @@ describe('AssignmentIntake draft', () => {
     validNewDraft();component().optionsForm.setValue({priority:'EXPRESS',paid:true});openReview();user.set({...TEST_CURRENT_USER,role:'EMPLOYEE'});expect(component().review()).toBeNull();render();
     expect(root().querySelector('.review-panel')).toBeNull();expect(component().optionsForm.controls.paid.value).toBe(false);http.expectNone(()=>true);
   });
+  function confirmIntake() {
+    root().querySelector<HTMLButtonElement>('.save-intake')!.click();render();
+    return http.expectOne('/api/assignments');
+  }
+  it('should save only after confirmation and show authoritative receipt amounts', () => {
+    validNewDraft();openReview();http.expectNone('/api/assignments');
+    const pending=confirmIntake();
+    root().querySelector<HTMLButtonElement>('.save-intake')!.click();http.expectNone('/api/assignments');
+    expect(root().querySelector<HTMLButtonElement>('.back-to-edit')!.disabled).toBe(true);
+    const request=JSON.parse(pending.request.body) as IntakeRequest;
+    expect(request.newCustomer).toMatchObject({firstName:'Test',phone:'709123456'});
+    pending.flush({data:storedFixture(request,600)});render();
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('INV-SYNTHETIC-ACCEPTANCE');
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('600,00 FCFA');
+    expect(root().querySelector('.review-panel')).toBeNull();expect(component().canLeave()).toBe(true);
+  });
+  it('should freeze uncertain submissions and replay the same bytes and key deliberately', () => {
+    validNewDraft();openReview();const first=confirmIntake();
+    const body=first.request.body;const key=first.request.headers.get('Idempotency-Key');
+    first.flush({}, {status:503,statusText:'Unavailable'});render();
+    component().backToEditing();render();expect(root().querySelector('form')).toBeNull();
+    root().querySelector<HTMLButtonElement>('.retry-intake')!.click();render();
+    const retry=http.expectOne('/api/assignments');expect(retry.request.body).toBe(body);
+    expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+    retry.flush({data:storedFixture(JSON.parse(body))});render();expect(root().querySelector('.saved-panel')).not.toBeNull();
+  });
+  it('should return to the unchanged editable draft after a known rejection', () => {
+    validNewDraft();openReview();const pending=confirmIntake();pending.flush({}, {status:409,statusText:'Conflict'});render();
+    root().querySelector<HTMLButtonElement>('.back-to-edit')!.click();render();
+    expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('Test');
+    expect(component().positions.length).toBe(1);http.expectNone('/api/assignments');
+  });
+  it('should retain a pending command across component destruction without a second POST', () => {
+    validNewDraft();openReview();const pending=confirmIntake();fixture.destroy();
+    expect(pending.cancelled).toBe(false);
+    fixture=TestBed.createComponent(AssignmentIntake);render();http.expectNone(()=>true);
+    pending.flush({data:storedFixture(JSON.parse(pending.request.body))});render();
+    expect(root().querySelector('.saved-panel')).not.toBeNull();
+    root().querySelector<HTMLButtonElement>('.new-intake')!.click();render();
+    http.expectOne('/api/jobs').flush({data:[TEST_JOB]});render();
+    expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('');
+  });
+
 });

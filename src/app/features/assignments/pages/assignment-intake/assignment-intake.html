@@ -1,15 +1,26 @@
 <section class="intake-page">
-  <header><p class="eyebrow">Kunde und Leistungen erfassen</p><h1>Auftragsannahme</h1><p class="draft-notice" role="status">Entwurf – noch nicht gespeichert.</p></header>
+  <header><p class="eyebrow">Kunde und Leistungen erfassen</p><h1>Auftragsannahme</h1><p class="draft-notice" role="status">{{ savedResult() ? 'Aufnahme gespeichert.' : saving() ? 'Aufnahme wird gespeichert …' : 'Entwurf – noch nicht gespeichert.' }}</p></header>
   @if (!canUse()) {
     <p role="alert">Keine Berechtigung zur Auftragsannahme.</p>
   } @else if (!canEdit()) {
     <p role="alert">Für die Auftragsannahme muss dein Konto einem aktiven Mitarbeiter zugeordnet sein.</p>
   } @else {
     <p>Aufgenommen von <strong>{{ employeeName() }}</strong></p>
-    @if (review(); as summary) {
+    @if (savedResult(); as result) {
+      <section class="panel saved-panel" aria-labelledby="saved-title">
+        <h2 id="saved-title">Auftrag erfolgreich angenommen</h2>
+        <p role="status">Auftrag und Rechnung sind gespeichert.</p>
+        <dl class="review-details"><dt>Auftrags-ID</dt><dd>{{ result.id }}</dd><dt>Kunden-ID</dt><dd>{{ result.customerId }}</dd><dt>Rechnungsnummer</dt><dd>{{ result.invoice.invoiceNumber }}</dd><dt>Kunde</dt><dd>{{ result.invoice.customerFirstName }} {{ result.invoice.customerLastName }}</dd><dt>Telefon</dt><dd>{{ result.invoice.customerPhone }}</dd><dt>Priorität</dt><dd>{{ result.priority }}</dd><dt>Termin</dt><dd>{{ serverDate(result.dueDate) }}</dd></dl>
+        <dl class="totals"><dt>Zwischensumme</dt><dd>{{ serverMoney(result.invoice.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ serverMoney(result.invoice.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ serverMoney(result.invoice.amountTotal) }} FCFA</strong></dd><dt>Gespeicherte Zahlung</dt><dd>{{ serverMoney(result.invoice.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ serverMoney(result.invoice.balance) }} FCFA</dd><dt>Zahlungsstatus</dt><dd>{{ result.invoice.paid ? 'Bezahlt' : 'Offen' }}</dd></dl>
+        @if (storedPriceChanged()) {<p role="status">Die gespeicherten Beträge oder Einheiten weichen von der Vorschau ab. Oben stehen die bestätigten Serverdaten.</p>}
+        <button type="button" class="new-intake" (click)="newIntake()">Neuen Auftrag aufnehmen</button>
+      </section>
+    } @else if (displayReview(); as summary) {
       <section class="panel review-panel" aria-labelledby="review-title">
         <h2 id="review-title">Angaben prüfen</h2>
-        <p class="draft-notice" role="status">Prüfansicht – Kunde, Auftrag, Rechnung und Zahlung sind noch nicht gespeichert.</p>
+        <p class="draft-notice" role="status">{{ saving() ? 'Aufnahme wird übermittelt. Bitte warten.' : submissionState().phase === 'uncertain' ? 'Speicherzustand ungeklärt.' : 'Prüfansicht – noch keine erfolgreiche Speicherung bestätigt.' }}</p>
+        @if (submitMessage(); as message) {<p role="alert" class="submit-error">{{ message }}</p>}
+        @if (preflightError(); as message) {<p role="alert">{{ message }}</p>}
         <h3>Kunde</h3>
         <p><strong>{{ summary.customer.firstName }} {{ summary.customer.lastName }}</strong></p>
         <p>{{ summary.customer.id === null ? 'Neuer Kunde' : 'Bestehender Kunde · ID ' + summary.customer.id }}</p>
@@ -24,9 +35,18 @@
         </table></div>
         <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(summary.subtotal) }} FCFA</dd><dt>{{ summary.priority === 'EXPRESS' ? 'EXPRESS-Zuschlag (50 %)' : 'Zuschlag' }}</dt><dd>{{ money(summary.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(summary.total) }} FCFA</strong></dd><dt>Als Zahlung vorgemerkt</dt><dd>{{ money(summary.paid) }} FCFA</dd><dt>Verbleibender Betrag</dt><dd>{{ money(summary.balance) }} FCFA</dd></dl>
         <p>Unverbindliche Vorschau anhand des geladenen Katalogs. Beim späteren Speichern legt der Server Preise, Beträge und Termin fest.</p>
-        <button type="button" class="back-to-edit" (click)="backToEditing()">Zurück zur Bearbeitung</button>
+        <div class="submission-actions">
+          @if (submissionState().phase === 'uncertain') {
+            <button type="button" class="retry-intake" (click)="retryIntake()">Dieselbe Anfrage erneut prüfen</button>
+            <p>Inhalt und Übermittlungsschlüssel bleiben unverändert. Nach Neuladen oder Abmelden ist die Wiederaufnahme nicht garantiert; dann gespeicherte Aufträge prüfen.</p>
+          } @else {
+            <button type="button" class="save-intake" [disabled]="saving()" (click)="saveIntake()">{{ saving() ? 'Wird gespeichert …' : 'Auftrag annehmen und Rechnung erstellen' }}</button>
+          }
+          <button type="button" class="back-to-edit" [disabled]="saving() || submissionState().phase === 'uncertain'" (click)="backToEditing()">Zurück zur Bearbeitung</button>
+        </div>
       </section>
     } @else {
+      @if (restorationNotice(); as message) {<p role="status">{{ message }}</p>}
       @if (attemptedReview() && validationErrors().length) {
         <div id="validation-summary" class="validation-summary" role="alert"><h2>Bitte Angaben prüfen</h2><ul>@for (error of validationErrors(); track $index) {<li>{{ error }}</li>}</ul></div>
       }

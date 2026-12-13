@@ -1,7 +1,47 @@
 # JobFlow – Frontend-Kontext für Codex
 
-Stand: 12. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
+Stand: 13. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
+
+## 09.3.3 vom Nutzer abgenommen (13. Dezember 2026)
+
+Der Nutzer meldet „alles läuft“ und bestätigt ausdrücklich, dass dies die manuelle Abnahme von 09.3.3 – Auftragsannahme speichern ist. Damit ist dieser Implementierungsschritt manuell vom Nutzer abgenommen. Dies ist Nutzer-Evidenz, keine zusätzliche vom Agenten beobachtete Browser-/API-Prüfung. Historische offene Abnahmehinweise unten beschreiben den früheren Stand.
+
+Dokumentationsnachtrag ohne Codeänderung oder erneute Tests. Letzter Frontend-Prüfstand: 974/974 Tests in 37 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich; Backend vorherige 437/437 nicht erneut ausgeführt. Beide context/AGENTS sowie README/HELP aktualisiert. Keine Datenbankmutation, kein Staging/Commit durch den Agenten. Git-Befehle für den Nutzer betreffen 09.3.3 und dessen Kerndokumentation; die separat vorbereiteten Bilddateien und Bild-READMEs bleiben ungestaged für ihren eigenen Schritt. Ihre App-Registrierung ist weiterhin offen; die Abnahme von 09.3.3 bestätigt nicht automatisch diese Bildintegration.
+
+Nächster kleiner Schritt: nach dem Nutzer-Commit separat 09.3.4 – Integration und Abschluss der Auftragsannahme abstimmen. Keine automatische Umsetzung weiterer Schritte.
+
+## Ergänzende Leistungsmotive (13. Dezember 2026)
+
+Auf Nutzerwunsch 13 neue Illustrationen mit dem eingebauten image_gen erzeugt und als unveränderte PNGs unter Frontend public/images/jobs/new-motifs gespeichert: Bluse, Safarihemd, T-Shirt, Hosenensemble, Rockensemble, Schlafanzug, Brautkleid, Babybody, Moskitonetz, Tagesdecke, Seidenkleid, Waschen + Trocknen und Wäsche pro Kilogramm (Korb auf Waage). Das bestehende DRYING-Bild deckt Trocknen allein ab. Vorschau, Zuordnungsvorschläge und finale Prompts stehen in new-motifs/README.md.
+
+Status: Bilddateien vorbereitet, noch keine neuen auswählbaren illustrationKey-Werte. Die bisherigen 34 registrierten WebP-Motive, Backend-Enum und Datenbank-Constraint bleiben unverändert. Spätere Integration benötigt abgestimmte neue Schlüssel in Backend/Frontend und eine neue Migration; V20 nicht nachträglich verändern. Keine bestehenden Zuordnungen, Katalogdatensätze, Preise, kg-Paketregeln oder Zahlungsregeln aus dem Foto übernommen. Unklare/verdeckte Bezeichnungen nicht geraten. Visuelle Nutzerabnahme offen; 09.3.3-Abnahme ebenfalls weiter offen.
+
+Prüfung: alle 13 lokalen Dateien auf PNG-Signatur, quadratische Abmessungen und Mindestgröße 640px geprüft; Motive visuell angesehen. Keine Anwendungscodeänderung, deshalb keine neuen Anwendungstests. Letzter Frontend-Prüfstand weiterhin 974/974 plus beide TypeScript-Prüfungen/Build; Backend vorherige 437/437 nicht erneut ausgeführt. Keine normale Datenbankmutation, kein Staging/Commit. Alle sechs Kerndokumente und betroffene Bilddokumentation aktualisiert.
+
+## 09.3.3 – Auftragsannahme speichern (12. Dezember 2026)
+
+Aktueller Stand: vom Nutzer beauftragt und implementiert; manuelle Abnahme noch offen. Dieser Abschnitt ersetzt ältere Aussagen, 09.3.3 sei noch nicht beauftragt. Beide Arbeitsverzeichnisse waren zu Beginn sauber; historische Hinweise auf den früheren Index sind keine aktuelle Git-Lage.
+
+- Erst die ausdrückliche Bestätigung in der Prüfansicht sendet POST /api/assignments. Genau eine Kundenalternative (customerId oder newCustomer), eigene Mitarbeiter-ID, Titel/Beschreibung, Priorität, Zahlungswahl und jobId/Menge werden übermittelt. Neue Telefonnummer lokal mit neun Ziffern; keine Vorschaupreise, Bildschlüssel oder separaten Kunden-/Konto-/Rechnungs-POSTs. Das bestehende Backend erzeugt die zusammengehörigen Daten in seiner Transaktion.
+- Ein kryptografisch erzeugter UUID-Idempotency-Key und der serialisierte Body werden pro bestätigter Aufnahme festgehalten. Doppelklicks und Bearbeitung während des Sendens sind gesperrt. Keine automatischen Schreibwiederholungen. Eine bewusst ausgelöste Wiederholung verwendet exakt denselben Body und Schlüssel.
+- Ein einzelner, begrenzter In-Memory-Vorgang im root-Service überlebt Angular-Routenwechsel derselben Sitzung, einschließlich noch laufender HTTP-Anfrage. Rückkehr zeigt den laufenden Vorgang oder dessen Ergebnis ohne erneuten POST. Kein allgemeiner Daten-Cache und keine Persistenz in Storage/URLs. Logout, Identitäts-/Berechtigungswechsel und Reload verwerfen diesen lokalen Zustand; ein HTTP-Abbruch beweist keinen Rollback. Bei unbekanntem Ergebnis vor Neuanlage serverseitig klären.
+- Bekannte Ablehnungen 400/403/404/409/422 erlauben Korrektur; ein bereits ungewisser Versuch bleibt auch bei späterer Ablehnung ungewiss. Netz-/Serverfehler, unerwartete oder unpassende Bestätigungen und Idempotenzkonflikte erlauben nur dieselbe manuelle Wiederholung. Kein neuer Vorgang aus einem ungeklärten Ergebnis. Nach Rückkehr zur Bearbeitung eines verworfenen Seitenentwurfs werden Katalogpositionen frisch geladen und Bestandskunden müssen erneut ausgewählt werden.
+- Erfolg erst nach plausibler, zur Anfrage passender Antwort: Auftrags-/Kunden-ID, Rechnungsnummer, tatsächlicher Servertermin, Priorität sowie Rechnungs-/Zahlungs-/Restbeträge. Preise und Positionssummen werden auf Konsistenz geprüft; gültige serverseitige Preisänderungen werden akzeptiert und gegenüber der Vorschau kenntlich gemacht. Nullrechnungen können serverseitig bereits bezahlt sein. Erst nach bestätigtem Erfolg ist „Neue Auftragsannahme“ möglich. Die Anzeige ist die Bestätigung dieses Vorgangs, keine aktuelle Rechnungsdetailansicht nach späteren Änderungen.
+- Bestehende Rollen ADMIN/MANAGER und Memory-only-Authentifizierung bleiben erhalten. 401 beendet die Sitzung ohne Navigationsfalle; 403 bleibt eine fachliche Ablehnung ohne Logout. Keine Backend-Code-, Schema-, Berechtigungs- oder Endpunktänderung.
+
+Automatisch ausgeführt: Frontend 974/974 Tests in 37 Dateien (Baseline 933/933), beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Neu geprüft: Anfragevertrag, Schlüssel/Byte-identische Wiederholung, Ablehnung/Ungewissheit, Empfangsdatenprüfung, Doppelklicks, DOM-Bestätigung, echte Router-/Auth-/Interceptor-Integration mit simuliertem HTTP, Seitenwechsel und 401/403. Backend zuletzt 437/437 in 33 Klassen; für diesen reinen Frontend-Schritt nicht erneut ausgeführt. Kein Live-Browser-/API-Nachweis, keine Mutation der normalen Datenbank, keine Migration, kein Staging oder Commit durch den Agenten.
+
+### Manuelle Abnahme 09.3.3 (offen)
+
+Achtung: Der neue Bestätigungsbutton speichert tatsächlich. Nur synthetische Kundendaten und eine noch nicht vergebene lokale Testtelefonnummer verwenden.
+
+1. Als ADMIN oder MANAGER neuen Testkunden, mindestens eine Leistung und NORMAL/unbezahlt aufnehmen. Vor Bestätigung darf kein Auftrag entstehen. In der Prüfansicht bestätigen, Doppelklick prüfen; Erfolg muss Auftrags-/Kunden-ID und Rechnungsnummer mit korrektem Betrag/Rest zeigen. Backend-Daten kontrollieren: ein Kunde, passendes Konto, ein Auftrag und eine Rechnung.
+2. Über „Neue Auftragsannahme“ denselben Kunden suchen/auswählen und eine weitere Aufnahme mit EXPRESS/voll bezahlt bestätigen. Kunde/Konto werden wiederverwendet, Termin/Zuschlag/Zahlung/Rest stimmen mit Serverdaten überein.
+3. Bekannten Konflikt (z. B. bereits vergebene Telefonnummer bei Neukunde) prüfen: kein falscher Erfolg, Korrektur möglich. Bei gezielt simulierter verlorener Antwort denselben Vorgang wiederholen; im Netzwerk Body und Idempotency-Key unverändert, keine zweite Anlage. Eine bloß offline vor Versand blockierte Anfrage beweist noch keine Wiederholung nach bereits erfolgtem Commit.
+4. Innerhalb derselben Anmeldung weg- und zurücknavigieren: bestätigter Vorgang bleibt sichtbar und wird nicht erneut gesendet. Logout/Neuanmeldung zeigt keine alten Personendaten. Reload beendet wie bisher die Memory-only-Sitzung; bei ungeklärtem Speichern zunächst den Serverzustand kontrollieren.
+
+Nächster Schritt: Nutzerabnahme von 09.3.3; danach Git-Befehle mit englischer Commitnachricht und anschließend separat abgestimmter Integrationsabschluss 09.3.4. Vollständige Rechnungsdetail-/PDF-Ansicht gehört zu 09.4.
 
 ## 09.3.2 vom Nutzer abgenommen (12. Dezember 2026)
 

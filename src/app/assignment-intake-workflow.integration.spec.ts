@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { storedFixture } from './features/assignments/testing/intake.fixtures';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
@@ -155,4 +156,34 @@ describe('Assignment intake draft workflow integration', () => {
     await login('ADMIN');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();fillNewCustomer();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();root().querySelector<HTMLButtonElement>('.review-button')!.click();render();
     vi.mocked(window.confirm).mockReturnValue(false);root().querySelector<HTMLButtonElement>('header button')!.click();await settle();expect(router.url).toBe('/login');expect(root().querySelector('.review-panel')).toBeNull();expect(window.confirm).not.toHaveBeenCalled();http.expectNone(()=>true);
   });
+  async function submitNewIntake() {
+    await login('MANAGER');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
+    fillNewCustomer();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();
+    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();
+    root().querySelector<HTMLButtonElement>('.save-intake')!.click();render();
+    return api('/api/assignments');
+  }
+  it('should retain a confirmed command across real router navigation and show its receipt on return', async () => {
+    const pending=await submitNewIntake();expect(pending.request.method).toBe('POST');
+    expect(pending.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/);
+    await open('/dashboard');expect(pending.cancelled).toBe(false);
+    pending.flush({data:storedFixture(JSON.parse(pending.request.body))});render();
+    await open('/assignments/create');http.expectNone(()=>true);
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('INV-SYNTHETIC-ACCEPTANCE');
+  });
+  it('should terminate an expired saving session without a false success or navigation trap', async () => {
+    const pending=await submitNewIntake();vi.mocked(window.confirm).mockReturnValue(false);
+    pending.flush({}, {status:401,statusText:'Unauthorized'});await settle();
+    expect(auth.isAuthenticated()).toBe(false);expect(router.url).toBe('/login');
+    expect(root().querySelector('.saved-panel')).toBeNull();expect(window.confirm).not.toHaveBeenCalled();
+    http.expectNone(()=>true);
+  });
+  it('should retain authentication after a forbidden intake and permit correction', async () => {
+    const pending=await submitNewIntake();pending.flush({}, {status:403,statusText:'Forbidden'});await settle();
+    expect(auth.isAuthenticated()).toBe(true);expect(router.url).toBe('/assignments/create');
+    expect(root().querySelector('.saved-panel')).toBeNull();
+    root().querySelector<HTMLButtonElement>('.back-to-edit')!.click();render();
+    expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('Review');http.expectNone(()=>true);
+  });
+
 });

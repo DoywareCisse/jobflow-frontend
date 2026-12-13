@@ -1,5 +1,20 @@
 # JobflowFrontend
 
+**Abnahme 13.12.2026:** Der Nutzer hat 09.3.3 – Auftragsannahme speichern nach erfolgreicher manueller Prüfung ausdrücklich genehmigt. Ältere offene Abnahmehinweise beschreiben den früheren Stand. Dokumentationsnachtrag ohne neue Tests; letzter Frontend-Stand 974/974 sowie TypeScript/Build erfolgreich. Zusätzliche Bildmotive bleiben separat vorbereitet und noch nicht in der App registriert. Commit erfolgt durch den Nutzer.
+
+Zusatz vom 13.12.2026: 13 weitere Leistungsmotive als PNG unter Frontend public/images/jobs/new-motifs vorbereitet, einschließlich Wäsche pro Kilogramm und Waschen + Trocknen. Trocknen allein nutzt weiterhin DRYING. Vorschau/Prompts in der dortigen README; neue Motive sind noch nicht in der App-Bildauswahl registriert. Keine Preis-/Katalog-/Datenbankänderung, keine neuen Anwendungstests; Nutzerabnahme offen.
+
+## Aktueller Stand: 09.3.3 – Speicherung der Auftragsannahme
+
+Die Prüfansicht unter `/assignments/create` bietet ADMIN/MANAGER jetzt die ausdrückliche Bestätigung „Auftrag annehmen und Rechnung erstellen“. Diese Aktion schreibt tatsächlich: ein atomarer `POST /api/assignments` erstellt bzw. verwendet Kunde/Konto und erzeugt Auftrag/Rechnung samt gewählter vollständiger Zahlung. Keine separate Rechnungs- oder Kundenanlage aus dem Frontend.
+
+Der bestätigte Body und ein UUID-Idempotency-Key bleiben für denselben Vorgang unverändert. Doppelklicks sind gesperrt. Bei unbekanntem Ausgang nur „Dieselbe Anfrage erneut prüfen“ verwenden; keine neue Aufnahme erzeugen, bis der Zustand geklärt ist. Keine automatischen Schreibwiederholungen. Der eine Vorgang bleibt während Angular-Seitenwechseln derselben Anmeldung erhalten, einschließlich laufender Anfrage. Logout/Reload löschen den Memory-only-Zustand; Abbruch beweist keinen Rollback.
+
+Erfolg zeigt geprüfte Serverdaten mit Auftrags-/Kunden-ID, Rechnungsnummer, tatsächlichem Termin und Zahlungsbeträgen. Abweichende Serverpreise werden kenntlich gemacht. Erst danach erlaubt „Neue Auftragsannahme“ einen weiteren Vorgang. Die Bestätigung ist kein Ersatz für eine spätere aktuelle Rechnungsdetail-/PDF-Ansicht.
+
+Implementiert, manuelle Nutzerabnahme offen. Frontend 974 Tests in 37 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend unverändert; frühere 437 Tests nicht erneut ausgeführt. Automatisierte HTTP-Tests simulieren den Transport; keine Live-Abnahme oder normale Datenbankmutation durch den Agenten. Den manuellen Abnahmeplan mit synthetischen Daten und die Sitzungseinschränkungen in `context.md` beachten. Ältere Abschnitte zu 09.3.1/09.3.2 beschreiben den damaligen Stand ohne Speicherung.
+
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
 ## Project documentation

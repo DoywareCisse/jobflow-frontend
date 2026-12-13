@@ -15,7 +15,7 @@ export function quantityMillis(value: unknown, unit: string): bigint | null {
   const amount = BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, '0'));
   return amount > 0n && (unit === 'kg' || amount % 1000n === 0n) ? amount : null;
 }
-function priceCents(value: number): bigint | null {
+export function amountCents(value: unknown): bigint | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
   const text = String(value);
   if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(text)) return null;
@@ -33,7 +33,7 @@ export function calculatePreview(positions: readonly PreviewPosition[], priority
     if (!job || !Number.isSafeInteger(job.id) || job.id <= 0 || seen.has(job.id) || job.currency !== 'FCFA')
       return {ok: false, message: 'Katalogdaten prüfen und Leistungen gegebenenfalls neu laden.'};
     seen.add(job.id);
-    const unitCents = priceCents(job.unitPrice); const mills = quantityMillis(quantity, job.unit);
+    const unitCents = amountCents(job.unitPrice); const mills = quantityMillis(quantity, job.unit);
     if (unitCents === null) return {ok: false, message: 'Der Katalog enthält einen ungültigen Preis. Leistungen neu laden.'};
     if (mills === null) return {ok: false, message: 'Alle Mengen prüfen: Stück ganzzahlig, kg mit höchstens drei Nachkommastellen.'};
     // Same positive HALF_UP rounding as InvoiceService: round each line before summing.
