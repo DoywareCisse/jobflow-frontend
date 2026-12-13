@@ -14,7 +14,7 @@ import { TEST_CUSTOMER, createCustomerPage } from './features/customers/testing/
 import { TEST_JOB, TEST_KG_JOB } from './features/jobs/testing/job.fixtures';
 
 // Real application, guards, auth, interceptor and catalogue service; simulated HTTP transport.
-describe('Assignment intake draft workflow integration', () => {
+describe('Assignment intake workflow integration', () => {
   let fixture: ComponentFixture<App>;
   let router: Router;
   let http: HttpTestingController;
@@ -184,6 +184,42 @@ describe('Assignment intake draft workflow integration', () => {
     expect(root().querySelector('.saved-panel')).toBeNull();
     root().querySelector<HTMLButtonElement>('.back-to-edit')!.click();render();
     expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('Review');http.expectNone(()=>true);
+  });
+
+  it('should preserve an uncertain command across navigation and replay only identical bytes and key', async () => {
+    const first=await submitNewIntake();const body=first.request.body;const key=first.request.headers.get('Idempotency-Key');
+    first.error(new ProgressEvent('error'));render();http.expectNone(()=>true);
+    vi.mocked(window.confirm).mockReturnValue(false);await open('/dashboard');expect(router.url).toBe('/assignments/create');
+    vi.mocked(window.confirm).mockReturnValue(true);await open('/dashboard');await open('/assignments/create');
+    http.expectNone(()=>true);expect(root().querySelector<HTMLButtonElement>('.back-to-edit')!.disabled).toBe(true);
+    expect(root().querySelector('.new-intake')).toBeNull();
+    root().querySelector<HTMLButtonElement>('.retry-intake')!.click();render();const retry=api('/api/assignments');
+    expect(retry.request.body).toBe(body);expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+    retry.flush({data:storedFixture(JSON.parse(body))});render();
+    expect(root().querySelector('.saved-panel')).not.toBeNull();http.expectNone(()=>true);
+  });
+  it('should submit an existing customer with EXPRESS full payment using one atomic request', async () => {
+    await login('ADMIN');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
+    root().querySelectorAll<HTMLInputElement>('input[name=customerMode]')[1].click();render();enter('customerSearch','Awa');
+    await new Promise(resolve=>setTimeout(resolve,350));render();api('/api/customers/search').flush({data:createCustomerPage([TEST_CUSTOMER])});render();
+    root().querySelector<HTMLButtonElement>('.customer-option')!.click();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();
+    enter('quantity-'+TEST_JOB.id,'2');const priority=root().querySelector<HTMLSelectElement>('#intakePriority')!;
+    priority.value='EXPRESS';priority.dispatchEvent(new Event('change',{bubbles:true}));root().querySelector<HTMLInputElement>('#intakePaid')!.click();render();
+    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();http.expectNone(()=>true);
+    root().querySelector<HTMLButtonElement>('.save-intake')!.click();render();const pending=api('/api/assignments');const body=JSON.parse(pending.request.body);
+    expect(body).toEqual({title:'Wäscheauftrag',description:null,acceptedByEmployeeId:42,priority:'EXPRESS',paid:true,customerId:TEST_CUSTOMER.id,jobs:[{jobId:TEST_JOB.id,quantity:2}]});
+    const receipt=storedFixture(body);receipt.dueDate='2026-12-13';pending.flush({data:receipt});render();
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('1.500,00 FCFA');
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('13.12.2026');
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('0,00 FCFA');http.expectNone(()=>true);
+  });
+  it('should cancel an outstanding command on logout and begin a new session without old data', async () => {
+    const pending=await submitNewIntake();vi.mocked(window.confirm).mockReturnValue(false);
+    root().querySelector<HTMLButtonElement>('header button')!.click();await settle();
+    expect(pending.cancelled).toBe(true);expect(router.url).toBe('/login');expect(window.confirm).not.toHaveBeenCalled();
+    await login('MANAGER');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
+    expect(root().querySelector('.saved-panel')).toBeNull();expect(root().querySelector('.review-panel')).toBeNull();
+    expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('');http.expectNone(()=>true);
   });
 
 });

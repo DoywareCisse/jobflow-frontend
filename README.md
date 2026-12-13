@@ -1,5 +1,14 @@
 # JobflowFrontend
 
+**Abnahme 13.12.2026:** Der Nutzer bestätigt die erfolgreiche Abschlussprüfung 09.3.4. Kapitel 09.3 – Auftragsannahme ist im vereinbarten Umfang abgeschlossen. Letzter Prüfstand: Frontend 977 Tests/TypeScript/Build, Backend 437 Tests erfolgreich; keine erneuten Tests für diesen Dokumentationsnachtrag. Historische offene Abnahmehinweise unten sind überholt. Nächster geplanter Schritt: 09.4 Rechnungsdetailansicht; Zusatzbilder bleiben separat.
+
+## 09.3.4 – Integrationsabschluss (13.12.2026)
+
+Technische Abschlussprüfung der Auftragsannahme mit drei zusätzlichen App-/Router-/Auth-Integrationstests: Bestandskunde mit EXPRESS/voll bezahlt, ungewisse Speicherung über Navigation mit identischer manueller Wiederholung und Logout/Neuanmeldung während eines laufenden Vorgangs. Frontend 977/977 Tests in 37 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend clean test erneut erfolgreich: 437 Tests in 33 Klassen, keine Fehler oder übersprungenen Tests, einschließlich PostgreSQL-Transaktions-/Parallelitätstests auf dedizierten Testdatenbanken. Kein gemeinsamer Live-Browser-Backend-End-to-End-Nachweis; Angular-HTTP ist simuliert. Keine neue Produktfunktion oder normale Datenbankmutation.
+
+09.3.1–09.3.3 vom Nutzer abgenommen; abschließende Nutzerabnahme 09.3.4 offen. Prüfmatrix und kurze Checkliste: Frontend docs/intake-integration.md. Zusatzillustrationen und 09.4 Rechnungsdetails bleiben separate Schritte.
+
+
 **Abnahme 13.12.2026:** Der Nutzer hat 09.3.3 – Auftragsannahme speichern nach erfolgreicher manueller Prüfung ausdrücklich genehmigt. Ältere offene Abnahmehinweise beschreiben den früheren Stand. Dokumentationsnachtrag ohne neue Tests; letzter Frontend-Stand 974/974 sowie TypeScript/Build erfolgreich. Zusätzliche Bildmotive bleiben separat vorbereitet und noch nicht in der App registriert. Commit erfolgt durch den Nutzer.
 
 Zusatz vom 13.12.2026: 13 weitere Leistungsmotive als PNG unter Frontend public/images/jobs/new-motifs vorbereitet, einschließlich Wäsche pro Kilogramm und Waschen + Trocknen. Trocknen allein nutzt weiterhin DRYING. Vorschau/Prompts in der dortigen README; neue Motive sind noch nicht in der App-Bildauswahl registriert. Keine Preis-/Katalog-/Datenbankänderung, keine neuen Anwendungstests; Nutzerabnahme offen.

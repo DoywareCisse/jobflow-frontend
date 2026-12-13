@@ -3,6 +3,25 @@
 Stand: 13. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
 
+## 09.3 abgeschlossen – Nutzerabnahme 09.3.4 (13. Dezember 2026)
+
+Der Nutzer bestätigt nach der Abschlusscheckliste „machen wir weiter alles läuft“. Damit ist 09.3.4 manuell vom Nutzer abgenommen und Kapitel 09.3 – Auftragsannahme innerhalb des vereinbarten Umfangs abgeschlossen. Dies ist Nutzer-Evidenz, kein zusätzlicher Live-Nachweis durch den Agenten.
+
+Dokumentationsnachtrag ohne neue Anwendungstests: letzter erfolgreicher Stand Frontend 977/977 in 37 Dateien, beide TypeScript-Prüfungen und Produktionsbuild; Backend clean test 437/437 in 33 Klassen, keine Fehler oder übersprungenen Tests. Beide context/AGENTS, README/HELP und Integrationcheckliste aktualisiert. Keine Datenbankmutation, kein Staging/Commit durch den Agenten. Zusatzillustrationen bleiben separat vorbereitet und noch nicht in der App registriert.
+
+Nächster Schritt nach dem Nutzer-Commit: 09.4 – Rechnungsdetailansicht. Zunächst Backend-Lesevertrag/Berechtigungen und Navigation festlegen: aus der erfolgreichen Aufnahme gespeicherte Rechnung öffnen, frische Serverdaten mit Kunde, Positionen, Summen und Zahlungsstand anzeigen, Lade-/Fehler-/Sitzungszustände sicher behandeln. PDF, nachträgliche Zahlung und Statusänderungen bedürfen gesonderten Umfangs.
+
+## 09.3.4 – Integration und Abschlussprüfung (13. Dezember 2026)
+
+Vom Nutzer ausdrücklich beauftragt. 09.3.1–09.3.3 bleiben manuell abgenommen; die technische Abschlussprüfung 09.3.4 ist durchgeführt, ihre abschließende Nutzerabnahme steht separat aus. Keine neue Produktfunktion oder Backend-Code-/Schemaänderung.
+
+- Drei zusätzliche durchgehende Angular-App-Integrationstests mit echtem Router, Guards, AuthService und Interceptor: Bestandskunde mit EXPRESS/voll bezahlt und genau einem minimalen POST; ungewisses Ergebnis mit abgebrochener/bestätigter Navigation, Rückkehr ohne automatischen Request und expliziter byte-/schlüsselidentischer Wiederholung; Logout während laufender Speicherung mit Abbruch und neuer Sitzung ohne alte Kunden-/Review-/Ergebnisdaten.
+- Rollen/Navigation/API-Vertrag abgeglichen: ADMIN/MANAGER für Intake; eigene positive Mitarbeiter-ID; backendseitige Berechtigung bleibt maßgeblich. Genau eine Kundenalternative; keine getrennten Kunden-/Konto-/Rechnungs-POSTs. Vorschau bleibt unverbindlich, Empfangsdaten und Servertermin maßgeblich. Bestehende Validierungs-, Rundungs-, Antwortzuordnungs-, Fehler-, Sitzungs- und Idempotenztests beibehalten.
+- Tatsächlich ausgeführt: Frontend-Baseline 974/974; abschließend 977/977 Tests in 37 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend erneut mit Maven clean test ausgeführt: 437/437 Tests in 33 Klassen, keine Fehler oder übersprungenen Tests. Bestehende echte PostgreSQL-Integrations-/Parallelitätstests auf dedizierten Testdatenbanken erfolgreich; keine normale Anwendungsdatenbank verwendet. Kein Agent-Live-Browser-/API-Test gegen die normale Anwendung. Angular-HTTP ist simuliert und wird nicht als gemeinsamer Browser-Backend-End-to-End-Test ausgegeben.
+- Prüfmatrix und kurze abschließende manuelle Checkliste unter Frontend docs/intake-integration.md. Keine normale Datenbankmutation, keine neue Migration, kein Staging/Commit. Die separat vorbereiteten 13 Zusatzbilder bleiben ohne App-Registrierung und unverändert außerhalb dieses Schritts.
+
+Nächster Schritt: Nutzer bestätigt die kurze abschließende Checkliste. Danach kann 09.3 insgesamt als abgenommen abgeschlossen und der Integrationsnachweis committet werden. Anschließend Anforderungen für 09.4 Rechnungsdetailansicht festlegen; keine automatische Erweiterung um PDF, Status-/Zahlungsverwaltung oder Kundenportal.
+
 ## 09.3.3 vom Nutzer abgenommen (13. Dezember 2026)
 
 Der Nutzer meldet „alles läuft“ und bestätigt ausdrücklich, dass dies die manuelle Abnahme von 09.3.3 – Auftragsannahme speichern ist. Damit ist dieser Implementierungsschritt manuell vom Nutzer abgenommen. Dies ist Nutzer-Evidenz, keine zusätzliche vom Agenten beobachtete Browser-/API-Prüfung. Historische offene Abnahmehinweise unten beschreiben den früheren Stand.
