@@ -151,14 +151,14 @@ describe('ApplicationLayout', () => {
       .not.toBeNull();
   });
 
-  it('should render six navigation links for ADMIN', () => {
+  it('should render seven navigation links for ADMIN', () => {
 
     const links =
       fixture.nativeElement.querySelectorAll(
         'nav a'
       );
 
-    expect(links.length).toBe(6);
+    expect(links.length).toBe(7);
   });
 
   // Neuer Test 1

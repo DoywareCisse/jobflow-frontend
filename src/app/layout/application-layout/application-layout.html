@@ -61,6 +61,10 @@
           <a routerLink="/assignments/create" routerLinkActive="active" ariaCurrentWhenActive="page">Auftragsannahme</a>
         }
 
+        @if (canViewInvoices()) {
+          <a routerLink="/invoices" routerLinkActive="active" ariaCurrentWhenActive="page">Rechnungen</a>
+        }
+
         @if (canViewJobs()) {
           <a routerLink="/jobs" routerLinkActive="active" ariaCurrentWhenActive="page">Leistungen</a>
         }

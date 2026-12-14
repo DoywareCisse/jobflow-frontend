@@ -60,7 +60,15 @@ export const routes: Routes = [
       },
 
       {
+        path: 'invoices',
+        canActivate: [roleGuard],
+        data: {roles: ACCESS_POLICY.invoices},
+        loadComponent: () => import('./features/invoices/invoice-list').then(m => m.InvoiceListPage)
+      },
+
+      {
         path: 'invoices/:id',
+        canDeactivate: [(component: {canLeave(): boolean}) => component.canLeave()],
         canActivate: [roleGuard],
         data: {roles: ACCESS_POLICY.invoices},
         loadComponent: () => import('./features/invoices/invoice-detail').then(m => m.InvoiceDetailPage)

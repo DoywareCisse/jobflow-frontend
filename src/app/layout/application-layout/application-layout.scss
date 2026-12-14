@@ -108,3 +108,4 @@
   letter-spacing: 0.04em;
 }
 }
+@media print{.header,.sidebar{display:none!important}.application-layout,.application-body{display:block;min-height:0}.content{padding:0;background:white;min-width:0}}

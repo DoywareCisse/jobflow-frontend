@@ -13,3 +13,4 @@ button,
 input {
   font: inherit;
 }
+@media print{@page{margin:14mm}body{color:black;background:white}}

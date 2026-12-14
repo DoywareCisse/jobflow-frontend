@@ -1,5 +1,43 @@
 # JobflowFrontend
 
+**Abnahme 14.12.2026:** Der Nutzer bestätigt den aktuellen Rechnungsumfang einschließlich Termin/Abholstatus, manueller digitaler Weitergabe und PDF-Belegen in80 mm/A6 mit „läuft perfekt“. 09.4.3–09.4.5 damit im implementierten Umfang abgenommen; ältere offene Abnahmehinweise sind historisch. Keine separate Zustellung/physische Druckausgabe durch den Agenten behauptet. Dokumentationsnachtrag ohne neue Tests; letzter Stand Frontend1096/TypeScript/Build und Backend445 erfolgreich. Zusatzbilder und ignorierte PDF-Muster bleiben separat; Commit durch Nutzer.
+
+## 09.4.5 – Kleine PDF-Belege: 80 mm und A6
+
+In Rechnungsdetails Format auswählen (80-mm-Bon oder A6), „PDF erstellen“, anschließend „PDF herunterladen“ oder „PDF als Datei teilen“. Echte lokal generierte PDFs mit eingebetteter Schrift und formatierten Leistungen/Summen/bezahlt/Rest/Termin/Ersteller, kein A4-Hintergrund. Gerät muss PDF-Dateifreigabe unterstützen; sonst herunterladen und selbst als Anhang versenden. E-Mail-/WhatsApp-/SMS-Direktlinks übergeben weiterhin Text.
+
+Papier erst als Fallback: „PDF zum Drucken öffnen“ verwendet dieselbe Datei im PDF-Viewer, dort Kleinformat und 100 Prozent wählen. Unterstützung von A6/Sonderpapier am tatsächlichen Drucker prüfen; kein automatischer Druck oder behauptete Zustellung. Zwei synthetische Muster im ignorierten Frontend output/pdf; lange Belege werden umgebrochen. PDF-Libraries lazy, Noto-Sans-Fonts lokal mit Lizenz.
+
+Implementiert, Nutzerabnahme offen. Frontend 1096/1096 Tests, beide TypeScript-Prüfungen/Produktionsbuild erfolgreich; Muster/Stress-PDFs tatsächlich erzeugt, gerendert und auf Text/Ränder/Seiten geprüft. Bekannte pako/CommonJS-Optimierungswarnung im lazy PDF-Bundle, kein Buildfehler. Backend für diesen Schritt unverändert, vorherige445 Tests nicht erneut ausgeführt. Kein realer Versand/Papierdruck, Datenbankmutation, Staging oder Commit. Ältere Aussagen zum rein textbasierten Teilen/HTML-Druck sind historische Stände.
+
+
+## 09.4.4 – Digitaler Kundenbeleg zuerst
+
+Rechnungsdetails bieten digitale Entwürfe für E-Mail/WhatsApp/SMS, native Geräte-Apps (z. B. Telegram, abhängig vom Gerät) sowie Text kopieren. Vorschau mit Leistungen/Mengen/Beträgen, bezahlt/Rest, Termin und gespeichertem Mitarbeiternamen „Erstellt von“. Nur bei bestätigtem Fertig-Status kann eine manuelle Abholbereit-Nachricht vorbereitet werden. Versand erfolgt bewusst in der Ziel-App; keine automatische Nachricht oder bestätigte Zustellung durch JobFlow.
+
+Wenn digital nicht möglich: separate Option „Digital nicht möglich – Papierbeleg“, danach „Rechnung drucken“. Browserdruckdialog mit eigenem Kundenbeleg ohne Menü/Verwaltungsaktionen. Kein automatisch erzeugter PDF-Anhang, kein interner localhost-Link für den Kunden. Geräte-Apps/Drucker müssen vor Ort verfügbar sein; Text bleibt als Fallback kopierbar.
+
+Implementiert, manuelle Abnahme offen. Frontend 1090/1090 Tests in 40 Dateien, TypeScript/Produktionsbuild erfolgreich. Backend für diesen Schritt unverändert; vorherige 445 Tests nicht erneut ausgeführt. Mock-Tests lösten keine echten Nachrichten/Druckaufträge aus; Drucklayout/Druckvorschau und Apps vor Ort noch manuell prüfen. Keine Provideranbindung, Datenbankmutation, Staging oder Commit durch den Agenten. Checkliste im aktuellen context.md. Frühere offene Scope-Fragen unten sind historische Stände.
+
+
+**Kundenbeleg/Versand angefragt (14.12.2026):** Drucken, manuelles Teilen per Geräte-App/E-Mail und eine spätere Fertigmeldung sind angefragt; Inhalt und Reihenfolge werden gerade abgestimmt. Noch keine neue Funktion implementiert und kein Versanddienst eingerichtet. Interne localhost-/ADMIN-Links nicht als Kundenlinks ausgeben. App-/Druckdialogöffnung ist keine Versand-/Druckbestätigung. Vorschlag und offene Fragen im aktuellen context.md; keine neuen Tests für diesen Dokumentationsstand.
+
+## 09.4.3 – Termin und Abholung
+
+NORMAL zählt drei folgende Bearbeitungstage Montag bis Samstag; Sonntag wird übersprungen, Annahmetag zählt nicht mit, kein Feiertagskalender. EXPRESS unverändert. Bestehende gespeicherte Termine werden nicht pauschal neu berechnet. Frische Rechnungsantworten enthalten jetzt dueDate und assignmentStatus; Backend mit aktuellem Code starten. Detailansicht zeigt den Termin und Zahlungszeitpunkt als DD.MM.YYYY HH:mm.
+
+Rechnung enthält getrennt Zahlung und Auftragsstatus. ADMIN/MANAGER können nach Bestätigung den bestehenden Ablauf In Bearbeitung -> Fertig -> Abgeholt bedienen. Vorhandener status-only PATCH auf die Auftrags-ID, keine Zahlung/Stornierung; erst frische GET-Bestätigung gilt als Erfolg. Bei ungewissem Ergebnis nur „Aktuellen Stand laden“, keine automatische Schreibwiederholung. Liste zeigt beide Zustände getrennt. Manuelle Abnahme und Prüfstand im aktuellen context.md; dies ändert echte Testauftragsstatus. Keine neue Migration oder normale Datenbankmutation durch den Agenten. Alte Hinweise zum rein lesenden Umfang/fehlendem dueDate sind historisch.
+
+
+**09.4.2 abgenommen (14.12.2026):** Der Nutzer bestätigt Rechnungsliste/Paginierung/Navigation im implementierten Umfang. Ergänzend gemeldete fehlende Rechnungsinformationen sind noch zu konkretisieren; Kapitel 09.4 und vollständiger Rechnungsinhalt damit nicht abgeschlossen. Dokumentationsnachtrag ohne neue Tests; letzter Frontend-Stand 1047 Tests/TypeScript/Build erfolgreich, Backend vorherige 437 nicht erneut ausgeführt. Ältere offene Abnahmehinweise sind historische Stände.
+
+## 09.4.2 – Rechnungsliste
+
+ADMIN/MANAGER öffnen ältere Rechnungen über den Menüpunkt „Rechnungen“ (/invoices). Zehn nicht archivierte Rechnungen pro Seite, bestehende ID-Sortierung aufsteigend; Nummer, Datum, Kunde, Gesamt/Rest und Status sichtbar. Seitensteuerung mit URL-Parameter page; Rechnungsnummer öffnet aktuelle Details. „Zur Rechnungsliste“ erhält die ursprüngliche Seite über den validierten listPage-Parameter. Kein Schreibzugriff oder zusätzliche Suche/PDF-Funktion, Backend-Leserechte unverändert.
+
+Implementiert, manuelle Nutzerabnahme offen; Checkliste im aktuellen context.md. Frontend 1047/1047 Tests in 39 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend vorherige 437 Tests nicht erneut ausgeführt; keine normale Datenbankmutation oder zusätzliche Live-Browserprüfung. Zusatzillustrationen weiterhin separat. Frühere Aussagen, es gebe keine Rechnungsliste, beschreiben den historischen Umfang von 09.4.1.
+
+
 **09.4.1 abgenommen (13.12.2026):** Der Nutzer bestätigt den Rechnungslink, die funktionierende Detailansicht und Rücknavigation. Ältere offene Abnahmehinweise sind historisch. Dokumentationsnachtrag ohne neue Tests; letzter Frontend-Stand 1014 Tests sowie TypeScript/Build erfolgreich, Backend vorherige 437 nicht erneut ausgeführt. Weitere Rechnungsnavigation/PDF separat abstimmen; Zusatzbilder bleiben separat.
 
 ## 09.4.1 – Rechnung anzeigen
@@ -283,3 +321,5 @@ Validation: baseline 883 frontend; focused 95; full **933/933 in 36 files**, bot
 Housekeeping (2026-12-12): removed only the user-identified accidental untracked file with a trailing dot from the frontend root; verified absence. No application changes, tests, staging or commit.
 
 Hinweis zur Rechnungsnavigation (13.12.2026): „Rechnung anzeigen“ steht ausschließlich in der gespeicherten Erfolgsanzeige direkt über „Neuen Auftrag aufnehmen“. Nach Start einer neuen Aufnahme oder nach Verlust der Memory-only-Sitzung ist diese Bestätigung nicht mehr vorhanden. Es gibt im bisherigen Umfang noch keine separate Rechnungsliste für ältere Rechnungen. Bei der lesenden Live-Prüfung war nur ein leerer, ungespeicherter Entwurf sichtbar; kein neuer Datensatz angelegt und kein Linkfehler der Erfolgsanzeige nachgewiesen.
+
+Prüfstand 09.4.3 (14.12.2026): Frontend 1062/1062 in 39 Dateien, beide TypeScript-Prüfungen und Produktionsbuild; Backend clean test 445/445 in 34 Klassen, keine Fehler oder übersprungenen Tests. Manuelle Nutzerabnahme offen; keine normale Datenbankmutation/Migration oder Commit durch den Agenten.

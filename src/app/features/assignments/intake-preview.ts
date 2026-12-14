@@ -54,6 +54,10 @@ export function formatCents(cents: bigint): string {
 }
 /** Provisional client-calendar date, never an authoritative stored due date. */
 export function provisionalDueDate(priority: IntakePriority, now: Date): string {
-  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + (priority === 'EXPRESS' ? 0 : 3)));
+  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  if (priority !== 'EXPRESS') {
+    let remaining = 3;
+    while (remaining > 0) {date.setUTCDate(date.getUTCDate() + 1);if (date.getUTCDay() !== 0) remaining--;}
+  }
   return new Intl.DateTimeFormat('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'}).format(date);
 }

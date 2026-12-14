@@ -3,7 +3,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { invoiceFixture } from './features/invoices/invoice.fixtures';
+import { InvoicePdfService } from './features/invoices/invoice-pdf.service';
+import { invoiceFixture, invoicePageFixture } from './features/invoices/invoice.fixtures';
 import { storedFixture } from './features/assignments/testing/intake.fixtures';
 import { App } from './app';
 import { routes } from './app.routes';
@@ -16,18 +17,19 @@ import { TEST_JOB, TEST_KG_JOB } from './features/jobs/testing/job.fixtures';
 
 // Real application, guards, auth, interceptor and catalogue service; simulated HTTP transport.
 describe('Assignment intake workflow integration', () => {
+  let urlCreate:PropertyDescriptor|undefined,urlRevoke:PropertyDescriptor|undefined;
   let fixture: ComponentFixture<App>;
   let router: Router;
   let http: HttpTestingController;
   let auth: AuthService;
   beforeEach(async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);urlCreate=Object.getOwnPropertyDescriptor(URL,'createObjectURL');urlRevoke=Object.getOwnPropertyDescriptor(URL,'revokeObjectURL');Object.defineProperty(URL,'createObjectURL',{configurable:true,value:vi.fn().mockReturnValue('blob:http://localhost/test-pdf')});Object.defineProperty(URL,'revokeObjectURL',{configurable:true,value:vi.fn()});
     TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes),
-      provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
+      provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(),{provide:InvoicePdfService,useValue:{create:()=>Promise.resolve(new File(['%PDF-1.7'],'test.pdf',{type:'application/pdf'}))}}] });
     router = TestBed.inject(Router); http = TestBed.inject(HttpTestingController); auth = TestBed.inject(AuthService);
     fixture = TestBed.createComponent(App); await open('/login');
   });
-  afterEach(() => { try { http.verify(); } finally { vi.restoreAllMocks(); TestBed.resetTestingModule(); } });
+  afterEach(() => { try { http.verify(); } finally { vi.restoreAllMocks(); TestBed.resetTestingModule();for(const [key,descriptor] of [['createObjectURL',urlCreate],['revokeObjectURL',urlRevoke]] as const){if(descriptor)Object.defineProperty(URL,key,descriptor);else Reflect.deleteProperty(URL,key);} } });
   function root(): HTMLElement { return fixture.nativeElement; }
   function render(): void { fixture.detectChanges(); TestBed.tick(); fixture.detectChanges(); }
   async function settle(): Promise<void> { render(); await fixture.whenStable(); render(); }
@@ -229,7 +231,7 @@ describe('Assignment intake workflow integration', () => {
     expect(router.url).toBe('/invoices/801');const request=api('/api/invoices/801');expect(request.request.method).toBe('GET');
     const bill=invoiceFixture();bill.amountPaid=200;bill.balance=800;request.flush({data:bill});render();
     expect(root().querySelector('.payment-status')!.textContent).toBe('Teilweise bezahlt');
-    root().querySelector<HTMLAnchorElement>('app-invoice-detail a')!.click();await settle();
+    root().querySelector<HTMLAnchorElement>('app-invoice-detail a[href="/assignments/create"]')!.click();await settle();
     expect(router.url).toBe('/assignments/create');expect(root().querySelector('.saved-panel')).not.toBeNull();http.expectNone(()=>true);
   });
   it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should deny invoice route for %s without an invoice request',async role=>{
@@ -239,6 +241,46 @@ describe('Assignment intake workflow integration', () => {
   it('should logout on expired invoice access without displaying previous data',async()=>{
     await login('ADMIN');await open('/invoices/801');api('/api/invoices/801').flush({}, {status:401,statusText:'Unauthorized'});await settle();
     expect(router.url).toBe('/login');expect(auth.isAuthenticated()).toBe(false);expect(root().querySelector('app-invoice-detail')).toBeNull();http.expectNone(()=>true);
+  });
+
+  it.each<UserRole>(['ADMIN','MANAGER'])('should open invoices from the menu as %s and preserve the list page after reading a detail',async role=>{
+    await login(role);const menu=root().querySelector<HTMLAnchorElement>('nav a[href="/invoices"]')!;expect(menu).not.toBeNull();menu.click();await settle();
+    const first=api('/api/invoices');expect(first.request.params.get('page')).toBe('0');expect(first.request.params.get('size')).toBe('10');first.flush({data:invoicePageFixture()});render();
+    root().querySelector<HTMLButtonElement>('.next-page')!.click();await settle();expect(router.url).toBe('/invoices?page=1');
+    const next=api('/api/invoices');expect(next.request.params.get('page')).toBe('1');next.flush({data:invoicePageFixture(1)});render();
+    root().querySelector<HTMLAnchorElement>('.invoice-link')!.click();await settle();expect(router.url).toBe('/invoices/811?listPage=1');
+    api('/api/invoices/811').flush({data:invoiceFixture(811)});render();root().querySelector<HTMLAnchorElement>('.back-to-invoices')!.click();await settle();
+    expect(router.url).toBe('/invoices?page=1');const returned=api('/api/invoices');expect(returned.request.params.get('page')).toBe('1');returned.flush({data:invoicePageFixture(1)});render();http.expectNone(()=>true);
+  });
+  it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should hide invoice menu and deny list access for %s',async role=>{
+    await login(role);expect(root().querySelector('nav a[href="/invoices"]')).toBeNull();await open('/invoices');expect(router.url).toBe('/dashboard');http.expectNone(()=>true);
+  });
+  it('should protect the invoice list before login',async()=>{await open('/invoices');expect(router.url).toBe('/login');http.expectNone(()=>true);});
+  it('should cancel an invoice list request when navigating away',async()=>{
+    await login('ADMIN');await open('/invoices');const pending=api('/api/invoices');await open('/dashboard');expect(pending.cancelled).toBe(true);http.expectNone(()=>true);
+  });
+  it('should expire an invoice list session without retaining rows',async()=>{
+    await login('MANAGER');await open('/invoices');api('/api/invoices').flush({}, {status:401,statusText:'Unauthorized'});await settle();expect(router.url).toBe('/login');expect(root().querySelector('app-invoice-list')).toBeNull();http.expectNone(()=>true);
+  });
+
+  it('should collect completed work from its invoice using the existing status API and fresh verification',async()=>{
+    await login('ADMIN');await open('/invoices/801');const bill=invoiceFixture();bill.assignmentStatus='COMPLETED';bill.paidAt='2026-12-14T08:15:45';api('/api/invoices/801').flush({data:bill});render();
+    expect(root().textContent).toContain('14.12.2026 08:15');expect(root().textContent).toContain('17.12.2026');
+    root().querySelector<HTMLButtonElement>('.change-status')!.click();render();const patch=api('/api/assignments/701/status');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({status:'COLLECTED'});
+    patch.flush({data:{id:701,status:'COLLECTED'}});bill.assignmentStatus='COLLECTED';api('/api/invoices/801').flush({data:bill});render();
+    expect(root().querySelector('.assignment-status')!.textContent).toBe('Abgeholt');expect(root().querySelector('.payment-status')!.textContent).toBe('Offen');expect(root().querySelector('.change-status')).toBeNull();http.expectNone(()=>true);
+  });
+
+  it('should prioritize digital customer output with services and creator, and print only after paper fallback',async()=>{
+    const print=vi.spyOn(window,'open').mockReturnValue(null);await login('MANAGER');await open('/invoices/801');const bill=invoiceFixture();bill.assignmentStatus='COMPLETED';bill.customerEmail='customer@example.com';api('/api/invoices/801').flush({data:bill});render();
+    expect(root().querySelector('.email-draft')).not.toBeNull();expect(root().querySelector('.whatsapp-draft')).not.toBeNull();expect(root().querySelector('.print-invoice')).toBeNull();
+    root().querySelector<HTMLButtonElement>('.ready-message')!.click();render();const text=root().querySelector<HTMLTextAreaElement>('#customer-message')!.value;expect(text).toContain('abholbereit');expect(text).toContain('Other Employee');expect(text).toContain('2 Stück Hemd');expect(text).not.toContain('localhost');
+    root().querySelector<HTMLButtonElement>('.prepare-pdf')!.click();await settle();expect(root().querySelector('.download-pdf')).not.toBeNull();root().querySelector<HTMLButtonElement>('.paper-fallback')!.click();render();root().querySelector<HTMLButtonElement>('.print-invoice')!.click();expect(print).toHaveBeenCalledTimes(1);http.expectNone(()=>true);
+  });
+  it('should suppress customer messages while a status mutation is unresolved and restore them after verification',async()=>{
+    await login('ADMIN');await open('/invoices/801');const bill=invoiceFixture();bill.assignmentStatus='COMPLETED';api('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('app-invoice-delivery')).not.toBeNull();
+    root().querySelector<HTMLButtonElement>('.change-status')!.click();render();expect(root().querySelector('app-invoice-delivery')).toBeNull();api('/api/assignments/701/status').error(new ProgressEvent('error'));render();expect(root().querySelector('app-invoice-delivery')).toBeNull();
+    root().querySelector<HTMLButtonElement>('.verify-status')!.click();bill.assignmentStatus='COLLECTED';api('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('app-invoice-delivery')).not.toBeNull();expect(root().querySelector('.ready-message')).toBeNull();http.expectNone(()=>true);
   });
 
 });

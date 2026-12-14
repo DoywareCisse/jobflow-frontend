@@ -53,9 +53,13 @@ describe('Intake price preview contract', () => {
     expect(quantityMillis('0.001','kg')).toBe(1n);expect(quantityMillis('999999999.999','kg')).toBe(999999999999n);
   });
   it('should format cents with leading fractional zeroes', () => {expect(formatCents(1n)).toBe('0,01');expect(formatCents(100n)).toBe('1,00');});
-  it('should propose calendar days including weekends and month/year changes', () => {
-    expect(provisionalDueDate('NORMAL',new Date(2026,11,12,12))).toBe('15.12.2026');
+  it('should propose three Monday-through-Saturday days, skipping Sundays', () => {
+    expect(provisionalDueDate('NORMAL',new Date(2026,11,12,12))).toBe('16.12.2026');
     expect(provisionalDueDate('EXPRESS',new Date(2026,11,12,12))).toBe('12.12.2026');
     expect(provisionalDueDate('NORMAL',new Date(2026,11,30,12))).toBe('02.01.2027');
   });
+  it.each([
+    [2026,11,17,'21.12.2026'],[2026,11,18,'22.12.2026'],[2026,11,19,'23.12.2026'],[2026,11,20,'23.12.2026'],[2028,1,25,'29.02.2028']
+  ] as const)('should compute the working-day deadline from %s/%s/%s', (year,month,day,expected)=>{expect(provisionalDueDate('NORMAL',new Date(year,month,day,12))).toBe(expected);});
+
 });

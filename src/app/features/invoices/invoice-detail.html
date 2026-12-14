@@ -1,4 +1,5 @@
 <section class="invoice-page">
+ <p><a class="back-to-invoices" routerLink="/invoices" [queryParams]="listPage() ? {page:listPage()} : {}">Zur Rechnungsliste</a></p>
  <a routerLink="/assignments/create">Zur Auftragsannahme</a>
  <h1>Rechnung</h1>
  @if (!allowed()) {<p role="alert">Keine Berechtigung für Rechnungen.</p>}
@@ -7,7 +8,9 @@
  <h2 id="invoice-number">{{ bill.invoiceNumber }}</h2>
  <p class="payment-status" role="status">{{ paymentStatus(bill) }}</p>
  @if (bill.cancelled) {<p>Diese Rechnung ist storniert. Ein Restbetrag von null bedeutet hier keine vollständige Zahlung.</p>}
- <dl><dt>Rechnungsdatum</dt><dd>{{ date(bill.invoiceDate) }}</dd><dt>Ausgestellt am</dt><dd>{{ date(bill.issuedAt) }}</dd><dt>Auftrags-ID</dt><dd>{{ bill.assignmentId }}</dd><dt>Priorität</dt><dd>{{ bill.priority }}</dd><dt>Revision</dt><dd>{{ bill.revision }}</dd></dl>
+ <dl><dt>Rechnungsdatum</dt><dd>{{ date(bill.invoiceDate) }}</dd><dt>Ausgestellt am</dt><dd>{{ date(bill.issuedAt) }}</dd><dt>Voraussichtliche Abgabe</dt><dd>{{ date(bill.dueDate) }}</dd><dt>Auftragsstatus</dt><dd class="assignment-status">{{ statusLabel(bill.assignmentStatus) }}</dd><dt>Auftrags-ID</dt><dd>{{ bill.assignmentId }}</dd><dt>Priorität</dt><dd>{{ bill.priority }}</dd><dt>Revision</dt><dd>{{ bill.revision }}</dd></dl>
+ @if(action();as operation){<p role="status">{{ operation.message }}</p>@if(operation.phase==='uncertain'||operation.phase==='rejected'){<button class="verify-status" type="button" (click)="verifyStatus()">Aktuellen Stand laden</button>}}
+ @if(nextStatus();as target){<button class="change-status" type="button" (click)="changeStatus()">Als {{ statusLabel(target) }} markieren</button>}
  <h3>Kunde</h3><p>{{ bill.customerFirstName || '—' }} {{ bill.customerLastName || '' }}</p>
  <dl><dt>Telefon</dt><dd>{{ bill.customerPhone || '—' }}</dd><dt>E-Mail</dt><dd>{{ bill.customerEmail || '—' }}</dd><dt>Adresse</dt><dd>{{ bill.customerAddress || '—' }}</dd><dt>Aufgenommen von</dt><dd>{{ bill.employeeName || '—' }}</dd></dl>
  <h3>Leistungen</h3>
@@ -17,6 +20,7 @@
  <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(bill.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ money(bill.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(bill.amountTotal) }} FCFA</strong></dd><dt>Gezahlt</dt><dd>{{ money(bill.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ money(bill.balance) }} FCFA</dd><dt>Zahlungszeitpunkt</dt><dd>{{ paidAt(bill.paidAt) }}</dd></dl>
  <p>Kundenangaben und Positionen entsprechen dem gespeicherten Rechnungsstand.</p>
  </article>
+ @if(canCommunicate()){<app-invoice-delivery [invoice]="bill"/>}
  } @else if (state()?.status === 'error') {<p role="alert">{{ state()?.message }}</p>@if(state()?.retryable){<button type="button" (click)="retry()">Erneut laden</button>}}
  @else {<p role="status">Rechnung wird geladen …</p>}
 </section>

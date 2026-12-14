@@ -132,7 +132,7 @@
     <form [formGroup]="optionsForm" (submit)="$event.preventDefault()" class="panel">
       <h2>4. Priorität und Zahlung</h2>
       <label for="intakePriority">Priorität</label>
-      <select id="intakePriority" formControlName="priority"><option value="NORMAL">NORMAL – drei Kalendertage</option><option value="EXPRESS">EXPRESS – heute, 50 % Aufschlag</option></select>
+      <select id="intakePriority" formControlName="priority"><option value="NORMAL">NORMAL – drei Werktage (Mo–Sa)</option><option value="EXPRESS">EXPRESS – heute, 50 % Aufschlag</option></select>
       <p>Voraussichtlicher Termin: {{ dueDate() }}. Der endgültige Termin wird beim Speichern festgelegt.</p>
       <label class="payment-choice" for="intakePaid"><input id="intakePaid" type="checkbox" formControlName="paid" /> Bereits vollständig bezahlt</label>
       <p>Die Zahlungswahl ist Teil des Entwurfs. Es wird noch keine Zahlung erfasst. Teilzahlungen sind hier nicht vorgesehen.</p>

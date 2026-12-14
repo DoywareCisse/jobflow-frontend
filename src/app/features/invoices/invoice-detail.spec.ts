@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { BehaviorSubject } from 'rxjs';
-import { afterEach,beforeEach,describe,expect,it } from 'vitest';
+import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 import { InvoiceDetailPage } from './invoice-detail';
 import { validInvoice } from './invoice.service';
 import { invoiceFixture } from './invoice.fixtures';
@@ -15,16 +15,16 @@ describe('InvoiceDetailPage',()=>{
  let fixture:ComponentFixture<InvoiceDetailPage>,http:HttpTestingController,params:BehaviorSubject<ReturnType<typeof convertToParamMap>>;
  let version=1;const user=signal<CurrentUser|null>(null);
  const auth={currentUser:user.asReadonly(),role:computed(()=>user()?.role??null),isAuthenticated:computed(()=>!!user()),getSessionVersion:()=>version};
- beforeEach(()=>{version=1;user.set({...TEST_CURRENT_USER});params=new BehaviorSubject(convertToParamMap({id:'801'}));
- TestBed.configureTestingModule({imports:[InvoiceDetailPage],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting(),{provide:AuthService,useValue:auth},{provide:ActivatedRoute,useValue:{paramMap:params}}]});
+ beforeEach(()=>{vi.spyOn(window,'confirm').mockReturnValue(true);version=1;user.set({...TEST_CURRENT_USER});params=new BehaviorSubject(convertToParamMap({id:'801'}));
+ TestBed.configureTestingModule({imports:[InvoiceDetailPage],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting(),{provide:AuthService,useValue:auth},{provide:ActivatedRoute,useValue:{paramMap:params,queryParamMap:new BehaviorSubject(convertToParamMap({}))}}]});
  http=TestBed.inject(HttpTestingController);fixture=TestBed.createComponent(InvoiceDetailPage);});
- afterEach(()=>{try{fixture.destroy();http.verify();}finally{TestBed.resetTestingModule();}});
+ afterEach(()=>{try{fixture.destroy();http.verify();}finally{vi.restoreAllMocks();TestBed.resetTestingModule();}});
  const render=()=>{fixture.detectChanges();TestBed.tick();fixture.detectChanges();};
  const root=():HTMLElement=>fixture.nativeElement;
  function load(){render();const req=http.expectOne('/api/invoices/801');expect(req.request.method).toBe('GET');return req;}
  it('should show fresh invoice snapshots and allow a different accepting employee',()=>{
  load().flush({data:invoiceFixture()});render();expect(root().textContent).toContain('INV-SYNTHETIC-DETAIL');expect(root().textContent).toContain('Other Employee');
- expect(root().textContent).toContain('1.000,00 FCFA');expect(root().textContent).toContain('13.12.2026');expect(root().querySelector('a')!.getAttribute('href')).toBe('/assignments/create');http.expectNone(()=>true);
+ expect(root().textContent).toContain('1.000,00 FCFA');expect(root().textContent).toContain('13.12.2026');expect(root().querySelector('a[href="/assignments/create"]')!.getAttribute('href')).toBe('/assignments/create');http.expectNone(()=>true);
  });
  it.each(['paid','partial','cancelled','free'] as const)('should show the correct %s state',mode=>{
  const req=load(),bill=invoiceFixture();
@@ -54,6 +54,39 @@ describe('InvoiceDetailPage',()=>{
  it('should cancel and hide data after logout',()=>{const req=load();version++;user.set(null);expect(fixture.componentInstance.invoice()).toBeNull();render();expect(req.cancelled).toBe(true);http.expectNone(()=>true);});
  it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should deny component reads for %s',role=>{user.set({...TEST_CURRENT_USER,role});render();expect(root().textContent).toContain('Keine Berechtigung');fixture.componentInstance.retry();http.expectNone(()=>true);});
  it('should cancel on component destruction',()=>{const req=load();fixture.destroy();expect(req.cancelled).toBe(true);});
+
+ it('should display due date and a German payment timestamp',()=>{const req=load(),bill=invoiceFixture();bill.paidAt='2026-12-14T08:09:37.123';req.flush({data:bill});render();expect(root().textContent).toContain('17.12.2026');expect(root().textContent).toContain('14.12.2026 08:09');expect(root().textContent).not.toContain('T08:09');});
+ it('should require confirmation and send only the next workflow status once',()=>{
+ load().flush({data:invoiceFixture()});render();vi.mocked(window.confirm).mockReturnValue(false);root().querySelector<HTMLButtonElement>('.change-status')!.click();http.expectNone(()=>true);
+ vi.mocked(window.confirm).mockReturnValue(true);root().querySelector<HTMLButtonElement>('.change-status')!.click();render();
+ const patch=http.expectOne('/api/assignments/701/status');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({status:'IN_PROGRESS'});fixture.componentInstance.changeStatus();http.expectNone(()=>true);
+ patch.flush({data:{id:701,status:'IN_PROGRESS'}});const bill=invoiceFixture();bill.assignmentStatus='IN_PROGRESS';http.expectOne('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('.assignment-status')!.textContent).toBe('In Bearbeitung');
+ });
+ it('should confirm collection of completed work without altering payment',()=>{
+ const bill=invoiceFixture();bill.assignmentStatus='COMPLETED';load().flush({data:bill});render();root().querySelector<HTMLButtonElement>('.change-status')!.click();render();const patch=http.expectOne('/api/assignments/701/status');expect(patch.request.body).toEqual({status:'COLLECTED'});patch.flush({data:{id:701,status:'COLLECTED'}});bill.assignmentStatus='COLLECTED';http.expectOne('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('.assignment-status')!.textContent).toBe('Abgeholt');expect(root().querySelector('.payment-status')!.textContent).toBe('Offen');expect(root().querySelector('.change-status')).toBeNull();
+ });
+ it('should not offer any further action on cancelled or collected work',()=>{
+ const bill=invoiceFixture();bill.cancelled=true;bill.balance=0;bill.assignmentStatus='CANCELLED';load().flush({data:bill});render();expect(root().querySelector('.change-status')).toBeNull();fixture.componentInstance.changeStatus();http.expectNone(()=>true);
+ });
+ it('should resolve uncertain writes by GET only, without replaying the PATCH',()=>{
+ load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();render();http.expectOne('/api/assignments/701/status').error(new ProgressEvent('error'));render();expect(root().querySelector('.change-status')).toBeNull();http.expectNone(()=>true);
+ root().querySelector<HTMLButtonElement>('.verify-status')!.click();const bill=invoiceFixture();bill.assignmentStatus='IN_PROGRESS';http.expectOne('/api/invoices/801').flush({data:bill});render();expect(root().textContent).toContain('Auftragsstatus bestätigt');http.expectNone(()=>true);
+ });
+ it('should retain an unresolved result when a fresh read still shows the original status',()=>{
+ load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();http.expectOne('/api/assignments/701/status').error(new ProgressEvent('error'));fixture.componentInstance.verifyStatus();http.expectOne('/api/invoices/801').flush({data:invoiceFixture()});render();expect(root().querySelector('.change-status')).toBeNull();expect(root().querySelector('.verify-status')).not.toBeNull();http.expectNone(()=>true);
+ });
+ it('should reload after a known rejection without claiming success',()=>{
+ load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();http.expectOne('/api/assignments/701/status').flush({}, {status:403,statusText:'Forbidden'});render();expect(root().textContent).toContain('abgelehnt');fixture.componentInstance.verifyStatus();http.expectOne('/api/invoices/801').flush({data:invoiceFixture()});render();expect(root().querySelector('.change-status')).not.toBeNull();http.expectNone(()=>true);
+ });
+ it('should hide and cancel pending status changes on logout without trapping navigation',()=>{
+ load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();const patch=http.expectOne('/api/assignments/701/status');version++;user.set(null);expect(fixture.componentInstance.action()).toBeNull();expect(fixture.componentInstance.canLeave()).toBe(true);render();expect(patch.cancelled).toBe(true);
+ });
+
+ it('should preserve a known rejection when its verification GET fails and recover on another read',()=>{
+ load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();http.expectOne('/api/assignments/701/status').flush({}, {status:403,statusText:'Forbidden'});
+ fixture.componentInstance.verifyStatus();http.expectOne('/api/invoices/801').flush({}, {status:500,statusText:'Error'});render();expect(fixture.componentInstance.action()?.phase).toBe('rejected');
+ fixture.componentInstance.verifyStatus();http.expectOne('/api/invoices/801').flush({data:invoiceFixture()});render();expect(root().querySelector('.change-status')).not.toBeNull();http.expectNone(()=>true);
+ });
 });
 describe('Invoice read contract',()=>{
  it('should allow snapshots with optional legacy null fields and later partial payment',()=>{const bill=invoiceFixture();bill.employeeId=null;bill.employeeName=null;bill.invoiceDate=null;bill.amountPaid=200;bill.balance=800;expect(validInvoice(bill,801)).toBe(true);});

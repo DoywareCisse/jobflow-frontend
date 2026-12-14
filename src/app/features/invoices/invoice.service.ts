@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
-import { InvoiceDetail } from './invoice.models';
+import { PageResponse } from '../../shared/models/page-response';
+import { AssignmentStatus, InvoiceDetail } from './invoice.models';
 import { amountCents } from '../assignments/intake-preview';
 const record=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const positiveId=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0;
@@ -12,7 +13,7 @@ function date(v:unknown):boolean {
  const parsed=new Date(v+'T00:00:00Z');return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===v;
 }
 export function validInvoice(v:unknown,id:number):v is InvoiceDetail {
- if(!record(v)||v['id']!==id||!positiveId(id)||!positiveId(v['assignmentId'])||
+ if(!record(v)||!date(v['dueDate'])||!['OPEN','IN_PROGRESS','COMPLETED','COLLECTED','CANCELLED'].includes(String(v['assignmentStatus']))||v['id']!==id||!positiveId(id)||!positiveId(v['assignmentId'])||
  typeof v['invoiceNumber']!=='string'||!v['invoiceNumber'].trim()||v['currency']!=='FCFA'||
  !['NORMAL','EXPRESS'].includes(String(v['priority']))||typeof v['paid']!=='boolean'||typeof v['cancelled']!=='boolean'||typeof v['loginAllowed']!=='boolean'||
  typeof v['revision']!=='number'||!Number.isSafeInteger(v['revision'])||v['revision']<0||
@@ -30,9 +31,40 @@ export function validInvoice(v:unknown,id:number):v is InvoiceDetail {
  }
  return sum===subtotal;
 }
+export function validInvoicePage(value:unknown,page:number,size:number):value is PageResponse<InvoiceDetail> {
+ if(value===null||typeof value!=='object'||Array.isArray(value))return false;
+ const p=value as Record<string,unknown>;
+ if(!Array.isArray(p['content'])||p['number']!==page||p['size']!==size||
+ typeof p['totalElements']!=='number'||!Number.isSafeInteger(p['totalElements'])||p['totalElements']<0||
+ typeof p['totalPages']!=='number'||!Number.isSafeInteger(p['totalPages'])||p['totalPages']<0||
+ p['totalPages']!==Math.ceil(p['totalElements']/size)||p['numberOfElements']!==p['content'].length||p['content'].length>size||
+ p['empty']!==(p['content'].length===0)||p['first']!==(page===0)||p['last']!==(page+1>=p['totalPages']))return false;
+ const expected=Math.max(0,Math.min(size,p['totalElements']-page*size));
+ if(p['content'].length!==expected)return false;
+ const ids=new Set<number>();
+ for(const row of p['content']){
+ if(row===null||typeof row!=='object'||!('id' in row)||typeof row.id!=='number'||ids.has(row.id)||!validInvoice(row,row.id))return false;
+ ids.add(row.id);
+ }
+ return true;
+}
+
 @Injectable({providedIn:'root'})
 export class InvoiceService {
  private readonly http=inject(HttpClient);
+ findAll(page:number,size=10) {
+  return this.http.get<{data:unknown}>('/api/invoices',{params:{page,size}}).pipe(map(response=>{
+   if(!validInvoicePage(response?.data,page,size))throw new Error('Invalid invoice page response');
+   return response.data;
+  }));
+ }
+ changeAssignmentStatus(id:number,status:AssignmentStatus) {
+  return this.http.patch<{data:unknown}>('/api/assignments/'+id+'/status',{status}).pipe(map(response=>{
+   const data=response?.data;
+   if(!record(data)||data['id']!==id||data['status']!==status)throw new Error('Invalid status acknowledgement');
+   return data;
+  }));
+ }
  findById(id:number) {
   return this.http.get<{data:unknown}>('/api/invoices/'+id).pipe(map(response=>{
    if(!validInvoice(response?.data,id))throw new Error('Invalid invoice response');

@@ -62,6 +62,9 @@ export class ApplicationLayout {
   readonly canAcceptAssignments = computed(() => this.authService.isAuthenticated() &&
     hasAllowedRole(this.role(), ACCESS_POLICY.assignmentIntake));
 
+  readonly canViewInvoices = computed(() => this.authService.isAuthenticated() &&
+    hasAllowedRole(this.role(), ACCESS_POLICY.invoices));
+
   readonly canViewJobs = computed(() => this.authService.isAuthenticated() &&
     hasAllowedRole(this.role(), ACCESS_POLICY.jobs));
 

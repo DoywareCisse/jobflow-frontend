@@ -1,0 +1,14 @@
+<section class="invoice-list"><h1>Rechnungen</h1>
+ @if(!allowed()){<p role="alert">Keine Berechtigung für Rechnungen.</p>}
+ @else if(state()?.status==='error'){<p role="alert">{{ state()?.message }}</p>@if(state()?.retryable){<button type="button" class="retry-list" (click)="retry()">Erneut laden</button>}<a routerLink="/invoices">Zur ersten Seite</a>}
+ @else if(page();as result){
+ @if(result.empty){<h2>{{ result.totalElements === 0 ? 'Keine Rechnungen vorhanden' : 'Diese Seite enthält keine Rechnungen' }}</h2><p>{{ result.totalElements === 0 ? 'Gespeicherte Rechnungen erscheinen hier.' : 'Die Rechnungsanzahl hat sich möglicherweise geändert.' }}</p>@if(result.number>0){<button type="button" (click)="firstPage()">Zur ersten Seite</button>}}
+ @else {
+ <p role="status">{{ result.totalElements }} Rechnungen · Seite {{ result.number+1 }} von {{ result.totalPages }}</p>
+ <div class="table-wrap" role="region" aria-label="Rechnungsliste" tabindex="0"><table><caption>Gespeicherte Rechnungen</caption><thead><tr><th scope="col">Rechnung</th><th scope="col">Datum</th><th scope="col">Kunde</th><th scope="col">Gesamt</th><th scope="col">Rest</th><th scope="col">Zahlung / Auftrag</th></tr></thead><tbody>
+ @for(bill of result.content;track bill.id){<tr><td><a class="invoice-link" [routerLink]="['/invoices',bill.id]" [queryParams]="{listPage:result.number}">{{ bill.invoiceNumber }}</a></td><td>{{ date(bill.invoiceDate) }}</td><td>{{ bill.customerFirstName || '—' }} {{ bill.customerLastName || '' }}</td><td>{{ money(bill.amountTotal) }} FCFA</td><td>{{ money(bill.balance) }} FCFA</td><td>{{ status(bill) }}<br/><span class="assignment-status">{{ assignmentStatusLabel(bill.assignmentStatus) }}</span></td></tr>}
+ </tbody></table></div>
+ <nav aria-label="Rechnungsseiten"><button type="button" class="previous-page" [disabled]="result.first" (click)="changePage(result.number-1)">Zurück</button><span>Seite {{ result.number+1 }} von {{ result.totalPages }}</span><button type="button" class="next-page" [disabled]="result.last" (click)="changePage(result.number+1)">Weiter</button></nav>
+ }
+ }@else{<p role="status">Rechnungen werden geladen …</p>}
+</section>
