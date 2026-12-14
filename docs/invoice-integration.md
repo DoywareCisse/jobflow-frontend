@@ -1,0 +1,42 @@
+# 09.4.6 – Rechnungsfunktionen: Integrationsabschluss
+
+Stand: 14. Dezember 2026. 09.4.1–09.4.5 wurden vom Nutzer im implementierten Umfang abgenommen. Dieser abschließende Integrationsnachweis ist separat abzunehmen; keine neue Produktfunktion.
+
+## Abgedeckter Ablauf
+
+1. ADMIN/MANAGER meldet sich an und bestätigt eine vollständig geprüfte Aufnahme. Genau ein atomarer Assignment-POST, keine zusätzlichen Kunden-/Konto-/Rechnungs-POSTs.
+2. Erfolgslink öffnet frische Rechnungsdaten. Zahlung und Auftragsstatus getrennt; Termin vom Backend, deutsche Datums-/Zeitformatierung.
+3. Status wird ausdrücklich bestätigt: Offen -> In Bearbeitung -> Fertig. Jede Mutation verwendet die Auftrags-ID, minimalen status-Body und frische GET-Verifikation. Keine Nachricht während laufender/ungewisser Mutation.
+4. Fertigmeldung enthält abholbereit, Rechnungsnummer, Leistungen, Beträge und gespeicherten Mitarbeiternamen. Kein Angebot für unfertige, abgeholte oder stornierte Aufträge. Digitale Entwürfe sind keine bestätigte Zustellung.
+5. PDF ausdrücklich im 80-mm-Format erstellen; zu A6 wechseln invalidiert alte Datei/Blob-URL. Neu erstellen, erst danach teilen/herunterladen. Beide sind kleine Formate, kein A4. Native Dateifreigabe prüft canShare, sonst Download/selbst anhängen.
+6. Papier erst bei „Digital nicht möglich“: dieselbe Datei im PDF-Viewer öffnen und dort auf geeignetem Papier mit100% drucken. Im Test sind Viewer/Dateierzeugung mock-basiert, keine echten Druck-/Sendeschritte.
+7. Abgeholt bestätigen. Zahlung/Rest bleiben unverändert, Fertigmeldung und alter PDF-Link verschwinden. Liste zeigt frischen Abholstatus; Logout/neue Sitzung bietet keine alten Dateien.
+
+## Weitere bestehende Nachweise
+
+- Rollen-, anonyme und Eigentümerprüfungen; Backend-Kundenleserechte unverändert, interne neue UI nur ADMIN/MANAGER.
+- Paginierung/Seitenrückkehr, ungültige IDs/Seiten, leere Listen und Serverfehler.
+- Reaktive Routen, Abbruch und Antwortzuordnung bei schnellen ID-/Sitzungswechseln; Logout ohne Guard-Falle.
+- Geprüfte Beträge/Zeilen und Teil-/Null-/Stornorechnungen. Abholung ist keine Zahlung.
+- Mo–Sa-Fristberechnung ohne Sonntag/Feiertagskalender; Annahmetag nicht mitzählen, Alttermine erhalten.
+- Echte Datenbanktests für Atomarität/Idempotenz/Normalisierung, Autorisierung, aktuelle Mitarbeiterdaten, Locks/Rollbacks/Parallelität. Keine normale Datenbank als Testdatenbank.
+- PDF-Renderer separat tatsächlich ausgeführt: kurze/mehrseitige Dokumente in80mm/A6, Text/Ränder/Seitenzähler/Summenpositionen und visuelle Darstellung geprüft. Die Angular-App-Tests ersetzen diesen Renderer durch einen Testdouble und simulieren HTTP; kein gemeinsamer Live-Browser-Backend-End-to-End-Nachweis.
+
+## Kurze abschließende Nutzerabnahme
+
+Bereits abgenommene Testdaten nutzen; nur wenn nötig eine synthetische Neuaufnahme anlegen (schreibt echte Testdaten).
+
+1. Rechnungen -> vorhandene Testrechnung -> Details: Nummer, Termin, Mitarbeitername, Leistungen und Zahlungsbeträge vergleichen. Zur Liste zurückkehren; Seite bleibt erhalten.
+2. Auf geeignetem Testauftrag Fertig- und Abholablauf kontrollieren, Bestätigung einmal abbrechen. Zahlungsstand bleibt unverändert; Fertigmeldung nur bei Fertig. Statusänderungen sind tatsächliche Mutationen und schränken weitere Inhaltskorrekturen wie bisher ein.
+3. Beide PDF-Formate erstellen und ansehen; Formatwechsel verwirft die vorige Datei. Papier-/Geräteteilen-Dialog nur öffnen, tatsächlichen Versand/Druck für reine UI-Abnahme abbrechen. Reales Drucker-/Ziel-App-Verhalten gesondert vor Ort prüfen.
+4. Logout/neue Anmeldung: keine alten Rechnungs-/PDF-Daten. Memory-only-Login und fehlende automatische Zustellbestätigung bleiben vereinbart.
+
+## Abgrenzung
+
+Keine neue Zahlungserfassung, Suche, Sortiersteuerung, Stornobedienung, automatische Providerbenachrichtigung, Kundenportal oder Registrierung der13 vorbereiteten Zusatzillustrationen. Hardware-Unterstützung kleiner Papierformate bleibt modell-/treiberabhängig. Nach Nutzerabnahme Kapitel09.4 im vereinbarten Umfang schließen; nächste Zahlungsverwaltung separat vereinbaren.
+
+## Ausgeführte Abschlussprüfungen
+
+Frontend Baseline1096, abschließend1098/1098 in40 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend Maven clean test445/445 in34 Klassen, keine Fehler/Skips. Bestehende vier tatsächliche Muster-/Stress-PDFs erneut auf Text/Ränder/Seiten/Summen geprüft. Keine Produkt-/API-/Layoutänderung, zusätzliche Live-API-/Browserprüfung, normale Datenbankmutation, echte Nachricht/Druckaktion oder Commit. Abschlussbestätigung09.4.6 offen, frühere Einzelabnahmen gelten weiter.
+
+Abschlussfreigabe14.12.2026: Nutzer hat den erfolgreichen Prüfbericht09.4.6 bestätigt; Kapitel09.4 im vereinbarten Umfang abgeschlossen. Ältere offene Abschlussnotizen sind historisch. Keine neuen Tests oder zusätzlichen realen Versand-/Drucknachweise. Nach Nutzer-Commit Zahlungsanforderungen/Backend-Vertrag als09.5.1 separat abstimmen.

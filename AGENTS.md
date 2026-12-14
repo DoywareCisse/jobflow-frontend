@@ -15,6 +15,10 @@
 
 ## Current development priority
 
+- The user approved 09.4.6 after its successful report on 2026-12-14; chapter 09.4 is closed within agreed invoice scope. Preserve earlier acceptance and real-check limitations. After the user commit, proposed next slice is 09.5.1 payment requirements/backend-contract review; agree full/partial payments, cashier roles and duplicate/overpayment handling before implementation. No implicit new payment/provider permissions. Keep illustration changes separate.
+
+- 09.4.6 integration closure was explicitly authorized and technically verified. Two new complete app tests (ADMIN/MANAGER) cover intake, fresh invoice, ready workflow, both PDF formats, collection with unchanged payment, fresh list and no old PDF after relogin. HTTP/PDF/viewer are test doubles; do not claim real delivery/printing or browser-backend end-to-end. Existing 09.4.1–09.4.5 acceptance persists; the user has now approved the closure result. Agree payment scope separately next.
+
 - On 2026-12-14 the user confirmed the current invoice enhancements (09.4.3–09.4.5) work perfectly and accepted the integrated scope; 09.4.2 was already accepted. This supersedes older pending-acceptance wording. Do not infer individual channel delivery or physical printer proof from that report. Next agree any chapter integration closure; no automatic new payment/provider/search/image scope. Provide scoped backend/frontend Git commands; keep unrelated image assets/docs and ignored samples separate.
 
 - 09.4.5 explicitly approves both small PDF/print formats: 80mm receipt and A6 (105x148mm); A4 was rejected. Generate real local PDFs, not screenshots or renamed text. Keep typography, wrapping, totals and page numbers verified by rendering actual generator output. Use the same PDF for digital output and manual PDF-viewer printing. Do not claim that an unspecified ordinary printer supports roll/small paper. No merchant data/tax details inferred from reference photos.
@@ -86,6 +90,6 @@
 
 ## Documentation review
 
-Latest review: 2026-12-14, user reported the current invoice workflow/PDF formats work perfectly; 09.4.3–09.4.5 accepted within implemented scope. Both contexts/AGENTS, README/HELP and affected sharing/Postman docs updated. Documentation-only acceptance update; no new tests, live delivery/physical print proof, database mutation, staging or commit. Provide concrete commands covering accepted pending code/docs/fonts/dependencies, excluding image additions and ignored samples.
+Latest review: 2026-12-14, user approved the successful 09.4.6 integration result; chapter 09.4 closed within agreed scope. Both contexts/AGENTS, README/HELP and affected integration/sharing/Postman docs updated. Documentation-only acceptance update, no new tests, live delivery/print proof, database mutation, staging or commit. Provide scoped commands; next proposed discussion is 09.5.1 payment contract/requirements after user commit.
 
 Housekeeping (2026-12-12): removed only the user-identified accidental untracked file with a trailing dot from the frontend root; verified absence. No application changes, tests, staging or commit.

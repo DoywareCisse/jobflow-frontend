@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AssignmentStatus } from './features/invoices/invoice.models';
 import { InvoicePdfService } from './features/invoices/invoice-pdf.service';
 import { invoiceFixture, invoicePageFixture } from './features/invoices/invoice.fixtures';
 import { storedFixture } from './features/assignments/testing/intake.fixtures';
@@ -281,6 +282,44 @@ describe('Assignment intake workflow integration', () => {
     await login('ADMIN');await open('/invoices/801');const bill=invoiceFixture();bill.assignmentStatus='COMPLETED';api('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('app-invoice-delivery')).not.toBeNull();
     root().querySelector<HTMLButtonElement>('.change-status')!.click();render();expect(root().querySelector('app-invoice-delivery')).toBeNull();api('/api/assignments/701/status').error(new ProgressEvent('error'));render();expect(root().querySelector('app-invoice-delivery')).toBeNull();
     root().querySelector<HTMLButtonElement>('.verify-status')!.click();bill.assignmentStatus='COLLECTED';api('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('app-invoice-delivery')).not.toBeNull();expect(root().querySelector('.ready-message')).toBeNull();http.expectNone(()=>true);
+  });
+
+  it.each<UserRole>(['ADMIN','MANAGER'])('should complete intake, ready notification, both PDF formats and collection as %s without changing payment',async role=>{
+    await login(role);await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
+    fillNewCustomer();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();
+    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();http.expectNone(()=>true);
+    root().querySelector<HTMLButtonElement>('.save-intake')!.click();render();const intake=api('/api/assignments');
+    const receipt=storedFixture(JSON.parse(intake.request.body));receipt.dueDate='2026-12-17';intake.flush({data:receipt});render();
+    root().querySelector<HTMLAnchorElement>('.view-invoice')!.click();await settle();
+    let bill={...invoiceFixture(receipt.invoice.id),...receipt.invoice,dueDate:receipt.dueDate,assignmentStatus:'OPEN' as AssignmentStatus,employeeName:'Moussa Diop'};
+    api('/api/invoices/'+bill.id).flush({data:bill});render();
+    expect(root().querySelector('.payment-status')!.textContent).toBe('Offen');expect(root().querySelector('.ready-message')).toBeNull();
+    const originalPayment={paid:bill.paid,amountPaid:bill.amountPaid,balance:bill.balance};
+    async function advance(status:AssignmentStatus){
+      root().querySelector<HTMLButtonElement>('.change-status')!.click();render();expect(root().querySelector('app-invoice-delivery')).toBeNull();
+      const patch=api('/api/assignments/'+bill.assignmentId+'/status');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({status});
+      patch.flush({data:{id:bill.assignmentId,status}});bill={...bill,assignmentStatus:status};api('/api/invoices/'+bill.id).flush({data:bill});render();
+      expect({paid:bill.paid,amountPaid:bill.amountPaid,balance:bill.balance}).toEqual(originalPayment);
+    }
+    await advance('IN_PROGRESS');expect(root().querySelector('.ready-message')).toBeNull();await advance('COMPLETED');
+    root().querySelector<HTMLButtonElement>('.ready-message')!.click();render();
+    const message=root().querySelector<HTMLTextAreaElement>('#customer-message')!.value;
+    expect(message).toContain('Ihr Auftrag ist abholbereit');expect(message).toContain('Moussa Diop');expect(message).toContain('500,00 FCFA');expect(message).not.toContain('localhost');
+    const create=vi.spyOn(TestBed.inject(InvoicePdfService),'create');
+    root().querySelector<HTMLButtonElement>('.prepare-pdf')!.click();await settle();
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({id:bill.id,assignmentStatus:'COMPLETED',amountPaid:0,balance:500}),'bon80',expect.any(AbortSignal));
+    const revokeCalls=vi.mocked(URL.revokeObjectURL).mock.calls.length;
+    const format=root().querySelector<HTMLSelectElement>('#receipt-format')!;format.value='a6';format.dispatchEvent(new Event('change',{bubbles:true}));render();
+    expect(root().querySelector('.download-pdf')).toBeNull();expect(vi.mocked(URL.revokeObjectURL).mock.calls.length).toBeGreaterThan(revokeCalls);
+    root().querySelector<HTMLButtonElement>('.prepare-pdf')!.click();await settle();
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({id:bill.id,balance:500}),'a6',expect.any(AbortSignal));
+    expect(root().querySelector('.download-pdf')).not.toBeNull();expect(root().querySelector('.print-invoice')).toBeNull();
+    const openPdf=vi.spyOn(window,'open').mockReturnValue(null);root().querySelector<HTMLButtonElement>('.paper-fallback')!.click();render();root().querySelector<HTMLButtonElement>('.print-invoice')!.click();expect(openPdf).toHaveBeenCalledWith('blob:http://localhost/test-pdf','_blank','noopener,noreferrer');
+    await advance('COLLECTED');expect(root().querySelector('.ready-message')).toBeNull();expect(root().querySelector('.change-status')).toBeNull();expect(root().querySelector('.download-pdf')).toBeNull();
+    root().querySelector<HTMLAnchorElement>('.back-to-invoices')!.click();await settle();const page=invoicePageFixture(0,1);page.content=[bill];api('/api/invoices').flush({data:page});render();expect(root().querySelector('.assignment-status')!.textContent).toBe('Abgeholt');
+    root().querySelector<HTMLButtonElement>('header button')!.click();await settle();expect(router.url).toBe('/login');
+    await login(role);await open('/invoices/'+bill.id);api('/api/invoices/'+bill.id).flush({data:bill});render();
+    expect(root().querySelector('.download-pdf')).toBeNull();expect(root().querySelector('.ready-message')).toBeNull();expect(create).toHaveBeenCalledTimes(2);http.expectNone(()=>true);
   });
 
 });

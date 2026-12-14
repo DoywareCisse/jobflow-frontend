@@ -1,5 +1,14 @@
 # JobflowFrontend
 
+**Kapitel09.4 abgeschlossen (14.12.2026):** Nutzer hat den erfolgreichen Integrationsnachweis09.4.6 freigegeben. Frühere offene Abschlussnotizen sind historisch. Letzter Prüfstand Frontend1098/TypeScript/Build und Backend445 erfolgreich; für diesen Dokumentationsnachtrag keine neuen Tests. Nach Nutzer-Commit als Nächstes09.5.1 Zahlungsanforderungen/Backend-Vertrag abstimmen, noch keine neue Zahlungsfunktion umgesetzt. Zusatzbilder bleiben separat.
+
+## 09.4.6 – Integrationsabschluss technisch erfolgreich
+
+Kompletter App-Testablauf für ADMIN und MANAGER ergänzt: atomare Aufnahme, frische Rechnung, Fertigmeldung, PDF80 mm/A6, Papier-Fallback, Abholung ohne Zahlungsänderung und keine alten PDF-Dateien nach Logout/Neuanmeldung. HTTP, PDF-Service und Viewer im App-Test simuliert; keine echte Nachricht/physischer Druck. Bestehende Featureabnahmen bleiben erhalten, finale Abschlussbestätigung offen. Prüfmatrix/Checkliste: Frontend docs/invoice-integration.md.
+
+Erneut geprüft: Frontend1098/1098 Tests in40 Dateien, beide TypeScript-Prüfungen und Produktionsbuild; Backend clean test445/445 in34 Klassen, keine Fehler oder übersprungenen Tests. Vorhandene tatsächlich generierte Muster-/Stress-PDFs strukturell erneut geprüft, Layoutcode unverändert. Bekannte pako-Optimierungswarnung ohne Buildfehler. Keine normale Datenbankmutation, Migration, Staging oder Commit. Nach Bestätigung kann09.4 abgeschlossen werden; Zahlungsverwaltung gesondert abstimmen.
+
+
 **Abnahme 14.12.2026:** Der Nutzer bestätigt den aktuellen Rechnungsumfang einschließlich Termin/Abholstatus, manueller digitaler Weitergabe und PDF-Belegen in80 mm/A6 mit „läuft perfekt“. 09.4.3–09.4.5 damit im implementierten Umfang abgenommen; ältere offene Abnahmehinweise sind historisch. Keine separate Zustellung/physische Druckausgabe durch den Agenten behauptet. Dokumentationsnachtrag ohne neue Tests; letzter Stand Frontend1096/TypeScript/Build und Backend445 erfolgreich. Zusatzbilder und ignorierte PDF-Muster bleiben separat; Commit durch Nutzer.
 
 ## 09.4.5 – Kleine PDF-Belege: 80 mm und A6
