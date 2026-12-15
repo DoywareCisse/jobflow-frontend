@@ -1,5 +1,14 @@
 # Customer receipt and manual delivery
 
+Abnahmeupdate15.12.2026: Nutzer bestätigt korrekte Funktion und genehmigt09.5.3 im implementierten Zahlungs-/Journalumfang. Keine zusätzlichen Tests bei dieser Markdown-Pflege; letzte tatsächliche Nachweise in context.md. Keine neue agentenseitige Live-/Geldtransfer-/Druckprüfung. Rücknahme-/Erstattungsbedienung bleibt der vorgeschlagene nächste Schritt09.5.4; kein automatischer Commit.
+
+## 09.5.3 – Zahlungserfassung und frische Kundenbelege
+
+ADMIN/MANAGER können auf Rechnungsdetails Teil-/Restzahlungen mit ausdrücklicher Methode und Bestätigung erfassen sowie das Journal aufklappen. Ein sitzungsgebundener Befehl hält Körper/UUID bei Routewechsel; keine automatische Schreibwiederholung. Zahlungsergebnis wird anhand des Befehlsbelegs und eines frischen Invoice-GET geprüft. Kundenweitergabe/PDF und Statusmutation sind bei ungeklärter Zahlung gesperrt; alte PDF-URLs werden bei Ausblenden zerstört und neue PDFs erhalten die frischen Beträge. Ein späterer veralteter Detail-Read darf keinen bereits beobachteten höheren Zahlungs-/Revisionsstand überschreiben. Die bestehenden PDF-Formate und Generatorgestaltung ändern sich nicht.
+
+Neue integrierte UI-Tests verwenden HTTP/PDF/Viewer-Testdoubles, keine echte Zustellung oder Live-Backend-Prüfung. Tatsächliche Testzahlen in context.md. Manuelle09.5.3-Abnahme am15.12.2026 vom Nutzer bestätigt; siehe [payment-ui.md](payment-ui.md). Rücknahme-/Erstattungsbedienung folgt separat; frühere09.5.2-Abnahme bleibt gültig.
+
+
 Abnahmeupdate14.12.2026: Nutzer hat09.5.2 nach begleiteter Postman-Prüfung genehmigt. Ältere offene Abnahmenotizen sind historische Zwischenstände. Letzter Teststand in context.md; keine neuen Tests, keine agentenseitigen Geldbewegungen und kein automatischer Commit. Frontend-Zahlungsbedienung folgt separat.
 
 ## 09.5.2 – Kompatibilität mit Preisreduzierungen

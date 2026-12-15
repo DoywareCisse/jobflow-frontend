@@ -1,0 +1,45 @@
+@if(allowed()){
+<section class="payments" aria-labelledby="payments-title">
+ <h2 id="payments-title">Zahlungen</h2>
+ @if(ownCommand();as operation){
+  <p role="status" class="payment-message">{{ operation.message }}</p>
+  @if(operation.phase==='sending'||operation.phase==='checking'){<p>Bitte warten. Keine weitere Zahlung erfassen.</p>}
+  @if(operation.phase==='uncertain'&&!operation.receipt){<button type="button" class="replay-payment" (click)="submission.replay()">Denselben Zahlungsauftrag erneut prüfen</button>}
+  @if(operation.phase==='rejected'||operation.phase==='uncertain'&&operation.receipt){<button type="button" class="verify-payment" (click)="submission.refresh()">Aktuelle Rechnung laden</button>}
+  @if(operation.phase==='verified'){<button type="button" class="new-payment" [disabled]="blocked()" (click)="newPayment()">{{ invoice().balance>0&&!invoice().cancelled?'Weitere Zahlung vorbereiten':'Ergebnis schließen' }}</button>}
+ } @else if(otherCommand();as operation){
+  <p role="status">{{ operation.phase==='verified'?'Vorheriger Zahlungsvorgang abgeschlossen.':'Eine Zahlung auf einer anderen Rechnung ist noch nicht abschließend geklärt.' }}</p>
+  <a class="pending-invoice" [routerLink]="['/invoices',operation.attempt.invoiceId]">Zur betroffenen Rechnung {{ operation.attempt.invoiceNumber }}</a>
+  @if(operation.phase==='verified'){<button type="button" class="new-payment" [disabled]="blocked()" (click)="newPayment()">Neue Zahlung vorbereiten</button>}
+ } @else if(canEnter()){
+  <p>Offener Rest: <strong>{{ money(invoice().balance) }} FCFA</strong>. Die App erfasst erhaltenes Geld und führt keine Überweisung aus.</p>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+   <label for="payment-amount">Erhaltener Betrag (FCFA)</label>
+   <div class="amount-input"><input id="payment-amount" formControlName="amount" inputmode="decimal" autocomplete="off" placeholder="z. B. 600,00" aria-describedby="payment-hint"/><button type="button" class="full-balance" (click)="fullBalance()">Gesamten Rest übernehmen</button></div>
+   <p id="payment-hint">Teilbetrag oder vollständiger Restbetrag. Komma oder Punkt, höchstens zwei Nachkommastellen. Ohne Tausendertrennzeichen.</p>
+   <label for="payment-method">Zahlungsart</label><select id="payment-method" formControlName="method"><option value="">Bitte wählen</option><option value="CASH">Bargeld</option><option value="ORANGE_MONEY">Orange Money</option><option value="WAVE">Wave</option></select>
+   <label for="payment-reference">Transaktionsreferenz (optional)</label><input id="payment-reference" formControlName="reference" maxlength="120" autocomplete="off"/>
+   @if(error()){<p role="alert">{{ error() }}</p>}
+   <button class="record-payment" type="submit">Zahlung erfassen</button>
+  </form>
+ } @else if(invoice().cancelled){<p>Die Rechnung ist storniert. Neue Zahlungen sind gesperrt.</p>}
+ @else if(invoice().balance===0){<p>Kein offener Restbetrag. Keine weitere Zahlung erforderlich.</p>}
+ @else if(blocked()){<p>Zuerst die laufende Auftragsstatusänderung abschließen.</p>}
+ @else {<p>Für eine Zahlung wird ein aktueller Rechnungsstand mit Zahlungsversion benötigt. Rechnung neu öffnen.</p>}
+ <h3>Zahlungsjournal</h3>
+ @if(!journalOpen()){<button type="button" class="open-journal" (click)="openJournal()">Zahlungsjournal anzeigen</button>}
+ @else {
+  <button type="button" class="refresh-journal" [disabled]="journal()?.status==='loading'" (click)="refreshJournal()">Journal neu laden</button>
+  @if(journal()?.status==='success'){
+   @if(journal()?.page;as result){
+    @if(result.content.length){<div class="journal-wrap" role="region" aria-label="Zahlungsbuchungen" tabindex="0"><table><caption>Einzelbuchungen · Zeitangaben in Gerätezeit</caption><thead><tr><th scope="col">Zeit / Erfasser</th><th scope="col">Vorgang</th><th scope="col">Zahlungsart</th><th scope="col">Betrag</th></tr></thead><tbody>
+     @for(entry of result.content;track entry.id){<tr><td>{{ timestamp(entry.recordedAt) }}<br/>{{ entry.source==='MIGRATION'?'Historischer Erfasser unbekannt':entry.actorName }}</td><td>{{ kindLabel(entry.kind) }}<br/><small>Buchung {{ entry.id }}@if(entry.originalEntryId){ · Bezug {{ entry.originalEntryId }}}</small>@if(entry.reason){<p>{{ entry.reason }}</p>}@if(entry.reference){<p>Referenz: {{ entry.reference }}</p>}@if(entry.kind==='OPENING_BALANCE'){<p>Übernommener Saldo; Zeitpunkt dieser Übernahme.</p>}</td><td>{{ methodLabel(entry.method) }}</td><td class="entry-amount">{{ entryAmount(entry) }} FCFA</td></tr>}
+    </tbody></table></div>}
+    @else {<p class="empty-journal">{{ result.totalElements===0?'Noch keine Zahlungsbuchungen.':'Auf dieser Seite sind keine Buchungen mehr. Bitte neu laden.' }}</p>}
+    @if(result.totalPages>1||result.number>0){<nav aria-label="Seiten des Zahlungsjournals"><button type="button" class="journal-previous" [disabled]="result.first" (click)="page(-1)">Zurück</button><span>Seite {{ result.number+1 }} von {{ result.totalPages }}</span><button type="button" class="journal-next" [disabled]="result.last" (click)="page(1)">Weiter</button></nav>}
+   }
+  } @else if(journal()?.status==='error'){<p role="alert">Das Zahlungsjournal konnte nicht sicher geladen werden. Bitte erneut laden.</p>}
+  @else {<p role="status">Zahlungsjournal wird geladen …</p>}
+ }
+</section>
+}

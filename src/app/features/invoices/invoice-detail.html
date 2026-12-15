@@ -20,6 +20,7 @@
  <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(bill.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ money(bill.surcharge) }} FCFA</dd>@if(bill.amountReduction){<dt>Preisreduzierung</dt><dd>−{{ money(bill.amountReduction) }} FCFA</dd>}<dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(bill.amountTotal) }} FCFA</strong></dd><dt>Gezahlt</dt><dd>{{ money(bill.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ money(bill.balance) }} FCFA</dd><dt>Zahlungszeitpunkt</dt><dd>{{ paidAt(bill.paidAt) }}</dd></dl>
  <p>Kundenangaben und Positionen entsprechen dem gespeicherten Rechnungsstand.</p>
  </article>
+ <app-invoice-payments [invoice]="bill" [blocked]="!statusReady()"/>
  @if(canCommunicate()){<app-invoice-delivery [invoice]="bill"/>}
  } @else if (state()?.status === 'error') {<p role="alert">{{ state()?.message }}</p>@if(state()?.retryable){<button type="button" (click)="retry()">Erneut laden</button>}}
  @else {<p role="status">Rechnung wird geladen …</p>}

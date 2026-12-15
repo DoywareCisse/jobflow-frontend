@@ -1,7 +1,33 @@
 # JobFlow – Frontend-Kontext für Codex
 
-Stand: 14. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
+Stand: 15. Dezember 2026 | Sprache der Zusammenarbeit: Deutsch | Code und Testnamen: Englisch.
 
+
+## 09.5.3 – Manuell abgenommen und genehmigt (15. Dezember 2026)
+
+Der Nutzer bestätigt ausdrücklich: „Alles funktioniert korrekt. 09.5.3 ist genehmigt.“ Damit sind Zahlungseingabe (Teil-/Restzahlung mit Methode, Referenz und Bestätigung), Zahlungsjournal sowie aktueller Rechnungs-/PDF-Stand im implementierten UI-Umfang manuell akzeptiert. Frühere offene09.5.3-Abnahmenotizen sind historische Zwischenstände. Backend09.5.2/V21/V22 bleibt akzeptiert.
+
+Letzte tatsächliche automatische Nachweise: Frontend1205/1205 Tests in44 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich; bekannte lazy-pako-Warnung bleibt. Backend479/479 aus09.5.2/V22 wurde für die reine Frontend-/Dokumentationsänderung nicht erneut ausgeführt. Nutzerbestätigung ist keine zusätzliche agentenseitige Live-End-to-End-, Providertransfer-, Versand- oder Druckprüfung.
+
+Beide context.md und AGENTS.md, README/HELP und betroffene Zahlungs-/Rechnungsdokumentation aktualisiert. Diese Abnahmeänderung betrifft nur Markdown, daher keine neuen Anwendungstests. Englische Git-Befehle für Frontend-Implementierung und separaten Backend-Dokumentationsabgleich bereitgestellt; kein Staging/Commit durch den Agenten. Ignoriertes HELP sowie zusätzliche Illustrationen und public/images/jobs/README.md bleiben außerhalb der vorgeschlagenen Commits.
+
+Nächster vorgeschlagener Schritt09.5.4: begründete Fehlbuchungsrücknahme und echte Erstattung im Frontend, mit vorhandenen Backend-Regeln für Preisreduzierung beziehungsweise Auftragsstorno, Ursprungsbezug, Bestätigung, Idempotenz und frischer Rechnungs-/Journal-/PDF-Verifikation. Noch keine Implementierung dieses nächsten Schritts allein durch die Abnahme autorisiert.
+
+## 09.5.3 – Zahlungen und Journal im Frontend implementiert (15. Dezember 2026)
+
+Nutzer hat09.5.3 ausdrücklich beauftragt. Auf der bestehenden ADMIN/MANAGER-Rechnungsdetailseite ist jetzt die Zahlungserfassung verfügbar: positiver Teilbetrag oder gesamter offener Rest, CASH/ORANGE_MONEY/WAVE mit ausdrücklicher Auswahl, optionale Transaktionsreferenz, Validierung und abschließende Bestätigung des tatsächlich erhaltenen Geldes. Expected-Summe/Nettobezahlt/Revision/paymentVersion stammen automatisch aus der aktuellen Rechnung. Kein Legacy-PUT paid:true für neue Zahlungen; kein zweiter Rechnungserstellungsaufruf.
+
+Zahlungsjournal auf ausdrückliches „Zahlungsjournal anzeigen“ mit zehn Einträgen pro Seite, Datenprüfung, Laden/Leer/Fehler/Neuladen und Pagination. Anzeige aller vier Buchungsarten, tatsächlicher Erfasser, Gerätezeit, Methode, Originalbezug und Grund/Referenz. Historische Bestandsübernahmen und unbekannte Methoden bleiben erkennbar; keine erfundene Bargeld-/Kassiererhistorie. Nach geprüfter Buchung wird Journal geöffnet/aktualisiert und die letzte vorhandene Seite geladen.
+
+PaymentSubmissionService hält genau einen sitzungsgebundenen, eingefrorenen Zahlungsbefehl im Speicher: serialisierter Körper, UUID, Rechnung und bestätigte Werte. Route-/Komponentenwechsel verwerfen weder POST noch ungeklärtes Ergebnis; auf anderer Rechnung führt ein Hinweis zurück zum betroffenen Vorgang. Kein localStorage/sessionStorage und keine Schlüssel oder Körper in URL/Logs. Logout/Identitäts-/Rechte-/Sitzungswechsel versteckt/entfernt den Vorgang und bricht die Requests ab; kein Logout-Navigationsfang. Browser-Neuladen/Schließen fordert bei ungeklärtem Vorgang eine native Warnung an; nach tatsächlich erfolgtem Reload ist der Speicher verloren, keine sitzungsübergreifende Wiederaufnahme versprochen.
+
+Erfolg wird erst nach geprüfter Zahlungsantwort (Rechnung, Betrag, Methode, tatsächlicher Account, bestätigte Versionen) und frischem Rechnungs-GET freigegeben. Ursprünglicher Rechnungs-Ersteller ist kein Kassiereridentitätsnachweis. Bei Transport-/Serverfehler oder unpassender Antwort bleibt Ergebnis unklar; nur bewusste Wiederholung desselben Körpers/Schlüssels. Bereits bestätigte Buchung mit fehlgeschlagenem Verifikationslesen führt ausschließlich zu erneutem GET. Bekannte Ablehnung wird nach Lesen nicht als Erfolg ausgegeben; ein vorher unklarer Versuch bleibt auch bei späterer Ablehnung unklar. Erst nach Abschluss/Quittierung darf ein neuer Befehl entstehen.
+
+Auf Rechnungsdetailseiten während ungeklärter Zahlungsaktionen keine weitere nachträgliche Zahlung, Statusmutation oder Kundenweitergabe/PDF. Die bestehende eigenständige Auftragsannahme ist unverändert. Während unklarer Statusmutation keine Zahlungseingabe. Vorhandene PDFs verschwinden beim Zahlungsbeginn; danach nur frisch geladene Rechnung weitergeben/neu generieren. Überlappende alte Detail-Reads werden bei verifizierter Rechnung abgebrochen; ein bereits beobachteter höherer Zahlungs-/Revisionsstand wird nicht von einer älteren Verifikationsantwort überschrieben. Ein veränderter Saldo allein beweist keine Zuordnung zu einem unbestätigten Zahlungsbefehl.
+
+Prüfstand: Frontend1205/1205 Tests in44 Dateien erfolgreich (100 neue Fälle gegenüber Ausgangsstand1105), beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Bekannte pako-CommonJS-Optimierungswarnung bleibt im lazy PDF-Bereich. Backend unverändert, letzte tatsächlich ausgeführte Backend-Regression479/479 aus09.5.2/V22 bleibt bestehen und wurde hier nicht erneut ausgeführt. Keine Migration, keine normale Datenbankmutation, keine echten Zahlungen/Providertransfers oder Versand-/Druckaktionen durch den Agenten. HTTP/PDF/Viewer in den neuen UI-Abläufen sind Testdoubles; keine neue Live-End-to-End-/Druckbehauptung.
+
+Beide context/AGENTS, README/HELP sowie betroffene Zahlungs-/Rechnungsdokumentation gepflegt. Anleitung in Frontend docs/payment-ui.md. Manuelle Abnahme09.5.3 offen: Rollen, Teil-/Restzahlung, Journal, Ablehnung/unklares Ergebnis, Navigation, frische Rechnung/PDF. Zusätzliche Illustrationen/-README unverändert separat; kein Staging/Commit. Rücknahme- und Erstattungsbuttons bleiben bewusst der nächste überschaubare Frontend-Schritt; das akzeptierte Backend und die bisherigen Postman-Möglichkeiten bleiben erhalten.
 
 ## 09.5.2 – Manuell abgenommen und genehmigt (14. Dezember 2026)
 
