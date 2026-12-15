@@ -18,6 +18,11 @@ describe('InvoiceDelivery',()=>{
  afterEach(()=>{fixture.destroy();TestBed.resetTestingModule();vi.restoreAllMocks();if(shareDescriptor)Object.defineProperty(navigator,'share',shareDescriptor);else Reflect.deleteProperty(navigator,'share');if(clipboardDescriptor)Object.defineProperty(navigator,'clipboard',clipboardDescriptor);else Reflect.deleteProperty(navigator,'clipboard');for(const [key,descriptor] of [['createObjectURL',urlCreate],['revokeObjectURL',urlRevoke]] as const){if(descriptor)Object.defineProperty(URL,key,descriptor);else Reflect.deleteProperty(URL,key);}if(canShareDescriptor)Object.defineProperty(navigator,'canShare',canShareDescriptor);else Reflect.deleteProperty(navigator,'canShare');});
  const root=():HTMLElement=>fixture.nativeElement;const render=()=>{fixture.detectChanges();TestBed.tick();fixture.detectChanges();};
 
+ it('should show the price reduction in the customer copy',()=>{
+ fixture.componentRef.setInput('invoice',{...invoiceFixture(),amountReduction:200,amountTotal:800,amountPaid:800,balance:0,paid:true});render();
+ expect(fixture.componentInstance.text()).toContain('Preisreduzierung: −200,00 FCFA');
+ expect(fixture.componentInstance.text()).toContain('Noch zu zahlen: 0,00 FCFA');
+ });
  it('should offer printing only after a prepared PDF and explicit paper fallback',async()=>{
  render();const open=vi.spyOn(window,'open').mockReturnValue(null);fixture.componentInstance.print();expect(open).not.toHaveBeenCalled();expect(root().querySelector('.print-invoice')).toBeNull();await fixture.componentInstance.preparePdf();render();expect(root().querySelector('.download-pdf')).not.toBeNull();expect(root().querySelector('.print-invoice')).toBeNull();fixture.componentInstance.showPaper();render();root().querySelector<HTMLButtonElement>('.print-invoice')!.click();expect(open).toHaveBeenCalledWith('blob:http://localhost/test-pdf','_blank','noopener,noreferrer');
  });

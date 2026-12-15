@@ -22,7 +22,10 @@ export function validInvoice(v:unknown,id:number):v is InvoiceDetail {
  const amounts=['subtotal','surcharge','amountTotal','amountPaid','balance'].map(k=>amountCents(v[k]));
  if(amounts.some(v=>v===null))return false;
  const [subtotal,surcharge,total,paid,balance]=amounts as bigint[];
- if(subtotal+surcharge!==total||paid>total||v['paid']!==(paid>=total)||balance!==(v['cancelled']?0n:total-paid)||!Array.isArray(v['lines']))return false;
+ const reduction=amountCents(v['amountReduction']===undefined?0:v['amountReduction']);
+ if(reduction===null||reduction>subtotal+surcharge)return false;
+ if(v['paymentVersion']!==undefined&&(typeof v['paymentVersion']!=='number'||!Number.isSafeInteger(v['paymentVersion'])||v['paymentVersion']<0))return false;
+ if(subtotal+surcharge-reduction!==total||paid>total||v['paid']!==(paid>=total)||balance!==(v['cancelled']?0n:total-paid)||!Array.isArray(v['lines']))return false;
  let sum=0n;
  for(const line of v['lines']) {
  if(!record(line)||!positiveId(line['jobId'])||typeof line['name']!=='string'||!line['name'].trim()||typeof line['unit']!=='string'||!line['unit'].trim()||

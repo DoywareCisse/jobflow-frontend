@@ -47,7 +47,8 @@ export async function createReceiptPdf(bill:InvoiceDetail,format:ReceiptFormat,f
   pair(qty+' '+(line.unit==='piece'?'Stück':line.unit)+' x '+customerMoney(line.unitPrice),customerMoney(line.lineTotal));rule();rows[itemStart].keep=rows.length-itemStart;
  }
  const totalsStart=rows.length;
- pair('Zwischensumme',customerMoney(bill.subtotal));pair('Zuschlag',customerMoney(bill.surcharge));rule();
+ pair('Zwischensumme',customerMoney(bill.subtotal));pair('Zuschlag',customerMoney(bill.surcharge));
+ if(bill.amountReduction)pair('Preisreduzierung','-'+customerMoney(bill.amountReduction));rule();
  pair('GESAMT',customerMoney(bill.amountTotal),true);rows.push({left:'',size:0,space:8});
  pair('Bereits bezahlt',customerMoney(bill.amountPaid));pair('NOCH ZU ZAHLEN',customerMoney(bill.balance),true);rule();
  if(bill.cancelled)text('Diese Rechnung ist storniert.',base-1);
@@ -57,7 +58,8 @@ export async function createReceiptPdf(bill:InvoiceDetail,format:ReceiptFormat,f
  text('Bitte diesen Beleg bei der Abholung bereithalten.',base-1,false,4);
  rows[totalsStart].keep=rows.length-totalsStart;
  const rowHeight=(row:Row)=>row.rule?row.space!*(format==='a6'?.65:1):(row.size?row.size*(format==='a6'?1.3:1.4):0)+(row.space||0)*(format==='a6'?.65:1);
- const fullHeight=rows.reduce((sum,row)=>sum+rowHeight(row),0)+margin*2+18;
+ // Keep a small rounding reserve so a fitting totals group does not create a blank-heavy extra page.
+ const fullHeight=rows.reduce((sum,row)=>sum+rowHeight(row),0)+margin*2+20;
  const height=format==='a6'?148*MM:Math.max(95*MM,Math.min(297*MM,fullHeight));
  const ink=rgb(.08,.13,.17),muted=rgb(.32,.38,.4),accent=rgb(.03,.37,.38);
  let page:PDFPage=doc.addPage([width,height]),y=height-margin;

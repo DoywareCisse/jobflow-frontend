@@ -1,5 +1,22 @@
 # JobflowFrontend
 
+09.5.2 wurde nach Postman-Prüfung vom Nutzer genehmigt. Letzte automatische Nachweise: Backend479, Frontend1105 plus TypeScript/Build; reine Abnahmedokumentation ohne neue Tests. Frontend-Zahlungsbedienung ist als09.5.3 vorgeschlagen, bisher nur Rechnungs-/PDF-Kompatibilität vorhanden. Git-Commits werden vom Nutzer ausgeführt; Zusatzillustrationen bleiben separat.
+
+**Startkorrektur V21/V22 (14.12.2026):** Gemeldeter Flyway-Prüfsummenfehler ist im Code korrigiert: ursprüngliche V21 wiederhergestellt, nachträgliche Pflichtgrundprüfung in neue V22 verschoben. Kein repair oder Eingriff in die Schemahistorie. Der Nutzer hat anschließend die API-Abnahme durchgeführt und09.5.2 genehmigt; die konkrete Anwendungs-Migrationshistorie wurde vom Agenten nicht separat ausgelesen. PostgreSQL-Tests verwenden getrennt jobflow_test/jobflow_regression, bestehende public-Testhistorie bleibt erhalten. Aktueller Prüfstand in context.md.
+
+**09.5.2 – Backend manuell abgenommen und genehmigt (14.12.2026):** Teilzahlungen, Zahlungsarten, internes Journal, Fehlbuchungsrücknahme und echte Erstattungen. Bei Preisreduzierung sinken Summe und Nettobezahlt gemeinsam; ursprüngliche Rechnung bleibt als Revision erhalten. Bei Auftragsstorno bleibt der Rest null. Nur ADMIN/MANAGER, keine automatischen Geldtransfers. V21 ist nur auf der Testdatenbank geprüft. Frontend zeigt Preisreduzierungen/PDFs, Zahlungsbedienung folgt separat. Abnahme: Backend docs/payment-acceptance.md und postman/JobFlow-09.5.2-payments.postman_collection.json. Aktuelle Testzahlen in context.md.
+
+## 09.5.2 – Ursprüngliche Planung (durch aktuelle Implementierung ersetzt)
+
+Nutzer verlangt Teilzahlungen, Rücknahme/Erstattung und Einzelbuchungen mit Zahlungsart. Konkreter Entwurf: Backend docs/payment-journal-plan.md. Noch nicht implementiert; Rollen, Methoden und Erstattungsregel sind inzwischen verbindlich geklärt (siehe aktueller Zahlungsstand oben). Originalbuchungen bleiben erhalten; keine automatischen Geldtransfers oder neuen Berechtigungen auf Verdacht. Bisher Dokumentations-/Planungsarbeit und erneute Ausgangsprüfung; keine neue Zahlungsimplementierung/Migration/Zahlung. Letzte Prüfnachweise in context.md.
+
+## 09.5.1 – Zahlungs-Vertrag geprüft
+
+Vorhanden: ADMIN/MANAGER können per PUT /api/invoices/{invoiceId} mit {"paid":true} den aktuellen Rest vollständig als bezahlt erfassen. Keine frei buchbare Teilzahlung, Zahlungsart-/Einzelzahlungsjournal oder Rückerstattung. Wichtig: aktuell kein erwarteter Betrag/Rechnungsstand im Request; vor UI Schutz gegen geänderte Summen abstimmen. ACCOUNTING besitzt keinen Zahlungs-Schreibzugriff. Aggregierte Teilstände sind darstellbar, belegen aber keine vorhandene Teilzahlungs-API.
+
+Codeinspektion und gezielter vorhandener PostgreSQL-Testlauf43/43 erfolgreich; keine neue Funktion oder normale Datenbankmutation. Gesamtprüfstände445 Backend/1098 Frontend aus09.4.6 nicht komplett wiederholt. Details/Entscheidungen im Backend docs/payment-contract.md sowie beiden contexts. Nächste Umsetzung erst nach Festlegung von Voll-/Teilzahlung, Rollen und Bestätigungs-/Nebenläufigkeitsschutz.
+
+
 **Kapitel09.4 abgeschlossen (14.12.2026):** Nutzer hat den erfolgreichen Integrationsnachweis09.4.6 freigegeben. Frühere offene Abschlussnotizen sind historisch. Letzter Prüfstand Frontend1098/TypeScript/Build und Backend445 erfolgreich; für diesen Dokumentationsnachtrag keine neuen Tests. Nach Nutzer-Commit als Nächstes09.5.1 Zahlungsanforderungen/Backend-Vertrag abstimmen, noch keine neue Zahlungsfunktion umgesetzt. Zusatzbilder bleiben separat.
 
 ## 09.4.6 – Integrationsabschluss technisch erfolgreich

@@ -22,6 +22,17 @@ describe('InvoiceDetailPage',()=>{
  const render=()=>{fixture.detectChanges();TestBed.tick();fixture.detectChanges();};
  const root=():HTMLElement=>fixture.nativeElement;
  function load(){render();const req=http.expectOne('/api/invoices/801');expect(req.request.method).toBe('GET');return req;}
+ it('should display a validated price reduction without reopening paid debt',()=>{
+ const bill={...invoiceFixture(),amountReduction:200,paymentVersion:2,amountTotal:800,amountPaid:800,balance:0,paid:true};
+ expect(validInvoice(bill,bill.id)).toBe(true);load().flush({data:bill});render();
+ expect(root().textContent).toContain('Preisreduzierung');expect(root().textContent).toContain('800,00');
+ });
+ it.each([-1,1001,null,'200'])('should reject an invalid reduction %s',amountReduction=>{
+ const bill={...invoiceFixture(),amountReduction};expect(validInvoice(bill,bill.id)).toBe(false);
+ });
+ it('should reject a reduction that does not reconcile the total',()=>{
+ const bill={...invoiceFixture(),amountReduction:200};expect(validInvoice(bill,bill.id)).toBe(false);
+ });
  it('should show fresh invoice snapshots and allow a different accepting employee',()=>{
  load().flush({data:invoiceFixture()});render();expect(root().textContent).toContain('INV-SYNTHETIC-DETAIL');expect(root().textContent).toContain('Other Employee');
  expect(root().textContent).toContain('1.000,00 FCFA');expect(root().textContent).toContain('13.12.2026');expect(root().querySelector('a[href="/assignments/create"]')!.getAttribute('href')).toBe('/assignments/create');http.expectNone(()=>true);

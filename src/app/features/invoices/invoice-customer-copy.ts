@@ -11,7 +11,7 @@ export function customerMessage(bill:InvoiceDetail,kind:CustomerMessageKind):str
  ? ['Ihr Auftrag ist abholbereit.','Rechnung: '+bill.invoiceNumber,'Leistungen:',...items,'Gesamtbetrag: '+customerMoney(bill.amountTotal),'Bereits bezahlt: '+customerMoney(bill.amountPaid),'Noch zu zahlen: '+customerMoney(bill.balance)]
  : ['Rechnung: '+bill.invoiceNumber,'Rechnungsdatum: '+customerDate(bill.invoiceDate),'Kunde: '+[bill.customerFirstName,bill.customerLastName].filter(Boolean).join(' '),'Leistungen:',
  ...items,
- 'Zwischensumme: '+customerMoney(bill.subtotal),'Zuschlag: '+customerMoney(bill.surcharge),'Gesamtbetrag: '+customerMoney(bill.amountTotal),'Bereits bezahlt: '+customerMoney(bill.amountPaid),'Noch zu zahlen: '+customerMoney(bill.balance),
+ 'Zwischensumme: '+customerMoney(bill.subtotal),'Zuschlag: '+customerMoney(bill.surcharge),...(bill.amountReduction?['Preisreduzierung: −'+customerMoney(bill.amountReduction)]:[]),'Gesamtbetrag: '+customerMoney(bill.amountTotal),'Bereits bezahlt: '+customerMoney(bill.amountPaid),'Noch zu zahlen: '+customerMoney(bill.balance),
  'Voraussichtlich abholbar: '+customerDate(bill.dueDate),
  'Auftragsstatus: '+assignmentStatusLabel(bill.assignmentStatus),
  'Zahlung: '+(bill.cancelled?'Rechnung storniert':bill.paid?'Bezahlt':bill.amountPaid>0?'Teilweise bezahlt':'Offen')];

@@ -17,7 +17,7 @@
  <div class="table-wrap" role="region" aria-label="Rechnungspositionen" tabindex="0"><table><caption>Gespeicherte Leistungen und Preise</caption><thead><tr><th scope="col">Leistung</th><th scope="col">Menge</th><th scope="col">Einzelpreis</th><th scope="col">Betrag</th></tr></thead><tbody>
  @for (line of bill.lines; track $index) {<tr><td>{{ line.name }}</td><td>{{ quantity(line.quantity) }} {{ line.unit === 'piece' ? 'Stück' : line.unit }}</td><td>{{ money(line.unitPrice) }} FCFA</td><td>{{ money(line.lineTotal) }} FCFA</td></tr>}
  </tbody></table></div>
- <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(bill.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ money(bill.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(bill.amountTotal) }} FCFA</strong></dd><dt>Gezahlt</dt><dd>{{ money(bill.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ money(bill.balance) }} FCFA</dd><dt>Zahlungszeitpunkt</dt><dd>{{ paidAt(bill.paidAt) }}</dd></dl>
+ <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(bill.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ money(bill.surcharge) }} FCFA</dd>@if(bill.amountReduction){<dt>Preisreduzierung</dt><dd>−{{ money(bill.amountReduction) }} FCFA</dd>}<dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(bill.amountTotal) }} FCFA</strong></dd><dt>Gezahlt</dt><dd>{{ money(bill.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ money(bill.balance) }} FCFA</dd><dt>Zahlungszeitpunkt</dt><dd>{{ paidAt(bill.paidAt) }}</dd></dl>
  <p>Kundenangaben und Positionen entsprechen dem gespeicherten Rechnungsstand.</p>
  </article>
  @if(canCommunicate()){<app-invoice-delivery [invoice]="bill"/>}

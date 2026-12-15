@@ -1,5 +1,14 @@
 # 09.4.6 – Rechnungsfunktionen: Integrationsabschluss
 
+Abnahmeupdate14.12.2026: Nutzer hat09.5.2 nach begleiteter Postman-Prüfung genehmigt. Ältere offene Abnahmenotizen sind historische Zwischenstände. Letzter Teststand in context.md; keine neuen Tests, keine agentenseitigen Geldbewegungen und kein automatischer Commit. Frontend-Zahlungsbedienung folgt separat.
+
+## 09.5.2 – Kompatibilität mit Preisreduzierungen
+
+Backend-Zahlungsjournal und atomare Preisreduzierung/Rückzahlung implementiert; manuelle Backend-Abnahme am14.12.2026 vom Nutzer genehmigt. Die bestehende Rechnungsanzeige akzeptiert optional amountReduction/paymentVersion und prüft subtotal+surcharge-amountReduction=amountTotal. Alte Belege ohne Zusatzfelder bleiben kompatibel. Detail, Kundentext und tatsächlicher PDF-Renderer zeigen die Reduzierung. Noch keine neuen Zahlungsformulare oder Journalansicht im Frontend.
+
+Frontend1105 Tests/40 Dateien, beide TypeScript-Prüfungen und Build erfolgreich; bekannte lazy-pako-Warnung bleibt. Tatsächlicher Renderer erzeugte synthetische 80mm/A6-PDFs mit Preisreduzierung; beide einseitig, visuell als Poppler-Bilder und mit pypdf (Breite, Reduzierung und Endbeträge) geprüft. Minusdarstellung und Rundungsreserve für Bon-Seitenumbruch korrigiert. Keine reale Nachricht oder physischer Druck. Aktueller gemeinsamer Stand in context.md, [Backend-Abnahme](../../../jobflow-management-api/jobflow/docs/payment-acceptance.md).
+
+
 Stand: 14. Dezember 2026. 09.4.1–09.4.5 wurden vom Nutzer im implementierten Umfang abgenommen. Dieser abschließende Integrationsnachweis ist separat abzunehmen; keine neue Produktfunktion.
 
 ## Abgedeckter Ablauf
