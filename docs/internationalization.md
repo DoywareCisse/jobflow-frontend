@@ -81,3 +81,5 @@ User paused Wolof to perform whole-app manual acceptance before finance. The937-
 ## Finanz-Ausgaben10.3
 
 ExpenseTranslationKey typisiert aus expense-translations.ts (FR/EN/DE), über I18nService.loadExpenses und ADMIN-guarded Routenresolver bedarfsgeladen. Kein eager Import in Basis-DE/EN/FR, um Initialbudget zu halten. Finance-Navigationslabel bleibt im Basiskatalog. Wolof nutzt französischen Ersatz, keine ungeprüften Wolofwörter hinzugefügt. Sprachwechsel erhält Formular/ungeklärten Befehl und löst keinen Write aus.
+
+Expense action guidance: expense.closeHint und expense.replayHint in DE/FR/EN ergänzt; Wolof nutzt weiterhin französischen Ersatz.

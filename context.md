@@ -1,5 +1,10 @@
 # JobFlow – Frontend-Kontext für Codex
 
+## Aktueller Stand: 10.3 genehmigt
+
+10.3 vom Nutzer abschließend genehmigt, einschließlich Zeitraumfilter und Ergebnisformel. Manuelle Ausgabenanlage, Auszahlungen/Restzahlung, Fehlbuchungsrücknahme, aktive und stornierte Lieferantenrefunds, Pflichtgründe/Audit, Schutzregeln, veraltete Version, Offline-Replay, Rollen/API403, Listenfilter, Zahlungsarten, Datum, I18n/Bedienung, Rechnungslinks und finale Aktionsbuttongestaltung bestanden gemäß Nutzerbefunden. Bewusst verbleibende Prüflücken: Seitenwechsel mangels Daten; archivierte Rechnungslinks. Tatsächlicher Antwortverlust nach Servercommit nicht manuell nachgestellt; Offline-Replay beweist diesen Sonderfall nicht. Bestehende automatisierte Absicherung getrennt behandeln. Letzte Verifikation unverändert: 543 Backendtests/1412 Frontendtests im vollen Implementierungslauf; spätere Aktionsdesignänderung mit 15 ExpensePage-Tests, TypeScript und Produktionsbuild, anschließende reine CSS-Größe/Position mit erfolgreichem Build, bekannte pako-Warnung. Keine neuen Tests bei dieser Dokumentationsfreigabe. Kein Commit durch Agenten. Nächster geplanter fachlicher Schritt: 10.4 wiederkehrende Kosten als Vorschläge, ohne automatische Buchung/Auszahlung; separate Beauftragung/Detailprüfung.
+
+
 ## Aktuelle Teilabnahme 10.3
 
 Teilabnahme 10.3: Nutzer bestätigt Lieferantenerstattung bei stornierter Ausgabe: netto ausgezahlt und Rest 0 f, Status bleibt storniert, Finanzübersicht stimmt. Keine pauschale Freigabe aller übrigen Fälle. Nächster manueller Schritt: separater unberührter 200-f-Auszahlungseintrag auf neuer 500-f-Testausgabe als Fehlbuchung vollständig zurücknehmen; keine weiteren Tests ausgeführt.
@@ -1951,3 +1956,59 @@ Teilabnahme 10.3: Nutzer bestätigt vollständige Fehlbuchungsrücknahme: netto 
 ## Teilabnahme und Versionierungszwischenstand
 
 Teilabnahme 10.3: Nutzer bestätigt ungültige Auszahlungen verhindert; netto 0 f, Rest 500 f, Journal und Finanzübersicht unverändert. Nutzer möchte aktuellen Gesamtimplementierungsstand versionieren; Git-Befehle für separaten Zwischenstand-Commit je Repository bereitgestellt, kein Commit durch Agenten. Beide Repositories stehen auf master und enthalten auch frühere App-/Design-/I18n-Änderungen; Snapshot umfasst diese, nicht nur 10.3. Nächster manueller Fall: veralteten Ausgabenstand in zwei Ansichten ablehnen. Gesamtabnahme 10.3 weiterhin offen; keine neuen Anwendungstests bei Dokumentationsänderung.
+
+## Teilabnahme: veralteter Ausgabenstand
+
+Teilabnahme 10.3: Nutzer meldet Zwischenstand committet (keine Commit-IDs durch Agenten geprüft). Veralteter Ausgabenstand korrekt abgelehnt; nach Neuladen netto 100 f, Rest 400 f, keine doppelte Buchung. Nächster manueller Schritt: Rollenprüfung Finanz-/Ausgabenbereich für MANAGER, ACCOUNTING, EMPLOYEE und CUSTOMER. Gesamtabnahme 10.3 weiter offen. Nur Dokumentation geändert, kein erneuter Anwendungstest.
+
+## Teilabnahme: Finanzrollen
+
+Teilabnahme 10.3: Nutzer bestätigt Rollenprüfung bestanden. MANAGER, ACCOUNTING, EMPLOYEE und CUSTOMER haben keinen Finanz-/Ausgabenzugriff; API liefert 403. ADMIN kann Finanzen und Ausgaben öffnen. Nächster manueller Schritt: Ausgabenliste Suche, Statusfilter, Aktualisierung und ggf. Seitenwechsel. Gesamtabnahme 10.3 weiter offen; keine neuen Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme: Ausgabenliste
+
+Teilabnahme 10.3: Nutzer bestätigt Ausgabenlistensuche, Statusfilter und Aktualisieren korrekt; Beträge und Journal unverändert. Seitenwechsel mangels weiterer Seiten ausdrücklich NICHT GEPRÜFT. Nächster manueller Schritt: Sprachwechsel mit erhaltenen Formulareingaben, Wolof-Fallback, schmale Darstellung und Tastaturbedienung im Ausgabenbereich. Gesamtabnahme weiter offen; keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme: Sprache und Bedienbarkeit
+
+Teilabnahme 10.3: Nutzer bestätigt Sprachwechsel, schmale Ansicht und Tastaturbedienung korrekt. Eingaben bleiben erhalten, nichts gespeichert. Nächster manueller Schritt: Beschreibung einer bestehenden Ausgabe mit Pflichtgrund ändern und Änderungsverlauf sowie unveränderte Beträge/Journal prüfen. Gesamtabnahme weiter offen; Seitenwechsel nicht geprüft. Keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme: Metadaten und Verlauf
+
+Teilabnahme 10.3: Nutzer bestätigt Beschreibungsänderung gespeichert, Pflichtgrund geprüft, Änderungsverlauf korrekt; Beträge, Zahlungsjournal und Finanzübersicht unverändert. Nächster manueller Schritt: aktive Testausgabe Soll 500 f/netto 100 f/Rest 400 f, Lieferantenteilerstattung 40 f mit Pflichtgrund und Vorschau; erwartet Soll 460 f/netto 60 f/Rest 400 f. Noch kein Bestehen dieses nächsten Falls behaupten. Gesamtabnahme offen, Seitenwechsel nicht geprüft; keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme: aktive Lieferantenteilerstattung
+
+Teilabnahme 10.3: Nutzer bestätigt aktive Lieferantenteilerstattung korrekt: Soll 460 f, netto ausgezahlt 60 f, Rest 400 f; Pflichtgrund, Journal und Finanzübersicht stimmen. Nächster manueller Schritt: Übererstattung über verbleibende 60 f, Solländerung unter netto 60 f und vollständige Fehlbuchungsrücknahme nach Teilrefund verhindern. Keine erfolgreiche Ausführung dieser nächsten Prüfungen behaupten. Gesamtabnahme offen, Seitenwechsel nicht geprüft; keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme: Schutzregeln nach Erstattung
+
+Teilabnahme 10.3: Nutzer bestätigt alle drei Schutzregeln (Übererstattung, Soll unter Nettoauszahlung, Rücknahme nach Teilrefund) korrekt; Soll 460 f/netto 60 f/Rest 400 f unverändert, Journal und Finanzübersicht korrekt. Nächster manueller Schritt: zusätzliche Auszahlung 20 f Orange Money und 30 f Wave; erwartet netto 110 f/Rest 350 f, getrennte Journaleinträge und Zahlungsartfilter. Gesamtabnahme offen; Seitenwechsel nicht geprüft. Nur Dokumentation, keine neuen Anwendungstests.
+
+## Teilabnahme: Orange Money und Wave
+
+Teilabnahme 10.3: Nutzer bestätigt Orange Money und Wave korrekt; netto ausgezahlt 110 f, Rest 350 f, Journal, Zahlungsartfilter und Finanzübersicht stimmen. Nächster manueller Schritt: älteres Belegdatum von serverseitigem Auszahlungstag Dakar unterscheiden; künftiges Belegdatum ablehnen. Gesamtabnahme weiterhin offen, Seitenwechsel nicht geprüft. Keine Anwendungstests für reine Dokumentationspflege.
+
+## Teilabnahme: Datumsregeln
+
+Teilabnahme 10.3: Nutzer bestätigt Datumsprüfung korrekt: künftiges Belegdatum abgelehnt, Auszahlung zählt heute, netto 10 f/Rest 90 f, Finanzübersicht korrekt. Nächster manueller Schritt: kontrollierter Offline-Fehler und bewusster identischer Wiederholungsversuch ohne neue Anfrage/Schlüssel; Transportunsicherheit nicht mit nachweislich serverseitig verarbeitetem Request verwechseln. Gesamtabnahme offen, Seitenwechsel nicht geprüft. Keine neuen Anwendungstests für Dokumentationspflege.
+
+## Offline bestanden und Aktionsdesign verbessert
+
+Teilabnahme 10.3: Nutzer bestätigt Offline-Test bestanden: identische bewusste Wiederholung bucht genau einmal 5 f, netto 15 f/Rest 85 f, Journal/Finanzübersicht korrekt. Antwortverlust nach tatsächlichem Servercommit damit nicht manuell bewiesen. Designänderung auf Nutzerwunsch: Abschluss-, Replay- und Standprüfungsaktionen als kontrastreiche dunkelblaue Primärbuttons mit sichtbarem Fokus, größerer Fläche, mobil voller Breite; Hinweise erklären nächsten Klick ohne automatische Wiederholung. FR/EN/DE plus WO-Fallback gepflegt. TypeScript App, 15 bestehende ExpensePage-Tests und Produktionsbuild erfolgreich; bekannte pako-Warnung. Eingeschränkter Build scheiterte an Dateizugriff, autorisierter Build erfolgreich. Designnachabnahme jetzt offen; Gesamtabnahme 10.3 offen, Seitenwechsel nicht geprüft.
+
+## Aktionsbuttons: Größe und Position nachgebessert
+
+Designnachbesserung 10.3 auf Nutzerwunsch: Aktionsbuttons Abschluss/Replay/Standprüfung auf 56px Mindesthöhe, 1rem/700 Schrift, mehr Innenabstand und kräftigeren Schatten vergrößert. Rechts unter dem Hinweistext positioniert; Trennlinie hebt Handlungsbereich von Statusmeldung ab, mobil volle Breite. Produktionsbuild nach Größen- und Positionsanpassung erfolgreich, bekannte pako-Warnung; keine neuen Verhaltenstests bei reiner CSS-Änderung. Optische Nutzerabnahme dieser letzten Anpassung offen; keine weitere fachliche Abnahme daraus ableiten.
+
+## Teilabnahme: Aktionsbuttondesign bestanden
+
+Teilabnahme 10.3: Nutzer bestätigt letzte Größe und Platzierung der hervorgehobenen Aktionsbuttons passend, alles funktioniert korrekt. Designnachabnahme für diese Buttons bestanden. Nächster manueller Schritt: kompakte Rechnungslinks unter Finanz-Einzelbuchungen auf Lesbarkeit, volle Referenz, korrektes Rechnungsziel sowie ggf. archivierte Quelle prüfen. Gesamtabnahme 10.3 weiterhin offen, Seitenwechsel mangels Daten nicht geprüft. Reine Dokumentationspflege ohne neue Anwendungstests.
+
+## Teilabnahme: Rechnungslinks
+
+Teilabnahme 10.3: Nutzer bestätigt Rechnungslinks gut lesbar, korrektes Rechnungsziel, Beträge unverändert. Tooltip und archivierte Rechnungsquelle nicht ausdrücklich bestätigt, daher keine gesonderte Freigabe behaupten. Nächster manueller Schritt: aktive Testausgabe Soll 460 f/netto 110 f/Rest 350 f vollständig mit 350 f bar bezahlen; erwartet netto 460 f/Rest 0 f/PAID, weitere Auszahlung gesperrt. Gesamtabnahme offen; Seitenwechsel nicht geprüft. Keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme: vollständige Restzahlung
+
+Teilabnahme 10.3: Nutzer bestätigt volle Restzahlung korrekt: netto 460 f, Rest 0 f, Status Bezahlt, weitere Auszahlungen gesperrt, Journal/Finanzübersicht korrekt. Nächster abschließender fachlicher Abnahmeschritt: Tages-/Wochen-/Monatsübersicht und Ergebnisformel mit Auszahlungen/Erstattungen abgleichen; keine automatischen Buchungen durch Filterwechsel. Gesamtabnahme noch nicht abschließend genehmigt. Manuell ungeprüft bleiben Seitenwechsel mangels Daten, archivierte Rechnungsquelle und tatsächlicher Antwortverlust nach Servercommit (letzterer automatisiert abgesichert). Keine Anwendungstests bei Dokumentationspflege.

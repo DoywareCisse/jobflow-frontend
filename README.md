@@ -703,3 +703,13 @@ Finance10.1 date decisions confirmed: erroneous original payment period is resta
 ## 10.3 – Ausgaben implementiert
 
 10.2 vom Nutzer bestanden. Finanzen→Ausgaben: manuelle Kostenposten, Teil-/Restauszahlungen, Rücknahme, Lieferantenrefund mit Vorschau/Grund, Storno, Journal/Verlauf; nur ADMIN. Finanzübersicht zählt erfasste Auszahlungen und Refunds zum Gewinn auf Zahlungsbasis, fehlende Kosten/Gehälter bleiben ausdrücklich gekennzeichnet. Rechnungslinks in Einzelbuchungen kompakt gestaltet. Backend neu starten(V25), Frontend aktualisieren; [10.3 manuelle Abnahme](docs/finance-10.3-acceptance.md) offen.543 Backendtests/1412 Frontendtests, TypeScript/Build erfolgreich (pako bekannt). Keine automatische Überweisung und kein automatischer Commit.
+
+Finanz-Ausgaben: Bestätigte und ungeklärte Vorgänge zeigen hervorgehobene Aktionsbuttons mit übersetztem Hinweis zum nächsten manuellen Schritt. Kein automatischer Replay. Offline-Teilabnahme bestanden; optische Nachabnahme offen.
+
+Ausgaben-Aktionsbuttons: größer (mindestens 56px), rechts unter dem Handlungshinweis mit Trennlinie; auf schmaler Ansicht volle Breite. Letzte optische Abnahme offen.
+
+Nutzerabnahme: finale Größe und Position der Ausgaben-Aktionsbuttons bestanden. Frühere offene optische Nachabnahme dieser Buttons erledigt; übrige Finanzabnahme bleibt separat.
+
+## Abschluss 10.3 – Nutzerfreigabe
+
+10.3 vom Nutzer abschließend genehmigt, einschließlich Zeitraumfilter und Ergebnisformel. Manuelle Ausgabenanlage, Auszahlungen/Restzahlung, Fehlbuchungsrücknahme, aktive und stornierte Lieferantenrefunds, Pflichtgründe/Audit, Schutzregeln, veraltete Version, Offline-Replay, Rollen/API403, Listenfilter, Zahlungsarten, Datum, I18n/Bedienung, Rechnungslinks und finale Aktionsbuttongestaltung bestanden gemäß Nutzerbefunden. Bewusst verbleibende Prüflücken: Seitenwechsel mangels Daten; archivierte Rechnungslinks. Tatsächlicher Antwortverlust nach Servercommit nicht manuell nachgestellt; Offline-Replay beweist diesen Sonderfall nicht. Bestehende automatisierte Absicherung getrennt behandeln. Letzte Verifikation unverändert: 543 Backendtests/1412 Frontendtests im vollen Implementierungslauf; spätere Aktionsdesignänderung mit 15 ExpensePage-Tests, TypeScript und Produktionsbuild, anschließende reine CSS-Größe/Position mit erfolgreichem Build, bekannte pako-Warnung. Keine neuen Tests bei dieser Dokumentationsfreigabe. Kein Commit durch Agenten. Nächster geplanter fachlicher Schritt: 10.4 wiederkehrende Kosten als Vorschläge, ohne automatische Buchung/Auszahlung; separate Beauftragung/Detailprüfung.
