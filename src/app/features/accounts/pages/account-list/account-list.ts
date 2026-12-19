@@ -1,3 +1,4 @@
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -31,6 +32,7 @@ type StatusChange = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AccountList implements OnInit {
+  readonly i18n=inject(I18nService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(AccountService);
@@ -79,6 +81,8 @@ export class AccountList implements OnInit {
   });
   readonly statusSaving = computed(() => this.statusChange()?.phase === 'saving');
   readonly statusNotice = signal<string | null>(null);
+  statusLabel(status:AccountStatus):string{return {ACTIVE:'Aktiv',PENDING:'Ausstehend',BLOCKED:'Gesperrt',DISABLED:'Deaktiviert'}[status];}
+  roleLabel(role:string):string{return this.i18n.role(role);}
   readonly statuses: readonly AccountStatus[] = ['ACTIVE', 'PENDING', 'BLOCKED', 'DISABLED'];
 
   requestStatus(id: number): void {

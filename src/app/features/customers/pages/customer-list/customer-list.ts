@@ -1,15 +1,18 @@
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, combineLatest, distinctUntilChanged, EMPTY, startWith, Subject, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, combineLatest, distinctUntilChanged, EMPTY, startWith, Subject, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
 import { PageResponse } from '../../../../shared/models/page-response';
 import { CustomerResponse } from '../../models/customer.models';
+import { RouterLink } from '@angular/router';
+import { FormControl,ReactiveFormsModule } from '@angular/forms';
 import { CustomerService } from '../../services/customer.service';
 
-type CustomerSession = { user: CurrentUser | null; version: number; role: UserRole | null; allowed: boolean };
+type CustomerSession = { user: CurrentUser | null; version: number; role: UserRole | null; allowed: boolean; index:number; term:string };
 type CustomerListState =
   | { status: 'idle' }
   | { status: 'loading'; session: CustomerSession }
@@ -18,22 +21,29 @@ type CustomerListState =
 
 @Component({
   selector: 'app-customer-list',
+  imports:[RouterLink,ReactiveFormsModule],
   templateUrl: './customer-list.html',
   styleUrl: './customer-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomerList implements OnInit {
+  readonly i18n=inject(I18nService);
   private readonly service = inject(CustomerService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
   private readonly state = signal<CustomerListState>({ status: 'idle' });
 
+  readonly index=signal(0);readonly term=signal('');readonly query=new FormControl('',{nonNullable:true});
+  search():void {if(this.canViewCustomers()){this.index.set(0);this.term.set(this.query.value.trim().slice(0,100));this.refresh.next();}}
+  changePage(page:number):void {const current=this.page();if(this.canViewCustomers()&&!this.loading()&&current&&page>=0&&page<current.totalPages){this.index.set(page);this.refresh.next();}}
+
+  readonly canManageCustomers=computed(()=>this.auth.isAuthenticated()&&hasAllowedRole(this.auth.role(),ACCESS_POLICY.customerManagement));
   readonly canViewCustomers = computed(() => this.auth.isAuthenticated() &&
     hasAllowedRole(this.auth.role(), ACCESS_POLICY.customers));
   private readonly session = computed<CustomerSession>(() => ({
     user: this.auth.currentUser(), version: this.auth.getSessionVersion(),
-    role: this.auth.role(), allowed: this.canViewCustomers()
+    role: this.auth.role(), allowed: this.canViewCustomers(), index:this.index(),term:this.term()
   }));
   private readonly sessionChanges = toObservable(this.session);
   // Hide previous-session data immediately, before the reactive cancellation runs.
@@ -54,6 +64,7 @@ export class CustomerList implements OnInit {
   });
 
   ngOnInit(): void {
+    this.query.valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(()=>this.search());
     combineLatest([
       this.sessionChanges.pipe(startWith(this.session()), distinctUntilChanged()),
       this.refresh.pipe(startWith(undefined))
@@ -64,7 +75,7 @@ export class CustomerList implements OnInit {
           return EMPTY;
         }
         this.state.set({ status: 'loading', session });
-        return this.service.findAll(0, 20).pipe(
+        return (session.term?this.service.search(session.term,session.index,20):this.service.findAll(session.index,20)).pipe(
           tap(page => {
             if (this.belongsToSession(session)) this.state.set({ status: 'success', session, page });
           }),
@@ -86,7 +97,7 @@ export class CustomerList implements OnInit {
 
   private belongsToSession(session: CustomerSession): boolean {
     return this.canViewCustomers() && this.auth.currentUser() === session.user &&
-      this.auth.getSessionVersion() === session.version && this.auth.role() === session.role;
+      this.auth.getSessionVersion() === session.version && this.auth.role() === session.role&&this.index()===session.index&&this.term()===session.term;
   }
 
   private resolveErrorMessage(error: unknown): string {

@@ -40,12 +40,12 @@ export function calculatePreview(positions: readonly PreviewPosition[], priority
     const totalCents = (unitCents * mills + 500n) / 1000n;
     subtotal += totalCents;
     if (totalCents > MAX_AMOUNT_CENTS || subtotal > MAX_AMOUNT_CENTS)
-      return {ok: false, message: 'Der Betrag überschreitet die zulässige Grenze von 9.999.999.999,99 FCFA.'};
+      return {ok: false, message: 'Der Betrag überschreitet die zulässige Grenze von 9.999.999.999,99 f.'};
     lines.push({...position, quantity: String(quantity), job: {...job}, unitCents, totalCents});
   }
   const surcharge = priority === 'EXPRESS' ? (subtotal + 1n) / 2n : 0n;
   const total = subtotal + surcharge;
-  if (total > MAX_AMOUNT_CENTS) return {ok: false, message: 'Der Gesamtbetrag einschließlich EXPRESS überschreitet 9.999.999.999,99 FCFA.'};
+  if (total > MAX_AMOUNT_CENTS) return {ok: false, message: 'Der Gesamtbetrag einschließlich EXPRESS überschreitet 9.999.999.999,99 f.'};
   return {ok: true, lines, subtotal, surcharge, total, paid: paid ? total : 0n, balance: paid ? 0n : total};
 }
 const integerFormat = new Intl.NumberFormat('de-DE', {maximumFractionDigits: 0});

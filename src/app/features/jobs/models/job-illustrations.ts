@@ -1,4 +1,18 @@
 export const JOB_ILLUSTRATIONS: Readonly<Record<string, {file: string; label: string}>> = {
+  "BLOUSE": {file:"new-motifs/blouse.png",label:"Bluse"},
+  "SAFARI_SHIRT": {file:"new-motifs/safari-shirt.png",label:"Safarihemd"},
+  "T_SHIRT": {file:"new-motifs/t-shirt.png",label:"T-Shirt"},
+  "TROUSER_SET": {file:"new-motifs/trouser-set.png",label:"Hosenensemble"},
+  "SKIRT_SET": {file:"new-motifs/skirt-set.png",label:"Rockensemble"},
+  "PYJAMAS": {file:"new-motifs/pyjamas.png",label:"Schlafanzug"},
+  "WEDDING_DRESS": {file:"new-motifs/wedding-dress.png",label:"Brautkleid"},
+  "BABY_BODYSUIT": {file:"new-motifs/baby-bodysuit.png",label:"Babybody"},
+  "MOSQUITO_NET": {file:"new-motifs/mosquito-net.png",label:"Moskitonetz"},
+  "BEDSPREAD": {file:"new-motifs/bedspread.png",label:"Tagesdecke"},
+  "SILK_DRESS": {file:"new-motifs/silk-dress.png",label:"Seidenkleid"},
+  "WASHING_DRYING": {file:"new-motifs/washing-drying.png",label:"Waschen und Trocknen"},
+  "LAUNDRY_WEIGHT": {file:"new-motifs/laundry-weight.png",label:"Wäsche nach Gewicht"},
+
   "GENERAL": {
     "file": "general.webp",
     "label": "Allgemeines Wäschemotiv"

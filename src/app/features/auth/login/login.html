@@ -1,7 +1,8 @@
 <div class="login-container">
+  <app-language-picker/>
+  <img class="site-logo" src="/images/brand/ma-foote-ci-conservative.jpeg" alt="Ma Foote Ci" width="1254" height="1254"/>
 
-  <h1>JobFlow</h1>
-  <h2>Mitarbeiter-Login</h2>
+  <h1 class="login-title">{{i18n.text('auth.loginTitle')}}</h1>
 
   <form
     [formGroup]="loginForm"
@@ -9,7 +10,7 @@
   >
 
     <div>
-      <label for="phone">Telefonnummer</label>
+      <label for="phone">{{i18n.text('auth.phone')}}</label>
 
       <input
         id="phone"
@@ -24,19 +25,19 @@
         loginForm.controls.loginPhone.invalid
       ) {
         <small class="error">
-          Bitte eine gültige Telefonnummer eingeben.
+          {{i18n.text('auth.phoneError')}}
         </small>
       }
     </div>
 
     <div>
-      <label for="password">Passwort</label>
+      <label for="password">{{i18n.text('auth.password')}}</label>
 
       <input
         id="password"
         type="password"
         formControlName="password"
-        placeholder="Passwort eingeben"
+        [placeholder]="i18n.text('auth.passwordPlaceholder')"
         autocomplete="current-password" 
       />
 
@@ -45,20 +46,20 @@
         loginForm.controls.password.invalid
       ) {
         <small class="error">
-          Das Passwort benötigt mindestens 8 Zeichen.
+          {{i18n.text('auth.passwordError')}}
         </small>
       }
     </div>
 
     @if (errorMessage()) {
   <p class="error" role="alert">
-    {{ errorMessage() }}
+    {{i18n.message(errorMessage())}}
   </p>
 }
 
 @if (successMessage()) {
   <p class="success" role="status">
-    {{ successMessage() }}
+    {{i18n.message(successMessage())}}
   </p>
 }
 
@@ -67,9 +68,9 @@
   [disabled]="loading()"
 >
   @if (loading()) {
-    Anmeldung läuft...
+    {{i18n.text('auth.loading')}}
   } @else {
-    Anmelden
+    <app-icon name="login"/> {{i18n.text('auth.signIn')}}
   }
 </button>
 

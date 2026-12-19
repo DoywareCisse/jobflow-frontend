@@ -1,3 +1,5 @@
+import { ConfirmationService } from './shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -18,7 +20,7 @@ describe('Job catalogue workflow integration', () => {
   let http: HttpTestingController;
   let auth: AuthService;
   beforeEach(async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));
     TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes),
       provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
     router = TestBed.inject(Router); http = TestBed.inject(HttpTestingController); auth = TestBed.inject(AuthService);
@@ -57,7 +59,7 @@ describe('Job catalogue workflow integration', () => {
     request.flush({ data: [TEST_JOB, TEST_KG_JOB] }); render();
     expect(root().querySelector('app-job-list tbody')!.textContent).toContain(TEST_JOB.name);
     expect(root().querySelector('app-job-list form')).toBeNull();
-    expect(root().querySelector('app-job-list a')).toBeNull();
+    expect(!!root().querySelector('app-job-list a[href="/jobs/create"]')).toBe(role==='ADMIN');
     expect(root().querySelector('nav a[href="/jobs"]')!.getAttribute('aria-current')).toBe('page');
     http.expectNone(req => req.url.includes('/jobs'));
   });
@@ -87,7 +89,7 @@ describe('Job catalogue workflow integration', () => {
   });
   it('should cancel a pending list after logout and protect subsequent navigation', async () => {
     await login('ADMIN'); await open('/jobs'); const pending = api('/api/jobs');
-    root().querySelector<HTMLButtonElement>('header button')!.click(); await settle();
+    root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null); await settle();
     expect(pending.cancelled).toBe(true); expect(router.url).toBe('/login');
     await open('/jobs'); expect(router.url).toBe('/login'); http.expectNone(() => true);
   });
@@ -99,7 +101,7 @@ describe('Job catalogue workflow integration', () => {
     root().querySelector<HTMLAnchorElement>('nav a[href="/jobs"]')!.click(); await settle();
     expect(root().querySelector('tbody')).toBeNull();
     api('/api/jobs').flush({ data: [{ ...TEST_JOB, unitPrice: 750 }] }); render();
-    expect(root().querySelector('tbody')!.textContent).toContain('750,00 FCFA');
+    expect(root().querySelector('tbody')!.textContent).toContain('750,00 f');
   });
   it('should recover through the retry button without any catalogue mutation', async () => {
     await login('MANAGER'); await open('/jobs');
@@ -125,11 +127,11 @@ describe('Job catalogue workflow integration', () => {
   it('should terminate the session on an image PATCH 401 without replaying the write', async () => {
     await login('ADMIN');await open('/jobs');api('/api/jobs').flush({data:[TEST_JOB]});render();chooseShirt();
     root().querySelector<HTMLButtonElement>('.save-image')!.click();render();api('/api/jobs/'+TEST_JOB.id+'/illustration').flush({}, {status:401,statusText:'Unauthorized'});await settle();
-    expect(router.url).toBe('/login');http.expectNone(req=>req.url.includes('/api/jobs'));expect(window.confirm).not.toHaveBeenCalled();
+    expect(router.url).toBe('/login');http.expectNone(req=>req.url.includes('/api/jobs'));expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();
   });
   it('should guard unsaved image navigation through the real router', async () => {
     await login('ADMIN');await open('/jobs');api('/api/jobs').flush({data:[TEST_JOB]});render();chooseShirt();
-    vi.mocked(window.confirm).mockReturnValue(false);await open('/dashboard');expect(router.url).toBe('/jobs');http.expectNone(()=>true);
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));await open('/dashboard');expect(router.url).toBe('/jobs');http.expectNone(()=>true);
     root().querySelector<HTMLButtonElement>('.cancel-image')!.click();render();await open('/dashboard');expect(router.url).toBe('/dashboard');
   });
 });

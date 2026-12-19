@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ describe('CustomerList', () => {
   beforeEach(() => {
     version = 1; user.set({ ...TEST_CURRENT_USER });
     TestBed.configureTestingModule({ imports: [CustomerList], providers: [
-      provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }
+      provideRouter([]),provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }
     ] });
     http = TestBed.inject(HttpTestingController); fixture = TestBed.createComponent(CustomerList);
   });
@@ -37,9 +38,11 @@ describe('CustomerList', () => {
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_CUSTOMER.phone);
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_CUSTOMER.email);
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_CUSTOMER.address);
-    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['ID', 'Name', 'Telefon', 'E-Mail', 'Adresse']);
-    expect(root().querySelector('form')).toBeNull();
-    expect(root().querySelector('a')).toBeNull();
+    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['ID', 'Kunde', 'Kontakt', 'Aktion']);
+    expect(root().querySelector('form[role="search"]')).not.toBeNull();
+    expect(root().querySelector('.edit-customer')?.getAttribute('href')).toBe('/customers/'+TEST_CUSTOMER.id);
+    expect(root().querySelector('.id-column')?.textContent).toBe('ID');
+    expect(root().querySelector('a[href="/archive?type=customers"]')).not.toBeNull();
     http.expectNone(req => req.url === '/api/customers');
   });
   it.each<UserRole | null>(['ACCOUNTING', 'CUSTOMER', null])('should deny the list and handler without requests for %s', role => {
@@ -63,7 +66,7 @@ describe('CustomerList', () => {
     expect(root().querySelector('tbody')!.textContent!.match(/—/g)?.length).toBe(2);
     expect(root().querySelector('.customer-count')!.textContent).toContain('45');
     expect(root().querySelector('footer')!.textContent).toContain('1 von 45 Kunden');
-    expect(root().querySelector('footer')!.textContent).toContain('maximal 20');
+    expect(root().querySelector('footer')!.textContent).toContain('Seite 1 von 3');
   });
   it('should display an empty state without a table', () => {
     render(); request().flush({ data: createCustomerPage([]) }); render();
@@ -91,6 +94,34 @@ describe('CustomerList', () => {
     expect(root().querySelector('table')).toBeNull();
     request().flush({ data: createCustomerPage([{ ...TEST_CUSTOMER, firstName: 'Updated' }]) }); render();
     expect(root().querySelector('tbody')!.textContent).toContain('Updated Fall');
+  });
+  it('searches through the embedded icon and keeps the query when paging and refreshing', () => {
+    render(); request().flush({data:createCustomerPage([TEST_CUSTOMER],45)}); render();
+    const input=root().querySelector<HTMLInputElement>('#customer-search')!;
+    input.value='  Awa  '; input.dispatchEvent(new Event('input',{bubbles:true}));
+    root().querySelector<HTMLButtonElement>('.customer-search button')!.click(); render();
+    http.expectOne('/api/customers/search?q=Awa&page=0&size=20').flush({data:createCustomerPage([TEST_CUSTOMER],45)}); render();
+    root().querySelector<HTMLButtonElement>('.next-page')!.click(); render();
+    const second={...createCustomerPage([TEST_CUSTOMER],45),number:1,first:false,last:false};
+    http.expectOne('/api/customers/search?q=Awa&page=1&size=20').flush({data:second}); render();
+    root().querySelector<HTMLButtonElement>('.refresh-button')!.click(); render();
+    http.expectOne('/api/customers/search?q=Awa&page=1&size=20').flush({data:second}); render();
+    expect(root().querySelector('.paging')?.textContent).toContain('Seite 2 von 3');
+    expect(input.value).toBe('  Awa  ');
+    http.expectNone(req=>req.method!=='GET');
+  });
+  it('submits an empty search to restore the full list after no matches', () => {
+    render(); request().flush({data:createCustomerPage([TEST_CUSTOMER])}); render();
+    const input=root().querySelector<HTMLInputElement>('#customer-search')!;
+    input.value='Missing'; input.dispatchEvent(new Event('input',{bubbles:true}));
+    root().querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); render();
+    http.expectOne('/api/customers/search?q=Missing&page=0&size=20').flush({data:createCustomerPage([])}); render();
+    expect(root().querySelector('.empty-state')?.textContent).toContain('Keine passenden Kunden');
+    expect(root().querySelector('.refresh-button')).not.toBeNull();
+    input.value=''; input.dispatchEvent(new Event('input',{bubbles:true}));
+    root().querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); render();
+    request().flush({data:createCustomerPage([TEST_CUSTOMER])}); render();
+    expect(root().querySelector('.edit-customer')?.textContent).toContain('Bearbeiten');
   });
   it('should cancel the request on destroy', () => {
     render(); const pending = request(); fixture.destroy(); expect(pending.cancelled).toBe(true);
@@ -124,4 +155,15 @@ describe('CustomerList', () => {
     render(); expect(root().querySelector('table')).toBeNull();
     http.expectNone(() => true);
   });
+  it('searches automatically and cancels a previous pending search',async()=>{
+    render();request().flush({data:createCustomerPage([TEST_CUSTOMER])});render();
+    fixture.componentInstance.query.setValue('Awa');
+    await new Promise(resolve=>setTimeout(resolve,350));render();
+    const first=http.expectOne(r=>r.url.includes('/api/customers/search'));
+    fixture.componentInstance.query.setValue('Fall');
+    await new Promise(resolve=>setTimeout(resolve,350));render();
+    expect(first.cancelled).toBe(true);
+    http.expectOne(r=>r.url.includes('/api/customers/search')).flush({data:createCustomerPage([TEST_CUSTOMER])});render();
+  });
+
 });

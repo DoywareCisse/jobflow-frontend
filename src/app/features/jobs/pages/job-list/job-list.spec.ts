@@ -1,5 +1,9 @@
+import { readLeave } from '../../../../shared/ui/confirmation-testing';
+import { ConfirmationService } from '../../../../shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,7 +25,7 @@ describe('JobList', () => {
   beforeEach(() => {
     version = 1; user.set({ ...TEST_CURRENT_USER });
     TestBed.configureTestingModule({ imports: [JobList], providers: [
-      provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }
+      provideRouter([]),provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }
     ] });
     http = TestBed.inject(HttpTestingController); fixture = TestBed.createComponent(JobList);
   });
@@ -35,11 +39,14 @@ describe('JobList', () => {
     request().flush({ data: [TEST_JOB] }); render();
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_JOB.name);
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_JOB.description);
-    expect(root().querySelector('tbody')!.textContent).toContain('500,00 FCFA');
+    expect(root().querySelector('tbody')!.textContent).toContain('500,00 f');
     expect(root().querySelector('tbody')!.textContent).toContain('Stück');
-    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['ID', 'Leistung', 'Beschreibung', 'Einheit', 'Preis']);
+    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(role==='ADMIN'?['ID', 'Leistung', 'Beschreibung', 'Einheit', 'Preis', 'Aktion']:['ID', 'Leistung', 'Beschreibung', 'Einheit', 'Preis']);
+    expect(root().querySelector('td.job-id')!.textContent!.trim()).toBe(String(TEST_JOB.id));
+    expect(root().querySelector('td.job-id a')).toBeNull();
+    expect(!!root().querySelector('td.job-actions .edit-job')).toBe(role==='ADMIN');
     expect(root().querySelector('form')).toBeNull();
-    expect(root().querySelector('a')).toBeNull();
+    expect(!!root().querySelector('a[href="/jobs/create"]')).toBe(role==='ADMIN');
     http.expectNone(req => req.url === '/api/jobs');
   });
   it.each<UserRole | null>(['CUSTOMER', null])('should deny the list and handler without requests for %s', role => {
@@ -55,6 +62,9 @@ describe('JobList', () => {
     expect(root().querySelector('section')!.getAttribute('aria-busy')).toBe('true');
     expect(root().querySelector('[role="status"]')!.textContent).toContain('werden geladen');
     expect(root().querySelector<HTMLButtonElement>('.refresh-button')!.disabled).toBe(true);
+    expect(root().querySelector('.refresh-button')?.getAttribute('aria-label')).toBe('Aktualisieren');
+    expect(root().querySelector('.refresh-button svg')).not.toBeNull();
+    expect(root().querySelector('.refresh-button')?.textContent?.trim()).toBe('');
     fixture.componentInstance.loadJobs(); http.expectNone(() => true);
     pending.flush({ data: [] }); render();
   });
@@ -63,8 +73,8 @@ describe('JobList', () => {
     const rows = Array.from(root().querySelectorAll('tbody tr'));
     expect(rows).toHaveLength(3);
     expect(rows[1].textContent).toContain('kg');
-    expect(rows[1].textContent).toContain('1.250,50 FCFA');
-    expect(rows[2].textContent).toContain('0,00 FCFA');
+    expect(rows[1].textContent).toContain('1.250,50 f');
+    expect(rows[2].textContent).toContain('0,00 f');
     expect(root().querySelector('.job-count')!.textContent).toContain('3 Leistungen');
   });
   it('should render description text safely rather than as markup', () => {
@@ -159,7 +169,7 @@ describe('JobList', () => {
     openEditor();choose();fixture.componentInstance.saveImage();const patch=http.expectOne('/api/jobs/'+TEST_JOB.id+'/illustration');
     if(status===0)patch.error(new ProgressEvent('error'));else patch.flush({}, {status,statusText:'Error'});render();
     expect(root().querySelector('.image-editor [role=alert]')!.textContent).toContain('nicht bestätigt');fixture.componentInstance.saveImage();http.expectNone(()=>true);
-    vi.spyOn(window,'confirm').mockReturnValue(true);fixture.componentInstance.loadJobs();request().flush({data:[TEST_JOB]});render();
+    vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));fixture.componentInstance.loadJobs();request().flush({data:[TEST_JOB]});render();
   });
   it('should keep a rejected editor and never logout on HTTP 403', () => {
     openEditor();choose();fixture.componentInstance.saveImage();http.expectOne('/api/jobs/'+TEST_JOB.id+'/illustration').flush({}, {status:403,statusText:'Forbidden'});render();
@@ -174,8 +184,8 @@ describe('JobList', () => {
     request().flush({}, {status:500,statusText:'Error'});render();expect(root().textContent).toContain('Bildzuordnung gespeichert');expect(root().querySelector('.error-state')).not.toBeNull();
   });
   it('should confirm dirty image navigation but never trap logout', () => {
-    openEditor();expect(fixture.componentInstance.canLeave()).toBe(true);choose();vi.spyOn(window,'confirm').mockReturnValue(false);expect(fixture.componentInstance.canLeave()).toBe(false);
-    version++;user.set(null);expect(fixture.componentInstance.canLeave()).toBe(true);render();
+    openEditor();expect(readLeave(fixture.componentInstance.canLeave())).toBe(true);choose();vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(false));expect(readLeave(fixture.componentInstance.canLeave())).toBe(false);
+    version++;user.set(null);expect(readLeave(fixture.componentInstance.canLeave())).toBe(true);render();
   });
   it('should reject unsafe job IDs before opening an editor', () => {
     render();request().flush({data:[{...TEST_JOB,id:0}]});render();fixture.componentInstance.openImageEditor(fixture.componentInstance.jobs()[0]);expect(fixture.componentInstance.imageEditor()).toBeNull();http.expectNone(()=>true);
@@ -184,4 +194,12 @@ describe('JobList', () => {
     openEditor();choose();fixture.componentInstance.saveImage();http.expectOne('/api/jobs/'+TEST_JOB.id+'/illustration').flush({data:{...TEST_JOB,id:999,illustrationKey:'SHIRT'}});render();
     expect(root().querySelector('.image-editor [role=alert]')!.textContent).toContain('nicht zugeordnet');fixture.componentInstance.saveImage();http.expectNone(()=>true);
   });
+  it('filters services by description and restores the complete catalogue',()=>{
+    render();request().flush({data:[{...TEST_JOB,name:'Hemd',description:'Iron shirt'},{...TEST_KG_JOB,name:'Wäsche',description:'Laundry by weight'}]});render();
+    fixture.componentInstance.query.set('LAUNDRY');render();
+    expect(fixture.componentInstance.filteredJobs().map(j=>j.name)).toEqual(['Wäsche']);
+    fixture.componentInstance.query.set('');render();
+    expect(fixture.componentInstance.filteredJobs().length).toBe(2);http.expectNone(()=>true);
+  });
+
 });

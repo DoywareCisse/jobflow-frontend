@@ -1,3 +1,5 @@
+import { ConfirmationService } from './shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -24,7 +26,7 @@ describe('Assignment intake workflow integration', () => {
   let http: HttpTestingController;
   let auth: AuthService;
   beforeEach(async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);urlCreate=Object.getOwnPropertyDescriptor(URL,'createObjectURL');urlRevoke=Object.getOwnPropertyDescriptor(URL,'revokeObjectURL');Object.defineProperty(URL,'createObjectURL',{configurable:true,value:vi.fn().mockReturnValue('blob:http://localhost/test-pdf')});Object.defineProperty(URL,'revokeObjectURL',{configurable:true,value:vi.fn()});
+    vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));urlCreate=Object.getOwnPropertyDescriptor(URL,'createObjectURL');urlRevoke=Object.getOwnPropertyDescriptor(URL,'revokeObjectURL');Object.defineProperty(URL,'createObjectURL',{configurable:true,value:vi.fn().mockReturnValue('blob:http://localhost/test-pdf')});Object.defineProperty(URL,'revokeObjectURL',{configurable:true,value:vi.fn()});
     TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes),
       provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(),{provide:InvoicePdfService,useValue:{create:()=>Promise.resolve(new File(['%PDF-1.7'],'test.pdf',{type:'application/pdf'}))}}] });
     router = TestBed.inject(Router); http = TestBed.inject(HttpTestingController); auth = TestBed.inject(AuthService);
@@ -94,7 +96,7 @@ describe('Assignment intake workflow integration', () => {
   });
   it('should cancel a pending list after logout and protect subsequent navigation', async () => {
     await login('ADMIN'); await open('/assignments/create'); const pending = api('/api/jobs');
-    root().querySelector<HTMLButtonElement>('header button')!.click(); await settle();
+    root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null); await settle();
     expect(pending.cancelled).toBe(true); expect(router.url).toBe('/login');
     await open('/assignments/create'); expect(router.url).toBe('/login'); http.expectNone(() => true);
   });
@@ -106,7 +108,7 @@ describe('Assignment intake workflow integration', () => {
     root().querySelector<HTMLAnchorElement>('nav a[href="/assignments/create"]')!.click(); await settle();
     expect(root().querySelector('tbody')).toBeNull();
     api('/api/jobs').flush({ data: [{ ...TEST_JOB, unitPrice: 750 }] }); render();
-    expect(root().querySelector('.job-grid')!.textContent).toContain('750,00 FCFA');
+    expect(root().querySelector('.job-grid')!.textContent).toContain('750,00 f');
   });
   it('should recover through the retry button without any catalogue mutation', async () => {
     await login('MANAGER'); await open('/assignments/create');
@@ -121,16 +123,16 @@ describe('Assignment intake workflow integration', () => {
   it('should confirm dirty navigation and never submit the draft', async () => {
     await login('ADMIN'); await open('/assignments/create'); api('/api/jobs').flush({data:[TEST_JOB]}); render();
     const field=root().querySelector<HTMLInputElement>('#firstName')!;field.value='Draft';field.dispatchEvent(new Event('input',{bubbles:true}));render();
-    vi.mocked(window.confirm).mockReturnValue(false);await open('/dashboard');expect(router.url).toBe('/assignments/create');
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));await open('/dashboard');expect(router.url).toBe('/assignments/create');
     root().querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
     http.expectNone(req=>req.url.includes('/assignments') || req.url.includes('/customers'));
-    vi.mocked(window.confirm).mockReturnValue(true);await open('/dashboard');expect(router.url).toBe('/dashboard');
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));await open('/dashboard');expect(router.url).toBe('/dashboard');
   });
   it('should discard a dirty draft on logout without blocking session termination', async () => {
     await login('ADMIN'); await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
     const field=root().querySelector<HTMLInputElement>('#firstName')!;field.value='Draft';field.dispatchEvent(new Event('input',{bubbles:true}));render();
-    vi.mocked(window.confirm).mockReturnValue(false);root().querySelector<HTMLButtonElement>('header button')!.click();await settle();
-    expect(router.url).toBe('/login');expect(window.confirm).not.toHaveBeenCalled();
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null);await settle();
+    expect(router.url).toBe('/login');expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();
   });
   function enter(id: string, value: string): void {
     const field=root().querySelector<HTMLInputElement>('#'+id)!;field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));render();
@@ -139,10 +141,10 @@ describe('Assignment intake workflow integration', () => {
   it('should review a complete draft and return to editing without any protected writes', async () => {
     await login('MANAGER');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();fillNewCustomer();
     root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();enter('quantity-'+TEST_JOB.id,'2');
-    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();expect(root().querySelector('.review-panel')!.textContent).toContain('1.000,00 FCFA');expect(root().querySelector('.review-panel')!.textContent).toContain('Review Customer');
+    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();expect(root().querySelector('.review-panel')!.textContent).toContain('1.000,00 f');expect(root().querySelector('.review-panel')!.textContent).toContain('Review Customer');
     root().querySelector<HTMLButtonElement>('.back-to-edit')!.click();render();expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('Review');
     const priority=root().querySelector<HTMLSelectElement>('#intakePriority')!;priority.value='EXPRESS';priority.dispatchEvent(new Event('change',{bubbles:true}));render();root().querySelector<HTMLInputElement>('#intakePaid')!.click();render();
-    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();expect(root().querySelector('.review-panel')!.textContent).toContain('1.500,00 FCFA');expect(root().querySelector('.review-panel')!.textContent).toContain('vollständig bezahlt');
+    root().querySelector<HTMLButtonElement>('.review-button')!.click();render();expect(root().querySelector('.review-panel')!.textContent).toContain('1.500,00 f');expect(root().querySelector('.review-panel')!.textContent).toContain('vollständig bezahlt');
     http.expectNone(req=>req.url.includes('/api/assignments') || req.url.includes('/api/customers') || (req.url.includes('/api/jobs') && req.method!=='GET'));
   });
   it('should present validation errors instead of sending an incomplete draft', async () => {
@@ -158,7 +160,7 @@ describe('Assignment intake workflow integration', () => {
   });
   it('should allow logout from a dirty review without a confirmation trap', async () => {
     await login('ADMIN');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();fillNewCustomer();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();root().querySelector<HTMLButtonElement>('.review-button')!.click();render();
-    vi.mocked(window.confirm).mockReturnValue(false);root().querySelector<HTMLButtonElement>('header button')!.click();await settle();expect(router.url).toBe('/login');expect(root().querySelector('.review-panel')).toBeNull();expect(window.confirm).not.toHaveBeenCalled();http.expectNone(()=>true);
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null);await settle();expect(router.url).toBe('/login');expect(root().querySelector('.review-panel')).toBeNull();expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();http.expectNone(()=>true);
   });
   async function submitNewIntake() {
     await login('MANAGER');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
@@ -176,10 +178,10 @@ describe('Assignment intake workflow integration', () => {
     expect(root().querySelector('.saved-panel')!.textContent).toContain('INV-SYNTHETIC-ACCEPTANCE');
   });
   it('should terminate an expired saving session without a false success or navigation trap', async () => {
-    const pending=await submitNewIntake();vi.mocked(window.confirm).mockReturnValue(false);
+    const pending=await submitNewIntake();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));
     pending.flush({}, {status:401,statusText:'Unauthorized'});await settle();
     expect(auth.isAuthenticated()).toBe(false);expect(router.url).toBe('/login');
-    expect(root().querySelector('.saved-panel')).toBeNull();expect(window.confirm).not.toHaveBeenCalled();
+    expect(root().querySelector('.saved-panel')).toBeNull();expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();
     http.expectNone(()=>true);
   });
   it('should retain authentication after a forbidden intake and permit correction', async () => {
@@ -193,8 +195,8 @@ describe('Assignment intake workflow integration', () => {
   it('should preserve an uncertain command across navigation and replay only identical bytes and key', async () => {
     const first=await submitNewIntake();const body=first.request.body;const key=first.request.headers.get('Idempotency-Key');
     first.error(new ProgressEvent('error'));render();http.expectNone(()=>true);
-    vi.mocked(window.confirm).mockReturnValue(false);await open('/dashboard');expect(router.url).toBe('/assignments/create');
-    vi.mocked(window.confirm).mockReturnValue(true);await open('/dashboard');await open('/assignments/create');
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));await open('/dashboard');expect(router.url).toBe('/assignments/create');
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));await open('/dashboard');await open('/assignments/create');
     http.expectNone(()=>true);expect(root().querySelector<HTMLButtonElement>('.back-to-edit')!.disabled).toBe(true);
     expect(root().querySelector('.new-intake')).toBeNull();
     root().querySelector<HTMLButtonElement>('.retry-intake')!.click();render();const retry=api('/api/assignments');
@@ -213,14 +215,14 @@ describe('Assignment intake workflow integration', () => {
     root().querySelector<HTMLButtonElement>('.save-intake')!.click();render();const pending=api('/api/assignments');const body=JSON.parse(pending.request.body);
     expect(body).toEqual({title:'Wäscheauftrag',description:null,acceptedByEmployeeId:42,priority:'EXPRESS',paid:true,customerId:TEST_CUSTOMER.id,jobs:[{jobId:TEST_JOB.id,quantity:2}]});
     const receipt=storedFixture(body);receipt.dueDate='2026-12-13';pending.flush({data:receipt});render();
-    expect(root().querySelector('.saved-panel')!.textContent).toContain('1.500,00 FCFA');
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('1.500,00 f');
     expect(root().querySelector('.saved-panel')!.textContent).toContain('13.12.2026');
-    expect(root().querySelector('.saved-panel')!.textContent).toContain('0,00 FCFA');http.expectNone(()=>true);
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('0,00 f');http.expectNone(()=>true);
   });
   it('should cancel an outstanding command on logout and begin a new session without old data', async () => {
-    const pending=await submitNewIntake();vi.mocked(window.confirm).mockReturnValue(false);
-    root().querySelector<HTMLButtonElement>('header button')!.click();await settle();
-    expect(pending.cancelled).toBe(true);expect(router.url).toBe('/login');expect(window.confirm).not.toHaveBeenCalled();
+    const pending=await submitNewIntake();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));
+    root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null);await settle();
+    expect(pending.cancelled).toBe(true);expect(router.url).toBe('/login');expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();
     await login('MANAGER');await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
     expect(root().querySelector('.saved-panel')).toBeNull();expect(root().querySelector('.review-panel')).toBeNull();
     expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('');http.expectNone(()=>true);
@@ -235,7 +237,7 @@ describe('Assignment intake workflow integration', () => {
     root().querySelector<HTMLAnchorElement>('app-invoice-detail a[href="/assignments/create"]')!.click();await settle();
     expect(router.url).toBe('/assignments/create');expect(root().querySelector('.saved-panel')).not.toBeNull();http.expectNone(()=>true);
   });
-  it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should deny invoice route for %s without an invoice request',async role=>{
+  it.each<UserRole>(['CUSTOMER'])('should deny invoice route for %s without an invoice request',async role=>{
     await login(role);await open('/invoices/801');expect(router.url).toBe('/dashboard');http.expectNone(()=>true);
   });
   it('should protect direct invoice navigation before login',async()=>{await open('/invoices/801');expect(router.url).toBe('/login');http.expectNone(()=>true);});
@@ -253,7 +255,7 @@ describe('Assignment intake workflow integration', () => {
     api('/api/invoices/811').flush({data:invoiceFixture(811)});render();root().querySelector<HTMLAnchorElement>('.back-to-invoices')!.click();await settle();
     expect(router.url).toBe('/invoices?page=1');const returned=api('/api/invoices');expect(returned.request.params.get('page')).toBe('1');returned.flush({data:invoicePageFixture(1)});render();http.expectNone(()=>true);
   });
-  it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should hide invoice menu and deny list access for %s',async role=>{
+  it.each<UserRole>(['CUSTOMER'])('should hide invoice menu and deny list access for %s',async role=>{
     await login(role);expect(root().querySelector('nav a[href="/invoices"]')).toBeNull();await open('/invoices');expect(router.url).toBe('/dashboard');http.expectNone(()=>true);
   });
   it('should protect the invoice list before login',async()=>{await open('/invoices');expect(router.url).toBe('/login');http.expectNone(()=>true);});
@@ -284,7 +286,7 @@ describe('Assignment intake workflow integration', () => {
     root().querySelector<HTMLButtonElement>('.verify-status')!.click();bill.assignmentStatus='COLLECTED';api('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('app-invoice-delivery')).not.toBeNull();expect(root().querySelector('.ready-message')).toBeNull();http.expectNone(()=>true);
   });
 
-  it.each<UserRole>(['ADMIN','MANAGER'])('should complete intake, ready notification, both PDF formats and collection as %s without changing payment',async role=>{
+  it.each<UserRole>(['ADMIN','MANAGER'])('should complete intake and document output with ADMIN-only status changes as %s',async role=>{
     await login(role);await open('/assignments/create');api('/api/jobs').flush({data:[TEST_JOB]});render();
     fillNewCustomer();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();
     root().querySelector<HTMLButtonElement>('.review-button')!.click();render();http.expectNone(()=>true);
@@ -296,15 +298,22 @@ describe('Assignment intake workflow integration', () => {
     expect(root().querySelector('.payment-status')!.textContent).toBe('Offen');expect(root().querySelector('.ready-message')).toBeNull();
     const originalPayment={paid:bill.paid,amountPaid:bill.amountPaid,balance:bill.balance};
     async function advance(status:AssignmentStatus){
-      root().querySelector<HTMLButtonElement>('.change-status')!.click();render();expect(root().querySelector('app-invoice-delivery')).toBeNull();
-      const patch=api('/api/assignments/'+bill.assignmentId+'/status');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({status});
-      patch.flush({data:{id:bill.assignmentId,status}});bill={...bill,assignmentStatus:status};api('/api/invoices/'+bill.id).flush({data:bill});render();
+      if(role==='ADMIN'){
+        root().querySelector<HTMLButtonElement>('.change-status')!.click();render();expect(root().querySelector('app-invoice-delivery')).toBeNull();
+        const patch=api('/api/assignments/'+bill.assignmentId+'/status');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({status});
+        patch.flush({data:{id:bill.assignmentId,status}});bill={...bill,assignmentStatus:status};api('/api/invoices/'+bill.id).flush({data:bill});render();
+      }else{
+        expect(root().querySelector('.change-status')).toBeNull();http.expectNone(req=>req.method==='PATCH');
+        // A later read observes work progressed by an administrator, without a MANAGER mutation.
+        await open('/dashboard');await open('/invoices/'+bill.id);bill={...bill,assignmentStatus:status};api('/api/invoices/'+bill.id).flush({data:bill});render();
+        http.expectNone(req=>req.method!=='GET');
+      }
       expect({paid:bill.paid,amountPaid:bill.amountPaid,balance:bill.balance}).toEqual(originalPayment);
     }
     await advance('IN_PROGRESS');expect(root().querySelector('.ready-message')).toBeNull();await advance('COMPLETED');
     root().querySelector<HTMLButtonElement>('.ready-message')!.click();render();
     const message=root().querySelector<HTMLTextAreaElement>('#customer-message')!.value;
-    expect(message).toContain('Ihr Auftrag ist abholbereit');expect(message).toContain('Moussa Diop');expect(message).toContain('500,00 FCFA');expect(message).not.toContain('localhost');
+    expect(message).toContain('Ihr Auftrag ist abholbereit');expect(message).toContain('Moussa Diop');expect(message).toContain('500,00 f');expect(message).not.toContain('localhost');
     const create=vi.spyOn(TestBed.inject(InvoicePdfService),'create');
     root().querySelector<HTMLButtonElement>('.prepare-pdf')!.click();await settle();
     expect(create).toHaveBeenLastCalledWith(expect.objectContaining({id:bill.id,assignmentStatus:'COMPLETED',amountPaid:0,balance:500}),'bon80',expect.any(AbortSignal));
@@ -317,7 +326,7 @@ describe('Assignment intake workflow integration', () => {
     const openPdf=vi.spyOn(window,'open').mockReturnValue(null);root().querySelector<HTMLButtonElement>('.paper-fallback')!.click();render();root().querySelector<HTMLButtonElement>('.print-invoice')!.click();expect(openPdf).toHaveBeenCalledWith('blob:http://localhost/test-pdf','_blank','noopener,noreferrer');
     await advance('COLLECTED');expect(root().querySelector('.ready-message')).toBeNull();expect(root().querySelector('.change-status')).toBeNull();expect(root().querySelector('.download-pdf')).toBeNull();
     root().querySelector<HTMLAnchorElement>('.back-to-invoices')!.click();await settle();const page=invoicePageFixture(0,1);page.content=[bill];api('/api/invoices').flush({data:page});render();expect(root().querySelector('.assignment-status')!.textContent).toBe('Abgeholt');
-    root().querySelector<HTMLButtonElement>('header button')!.click();await settle();expect(router.url).toBe('/login');
+    root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null);await settle();expect(router.url).toBe('/login');
     await login(role);await open('/invoices/'+bill.id);api('/api/invoices/'+bill.id).flush({data:bill});render();
     expect(root().querySelector('.download-pdf')).toBeNull();expect(root().querySelector('.ready-message')).toBeNull();expect(create).toHaveBeenCalledTimes(2);http.expectNone(()=>true);
   });

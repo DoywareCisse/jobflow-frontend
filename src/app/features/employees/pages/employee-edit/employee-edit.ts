@@ -1,3 +1,4 @@
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -59,6 +60,7 @@ type ArchiveState =
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EmployeeEdit {
+  readonly i18n=inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly employeeService = inject(EmployeeService);
   private readonly authService = inject(AuthService);
@@ -91,6 +93,12 @@ export class EmployeeEdit {
     { name: 'jobTitle', label: 'Berufsbezeichnung (optional)', type: 'text', required: false,
       error: 'Maximal 255 Zeichen erlaubt.' }
   ] as const;
+
+  readonly fieldGroups = [
+    { title: 'Persönliche Angaben', fields: this.fields.slice(0, 2) },
+    { title: 'Kontaktdaten', fields: this.fields.slice(2, 4) },
+    { title: 'Beruf', fields: this.fields.slice(4) }
+  ];
 
   private readonly routeId$ = this.route.paramMap.pipe(
     map(params => parseEmployeeRouteId(params.get('id'))),

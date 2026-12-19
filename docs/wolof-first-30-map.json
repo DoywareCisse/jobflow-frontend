@@ -1,0 +1,248 @@
+{
+  "workbook": "Wolof_Erste_30_Begriffe.xlsx",
+  "sheet": "Wolof eintragen",
+  "translationColumn": "E",
+  "instruction": "Match returned rows by Nr., then review translations before applying any key. Do not infer approval or propagate to other keys.",
+  "entries": [
+    {
+      "number": 1,
+      "key": "nav.homeLink",
+      "area": "Navigation",
+      "french": "Accueil",
+      "originalGerman": "Zur Startseite",
+      "meaningGerman": "Startseite der Anwendung."
+    },
+    {
+      "number": 2,
+      "key": "auth.signIn",
+      "area": "Anmeldung",
+      "french": "Se connecter",
+      "originalGerman": "Anmelden",
+      "meaningGerman": "Anmelden und die eigene Sitzung öffnen."
+    },
+    {
+      "number": 3,
+      "key": "session.logout",
+      "area": "Anmeldung",
+      "french": "Se déconnecter",
+      "originalGerman": "Abmelden",
+      "meaningGerman": "Abmelden und die eigene Sitzung beenden."
+    },
+    {
+      "number": 4,
+      "key": "session.lock",
+      "area": "Anmeldung",
+      "french": "Verrouiller la session",
+      "originalGerman": "Sitzung sperren",
+      "meaningGerman": "Sitzung sperren. Zum Weiterarbeiten erneut anmelden."
+    },
+    {
+      "number": 5,
+      "key": "nav.orders",
+      "area": "Navigation",
+      "french": "Commandes",
+      "originalGerman": "Aufträge",
+      "meaningGerman": "Aufträge, die der Betrieb angenommen hat."
+    },
+    {
+      "number": 6,
+      "key": "nav.intake",
+      "area": "Navigation",
+      "french": "Nouvelle commande",
+      "originalGerman": "Auftragsannahme",
+      "meaningGerman": "Einen neuen Auftrag mit Kunde und Leistungen aufnehmen."
+    },
+    {
+      "number": 7,
+      "key": "nav.services",
+      "area": "Navigation",
+      "french": "Prestations",
+      "originalGerman": "Leistungen",
+      "meaningGerman": "Angebotene Tätigkeiten, zum Beispiel Waschen oder Bügeln."
+    },
+    {
+      "number": 8,
+      "key": "nav.customers",
+      "area": "Navigation",
+      "french": "Clients",
+      "originalGerman": "Kunden",
+      "meaningGerman": "Kunden des Betriebs."
+    },
+    {
+      "number": 9,
+      "key": "nav.myOrders",
+      "area": "Kundenbereich",
+      "french": "Mes commandes",
+      "originalGerman": "Meine Aufträge",
+      "meaningGerman": "Die eigenen Aufträge des angemeldeten Kunden."
+    },
+    {
+      "number": 10,
+      "key": "nav.myProfile",
+      "area": "Kundenbereich",
+      "french": "Mon profil",
+      "originalGerman": "Mein Profil",
+      "meaningGerman": "Die eigenen persönlichen Angaben."
+    },
+    {
+      "number": 11,
+      "key": "auth.phone",
+      "area": "Anmeldung",
+      "french": "Téléphone",
+      "originalGerman": "Telefonnummer",
+      "meaningGerman": "Telefonnummer. Sie dient auch zur Anmeldung."
+    },
+    {
+      "number": 12,
+      "key": "auth.password",
+      "area": "Anmeldung",
+      "french": "Mot de passe",
+      "originalGerman": "Passwort",
+      "meaningGerman": "Passwort des Mitarbeiterkontos."
+    },
+    {
+      "number": 13,
+      "key": "management.save",
+      "area": "Bedienung",
+      "french": "Enregistrer",
+      "originalGerman": "Speichern",
+      "meaningGerman": "Eingegebene Änderungen speichern."
+    },
+    {
+      "number": 14,
+      "key": "management.cancel",
+      "area": "Bedienung",
+      "french": "Annuler",
+      "originalGerman": "Abbrechen",
+      "meaningGerman": "Eingabe abbrechen. Ein Auftrag wird dadurch nicht storniert."
+    },
+    {
+      "number": 15,
+      "key": "documents.277",
+      "area": "Bedienung",
+      "french": "Rechercher",
+      "originalGerman": "Suchen",
+      "meaningGerman": "Nach vorhandenen Datensätzen suchen."
+    },
+    {
+      "number": 16,
+      "key": "documents.230",
+      "area": "Bedienung",
+      "french": "Ouvrir",
+      "originalGerman": "Öffnen",
+      "meaningGerman": "Details ansehen. Das Öffnen verändert keine Daten."
+    },
+    {
+      "number": 17,
+      "key": "status.OPEN",
+      "area": "Auftragsstatus",
+      "french": "En attente",
+      "originalGerman": "Offen",
+      "meaningGerman": "Offen. Der Auftrag ist aufgenommen; die Arbeit hat noch nicht begonnen."
+    },
+    {
+      "number": 18,
+      "key": "status.IN_PROGRESS",
+      "area": "Auftragsstatus",
+      "french": "En cours",
+      "originalGerman": "In Bearbeitung",
+      "meaningGerman": "In Bearbeitung. An dem Auftrag wird gearbeitet."
+    },
+    {
+      "number": 19,
+      "key": "status.COMPLETED",
+      "area": "Auftragsstatus",
+      "french": "Prêt à retirer",
+      "originalGerman": "Abholbereit",
+      "meaningGerman": "Abholbereit. Die Arbeit ist fertig; der Kunde kann abholen."
+    },
+    {
+      "number": 20,
+      "key": "status.COLLECTED",
+      "area": "Auftragsstatus",
+      "french": "Retiré",
+      "originalGerman": "Abgeholt",
+      "meaningGerman": "Abgeholt. Der Auftrag wurde dem Kunden bereits übergeben."
+    },
+    {
+      "number": 21,
+      "key": "documents.171",
+      "area": "Auftragsstatus",
+      "french": "Annulé",
+      "originalGerman": "Storniert",
+      "meaningGerman": "Storniert. Der Auftrag ist abgesagt. Bereits erhaltenes Geld wird separat behandelt."
+    },
+    {
+      "number": 22,
+      "key": "intake.quantity",
+      "area": "Leistungen",
+      "french": "Quantité",
+      "originalGerman": "Menge",
+      "meaningGerman": "Menge der gewählten Leistung, zum Beispiel 3 Hemden."
+    },
+    {
+      "number": 23,
+      "key": "intake.piece",
+      "area": "Leistungen",
+      "french": "Pièce",
+      "originalGerman": "Stück",
+      "meaningGerman": "Stück als Abrechnungseinheit, zum Beispiel ein Hemd."
+    },
+    {
+      "number": 24,
+      "key": "documents.144",
+      "area": "Rechnung",
+      "french": "Facture",
+      "originalGerman": "Rechnung",
+      "meaningGerman": "Rechnung für die aufgenommenen Leistungen."
+    },
+    {
+      "number": 25,
+      "key": "auth.invoiceNumber",
+      "area": "Rechnung",
+      "french": "Numéro de facture",
+      "originalGerman": "Rechnungsnummer",
+      "meaningGerman": "Nummer zur eindeutigen Zuordnung der Rechnung."
+    },
+    {
+      "number": 26,
+      "key": "intake.totalAmount",
+      "area": "Zahlung",
+      "french": "Montant total",
+      "originalGerman": "Gesamtbetrag",
+      "meaningGerman": "Gesamtbetrag der Rechnung vor Abzug bereits bezahlter Beträge."
+    },
+    {
+      "number": 27,
+      "key": "documents.034",
+      "area": "Zahlung",
+      "french": "Déjà payé",
+      "originalGerman": "Bereits bezahlt",
+      "meaningGerman": "Betrag, den der Kunde bereits bezahlt hat."
+    },
+    {
+      "number": 28,
+      "key": "intake.balanceDue",
+      "area": "Zahlung",
+      "french": "Reste à payer",
+      "originalGerman": "Restbetrag",
+      "meaningGerman": "Restbetrag, den der Kunde noch bezahlen muss."
+    },
+    {
+      "number": 29,
+      "key": "documents.212",
+      "area": "Zahlung",
+      "french": "Enregistrer un paiement",
+      "originalGerman": "Zahlung erfassen",
+      "meaningGerman": "Tatsächlich erhaltenes Geld in der App dokumentieren."
+    },
+    {
+      "number": 30,
+      "key": "documents.197",
+      "area": "Abholung",
+      "french": "Retrait prévu",
+      "originalGerman": "Voraussichtlich abholbar",
+      "meaningGerman": "Geplanter Abholtermin. Noch keine Bestätigung der Fertigstellung."
+    }
+  ]
+}

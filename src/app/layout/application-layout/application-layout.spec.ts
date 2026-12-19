@@ -8,6 +8,7 @@ import {
   TestBed
 } from '@angular/core/testing';
 
+import { SessionLifecycleService } from '../../core/auth/session-lifecycle.service';
 import { provideRouter } from '@angular/router';
 
 import {
@@ -71,6 +72,7 @@ describe('ApplicationLayout', () => {
       providers: [
 
         provideRouter([]),
+        {provide:SessionLifecycleService,useValue:{signOut:()=>authServiceMock.logout(),lock:vi.fn(),warning:()=>false,remaining:()=>null}},
 
         {
           provide: AuthService,
@@ -124,7 +126,7 @@ describe('ApplicationLayout', () => {
 
     const button =
       fixture.nativeElement.querySelector(
-        'header button'
+        'header .logout-button'
       );
 
     button.click();
@@ -133,6 +135,31 @@ describe('ApplicationLayout', () => {
       .toHaveBeenCalledTimes(1);
   });
 
+  it('toggles the disclosed menu and returns focus to its control on Escape', () => {
+    const root=fixture.nativeElement as HTMLElement;
+    const menu=root.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    menu.click();fixture.detectChanges();
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('.sidebar.menu-open')).not.toBeNull();
+    root.querySelector('.application-layout')!.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));fixture.detectChanges();
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.sidebar.menu-open')).toBeNull();
+    expect(document.activeElement).toBe(menu);
+  });
+  it('keeps the labelled lock icon separate from logout', () => {
+    const root=fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.lock-session')!.click();
+    expect(TestBed.inject(SessionLifecycleService).lock).toHaveBeenCalledTimes(1);
+    expect(authServiceMock.logout).not.toHaveBeenCalled();
+    expect(root.querySelector('.logout-button')?.getAttribute('aria-label')).toBe('Abmelden');
+  });
+  it.each<UserRole>(['ADMIN','MANAGER','EMPLOYEE'])('renders a role symbol with a readable label for %s', role => {
+    setRole(role);
+    const root=fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.role-icon svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelector('.user-role')?.textContent?.trim()).toBe(role==='ADMIN'?'Administrator':role==='MANAGER'?'Manager':'Mitarbeiter');
+  });
   it('should render dashboard link', () => {
 
     expect(findLink('/dashboard'))
@@ -151,14 +178,15 @@ describe('ApplicationLayout', () => {
       .not.toBeNull();
   });
 
-  it('should render seven navigation links for ADMIN', () => {
+  it('should render ten navigation links including finance for ADMIN', () => {
 
     const links =
       fixture.nativeElement.querySelectorAll(
         'nav a'
       );
 
-    expect(links.length).toBe(7);
+    expect(links.length).toBe(10);
+    expect(findLink('/finance')).not.toBeNull();
   });
 
   // Neuer Test 1
@@ -182,7 +210,7 @@ describe('ApplicationLayout', () => {
       );
 
     expect(roleElement.textContent.trim())
-      .toBe('ADMIN');
+      .toBe('Administrator');
   });
 
   // Neuer Test 3

@@ -1,0 +1,36 @@
+<section class="catalogue-page">
+  <a class="page-link back-link" routerLink="/jobs">{{i18n.text('intake.backToServiceCatalogue')}}</a>
+  <header><h1>{{create()?i18n.text('intake.createService'):i18n.text('intake.editService')}}</h1><p>{{i18n.text('intake.setTheNamePriceAndPresentation')}}</p></header>
+  @if(!allowed()){<p role="alert">{{i18n.text('intake.onlyAnAdministratorCanManageServices')}}</p>}
+  @else if(create()||resource.data()){
+    <form [formGroup]="form" (ngSubmit)="save()" class="catalogue-form">
+      <fieldset class="form-content" [disabled]="mutation.blocked()||(create()&&mutation.state()?.phase==='done')">
+        <legend class="sr-only">{{i18n.text('intake.enterService')}}</legend>
+        <section class="service-fields" aria-labelledby="service-fields-title">
+          <h2 id="service-fields-title">{{i18n.text('intake.serviceDetails')}}</h2>
+          <label for="job-name">{{i18n.text('intake.name')}}</label><input id="job-name" formControlName="name" maxlength="255"/>
+          <label for="job-description">{{i18n.text('intake.description')}}</label><textarea id="job-description" formControlName="description" maxlength="255" rows="4"></textarea>
+          <div class="price-unit">
+            <div class="field"><label for="job-price">{{i18n.text('intake.priceInF')}}</label><input id="job-price" formControlName="unitPrice" inputmode="decimal"/></div>
+            <div class="field"><label for="job-unit">{{i18n.text('intake.unit')}}</label><select id="job-unit" formControlName="unit"><option value="piece">{{i18n.text('intake.piece')}}</option><option value="kg">kg</option></select></div>
+          </div>
+          @if(!create()){<p class="hint">{{i18n.text('intake.existingInvoiceLinesRetainTheirSavedPrices')}}</p>}
+        </section>
+        <section class="illustration-fields" aria-labelledby="illustration-title">
+          <h2 id="illustration-title">{{i18n.text('intake.illustration')}}</h2>
+          <app-job-illustration [illustrationKey]="picture()"/>
+          <label for="job-illustration">{{i18n.text('intake.selectImage')}}</label>
+          <select id="job-illustration" formControlName="illustrationKey" (change)="picture.set(form.controls.illustrationKey.value)">@for(option of images;track option.key){<option [value]="option.key">{{i18n.message(option.label)}}</option>}</select>
+        </section>
+      </fieldset>
+      @if(error()){<p class="feedback" role="alert">{{i18n.message(error())}}</p>}
+      <footer class="form-actions">
+        <a routerLink="/jobs" class="cancel-action">{{i18n.text('management.cancel')}}</a>
+        <button type="submit" class="save-action" [disabled]="mutation.blocked()||(create()&&mutation.state()?.phase==='done')">{{i18n.text('management.save')}}</button>
+      </footer>
+    </form>
+    @if(!create()){<div class="archive-action"><button [disabled]="mutation.blocked()" (click)="archive()">{{i18n.text('intake.archiveService')}}</button></div>}
+  }
+  @if(resource.state()?.status==='error'){<p role="alert">{{i18n.message(resource.state()?.message)}}</p><button (click)="resource.refresh()">{{i18n.text('management.refresh')}}</button>}
+  @if(mutation.state();as state){<div class="feedback" role="status"><p>{{i18n.message(state.message)}}</p>@if(state.phase==='uncertain'||state.phase==='rejected'){<p>{{i18n.text('intake.ifCreationIsUncertainCheckTheCatalogueFirstDo')}}</p><button (click)="mutation.verify()">{{i18n.text('management.inspectSavedState')}}</button>}</div>}
+</section>

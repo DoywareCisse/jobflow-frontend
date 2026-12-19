@@ -1,0 +1,26 @@
+<section class="portal-page">
+ <header class="page-heading"><h1>{{i18n.message('Meine Aufträge')}}</h1>@if(allowed()){<a class="profile-link" routerLink="/portal/profile">{{i18n.message('Mein Profil')}} <span aria-hidden="true">↗</span></a>}</header>
+ @if(!allowed()){<p role="alert">{{i18n.message('Keine Berechtigung.')}}</p>}
+ @else{
+ <div class="overview-heading"><p>{{i18n.message('Ihre Aufträge und Rechnungen')}}</p><button class="refresh-orders" type="button" [disabled]="orders.loading()" (click)="refresh()" [attr.aria-label]="i18n.message('Meine Aufträge aktualisieren')" [title]="i18n.message('Meine Aufträge aktualisieren')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12-5L4 10m16 4-3 3A7 7 0 0 1 5 12"/></svg></button></div>
+ @if(orders.loading()){<p role="status">{{i18n.message('Eigene Aufträge werden geladen …')}}</p>}
+ @if(orders.state()?.status==='error'){<p role="alert">{{i18n.message(orders.state()?.message)}}</p>}
+ @if(orders.data();as result){
+ @if(!result.content.length){<p class="empty-orders">{{i18n.message('Noch keine eigenen Aufträge vorhanden.')}}</p>}
+ <div class="order-cards">@for(order of result.content;track order.id){
+ @let cancelled = order.status==='CANCELLED'||order.invoice.cancelled;
+ <article class="order-card" [class.cancelled]="cancelled"><header class="order-heading"><h2>{{order.title}}</h2><span class="status-badge" [attr.data-status]="cancelled?'CANCELLED':order.status">{{cancelled?i18n.message('Storniert'):label(order.status)}}</span></header>
+ <div class="collection-information" [class.ready]="!cancelled&&order.status==='COMPLETED'">
+ @if(cancelled){<p class="collection-label">{{i18n.message('Auftrag storniert')}}</p><p class="collection-text">{{i18n.message('Für diesen Auftrag ist keine Abholung vorgesehen.')}}</p>}
+ @else if(order.status==='COLLECTED'){<p class="collection-label">{{i18n.message('Abholung')}}</p><p class="collection-text">{{i18n.message('Ihr Auftrag wurde abgeholt.')}}</p>}
+ @else if(order.status==='COMPLETED'){<p class="collection-label">{{i18n.message('Abholung')}}</p><p class="collection-text">{{i18n.message('Ihr Auftrag ist abholbereit.')}}</p>}
+ @else{<p class="collection-label">{{i18n.message('Voraussichtlich abholbereit')}}</p><p class="collection-date">{{date(order.dueDate)}}</p>}
+ </div>
+ <dl class="payment-summary"><div><dt>{{i18n.message('Gesamt')}}</dt><dd>{{money(order.invoice.amountTotal)}} <small>f</small></dd></div><div><dt>{{i18n.message('Bezahlt')}}</dt><dd>{{money(order.invoice.amountPaid)}} <small>f</small></dd></div><div class="balance"><dt>{{cancelled?i18n.message('Rest (storniert)'):i18n.message('Restbetrag')}}</dt><dd>{{money(order.invoice.balance)}} <small>f</small></dd></div></dl>
+ <footer class="invoice-footer"><a class="open-invoice" [routerLink]="['/portal/invoices',order.invoice.id]" [attr.aria-label]="i18n.message('Rechnung für {title} öffnen',{title:order.title})">{{i18n.message('Rechnung öffnen')}} <span aria-hidden="true">↗</span></a><small class="invoice-number">{{order.invoice.invoiceNumber}}</small></footer>
+ </article>
+ }</div>
+ <nav class="paging" [attr.aria-label]="i18n.message('Seiten meiner Aufträge')"><button class="previous-orders" type="button" [disabled]="result.first||orders.loading()" (click)="move(-1)">{{i18n.message('Zurück')}}</button><span>{{i18n.message('Seite {page} von {pages}',{page:result.number+1,pages:result.totalPages||1})}}</span><button class="next-orders" type="button" [disabled]="result.last||orders.loading()" (click)="move(1)">{{i18n.message('Weiter')}}</button></nav>
+ }
+ }
+</section>

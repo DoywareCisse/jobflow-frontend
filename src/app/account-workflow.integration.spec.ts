@@ -89,7 +89,7 @@ describe('Account list workflow integration', () => {
   });
   it('should cancel a pending list after logout and protect subsequent navigation', async () => {
     await login('ADMIN'); await open('/accounts'); const pending = api('/api/accounts/employees');
-    root().querySelector<HTMLButtonElement>('header button')!.click(); await settle();
+    root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null); await settle();
     expect(pending.cancelled).toBe(true); expect(router.url).toBe('/login');
     await open('/accounts'); expect(router.url).toBe('/login'); http.expectNone(() => true);
   });
@@ -224,7 +224,7 @@ describe('Account list workflow integration', () => {
     expect(root().querySelector('.success-panel')).not.toBeNull();
     root().querySelector<HTMLAnchorElement>('app-account-create a[href="/accounts"]')!.click(); await settle();
     const list = api('/api/accounts/employees'); list.flush({ data: createAccountPage([{ ...TEST_ACCOUNT, role }]) }); render();
-    expect(root().querySelector('tbody')!.textContent).toContain(role); expect(auth.isAuthenticated()).toBe(true);
+    expect(root().querySelector('tbody')!.textContent).toContain(role==='EMPLOYEE'?'Mitarbeiter':'Manager'); expect(auth.isAuthenticated()).toBe(true);
   });
   it.each([401,403])('should preserve existing session semantics on create HTTP %s and clear passwords', async status => {
     await login('ADMIN'); await openCreation(); field('password','CreateFixture123!'); field('confirmation','CreateFixture123!');
@@ -253,7 +253,7 @@ describe('Account list workflow integration', () => {
     expect(fresh.request.params.get('q')).toBe('Fall');expect(fresh.request.params.get('page')).toBe('1');expect(fresh.request.params.get('size')).toBe('5');
     expect(root().querySelector('table')).toBeNull();
     fresh.flush({data:createAccountPage([{...TEST_ACCOUNT,accountStatus:'BLOCKED',loginEnabled:false}],6,1,5)});render();
-    expect(root().querySelector('.change-status')!.textContent).toBe('BLOCKED');expect(router.url).toBe(currentUrl);expect(auth.isAuthenticated()).toBe(true);
+    expect(root().querySelector('.account-status')!.textContent).toBe('Gesperrt');expect(router.url).toBe(currentUrl);expect(auth.isAuthenticated()).toBe(true);
   });
   it.each([200,409])('should handle own account status result %s with correct session consequences',async status=>{
     await login('ADMIN');const id=auth.currentUser()!.accountId;
@@ -310,7 +310,7 @@ describe('Account list workflow integration', () => {
         const fresh=api('/api/accounts/employees');expect(fresh.request.params.get('q')).toBe('Fall');
         expect(fresh.request.params.get('page')).toBe('0');expect(fresh.request.params.get('size')).toBe('5');
         fresh.flush({data:createAccountPage([{...TEST_ACCOUNT,role,accountStatus:status,loginEnabled:status==='ACTIVE'}],1,0,5)});render();
-        expect(root().querySelector('.change-status')!.textContent).toBe(status);expect(router.url).toBe(currentUrl);
+        expect(root().querySelector('.account-status')!.textContent).toBe(status==='ACTIVE'?'Aktiv':'Gesperrt');expect(router.url).toBe(currentUrl);
       }
     }finally{vi.useRealTimers();}
     auth.logout();await settle();await login(role,101,81);

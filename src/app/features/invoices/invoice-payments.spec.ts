@@ -1,3 +1,6 @@
+import { readLeave } from '../../shared/ui/confirmation-testing';
+import { ConfirmationService } from '../../shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 import { computed,signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -14,7 +17,7 @@ import { PaymentEntry } from './payment.models';
 describe('InvoicePayments',()=>{
  let fixture:ComponentFixture<InvoicePayments>,http:HttpTestingController,version=1;const user=signal<CurrentUser|null>(null);
  const auth={currentUser:user.asReadonly(),role:computed(()=>user()?.role??null),isAuthenticated:computed(()=>!!user()),getSessionVersion:()=>version};
- beforeEach(()=>{version=1;user.set({...TEST_CURRENT_USER});vi.spyOn(window,'confirm').mockReturnValue(true);
+ beforeEach(()=>{version=1;user.set({...TEST_CURRENT_USER});vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));
   TestBed.configureTestingModule({imports:[InvoicePayments],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting(),{provide:AuthService,useValue:auth}]});
   http=TestBed.inject(HttpTestingController);fixture=TestBed.createComponent(InvoicePayments);fixture.componentRef.setInput('invoice',paymentInvoice());render();
  });
@@ -33,17 +36,17 @@ describe('InvoicePayments',()=>{
  it('should submit a confirmed partial amount once and retain the selected method and reference',()=>{
   fill('100,25','ORANGE_MONEY');fixture.componentInstance.form.controls.reference.setValue(' external-reference ');
   fixture.componentInstance.submit();const post=http.expectOne(req=>req.method==='POST');expect(JSON.parse(post.request.body)).toEqual({amount:100.25,method:'ORANGE_MONEY',reason:null,reference:'external-reference',expected:{total:1000,paid:0,revision:1,paymentVersion:0}});
-  expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('100,25 FCFA per Orange Money'));
+  expect(ConfirmationService.prototype.confirm).toHaveBeenCalledWith(expect.stringContaining('100,25 f per Orange Money'));
   fixture.componentInstance.submit();http.expectNone(()=>true);post.error(new ProgressEvent('error'));render();expect(root().querySelector('form')).toBeNull();expect(root().querySelector('.replay-payment')).not.toBeNull();
  });
  it('should not send when confirmation is cancelled',()=>{
-  fill();vi.mocked(window.confirm).mockReturnValue(false);fixture.componentInstance.submit();http.expectNone(()=>true);expect(fixture.componentInstance.form.controls.amount.value).toBe('100');
+  fill();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));fixture.componentInstance.submit();http.expectNone(()=>true);expect(fixture.componentInstance.form.controls.amount.value).toBe('100');
  });
  it.each(['0','-1','1001','1.001','1.000,00',''])('should reject invalid amount %s',amount=>{
-  fill(amount);fixture.componentInstance.submit();render();expect(root().querySelector('[role=alert]')).not.toBeNull();expect(window.confirm).not.toHaveBeenCalled();http.expectNone(()=>true);
+  fill(amount);fixture.componentInstance.submit();render();expect(root().querySelector('[role=alert]')).not.toBeNull();expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();http.expectNone(()=>true);
  });
  it('should validate method and reference before confirmation',()=>{
-  fill('1','');fixture.componentInstance.submit();fill('1','CASH');fixture.componentInstance.form.controls.reference.setValue('x'.repeat(121));fixture.componentInstance.submit();http.expectNone(()=>true);expect(window.confirm).not.toHaveBeenCalled();
+  fill('1','');fixture.componentInstance.submit();fill('1','CASH');fixture.componentInstance.form.controls.reference.setValue('x'.repeat(121));fixture.componentInstance.submit();http.expectNone(()=>true);expect(ConfirmationService.prototype.confirm).not.toHaveBeenCalled();
  });
  it.each(['cancelled','paid','legacy','blocked'])('should prevent direct entry for %s',mode=>{
   const bill=paymentInvoice();if(mode==='cancelled'){bill.cancelled=true;bill.balance=0;}if(mode==='paid'){bill.amountPaid=1000;bill.balance=0;bill.paid=true;}if(mode==='legacy')delete bill.paymentVersion;
@@ -53,7 +56,7 @@ describe('InvoicePayments',()=>{
   user.set({...TEST_CURRENT_USER,role});render();fill();fixture.componentInstance.submit();fixture.componentInstance.openJournal();expect(root().querySelector('.payments')).toBeNull();http.expectNone(()=>true);
  });
  it('should abort submission when the session changes during confirmation',()=>{
-  fill();vi.mocked(window.confirm).mockImplementation(()=>{version++;user.set({...TEST_CURRENT_USER,accountId:2});return true;});fixture.componentInstance.submit();http.expectNone(()=>true);
+  fill();vi.mocked(ConfirmationService.prototype.confirm).mockImplementation(()=>{version++;user.set({...TEST_CURRENT_USER,accountId:2});return confirmationResult(true);});fixture.componentInstance.submit();http.expectNone(()=>true);
  });
  it('should load a paginated journal and show historic methods and counterentry links',()=>{
   root().querySelector<HTMLButtonElement>('.open-journal')!.click();render();
@@ -65,7 +68,7 @@ describe('InvoicePayments',()=>{
  });
  it('should display refunds and reversals with negative amounts and the original payment reference',()=>{
   fixture.componentInstance.openJournal();render();journal().flush({status:true,data:paymentPage([{...paymentEntry(2),kind:'REFUND',originalEntryId:1,reason:'Reclamation'}])});render();
-  expect(root().textContent).toContain('Erstattung');expect(root().textContent).toContain('-100,00 FCFA');expect(root().textContent).toContain('Bezug 1');
+  expect(root().textContent).toContain('Erstattung');expect(root().textContent).toContain('-100,00 f');expect(root().textContent).toContain('Bezug 1');
  });
  it('should show empty, error and explicit retry states without stale rows',()=>{
   fixture.componentInstance.openJournal();render();journal().flush({status:true,data:paymentPage()});render();expect(root().textContent).toContain('Noch keine Zahlungsbuchungen');
@@ -95,7 +98,7 @@ describe('InvoicePayments',()=>{
   root().querySelector<HTMLButtonElement>('.new-payment')!.click();render();expect(root().querySelector('form')).not.toBeNull();expect(fixture.componentInstance.form.controls.amount.value).toBe('');
  });
  it('should confirm leaving dirty unsubmitted values and clear them on session identity change',()=>{
-  fill();fixture.componentInstance.form.markAsDirty();vi.mocked(window.confirm).mockReturnValue(false);expect(fixture.componentInstance.canLeave()).toBe(false);
+  fill();fixture.componentInstance.form.markAsDirty();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));expect(readLeave(fixture.componentInstance.canLeave())).toBe(false);
   user.set({...TEST_CURRENT_USER});render();expect(fixture.componentInstance.form.controls.amount.value).toBe('');
  });
  it('should reject direct read and write actions after component destruction',()=>{

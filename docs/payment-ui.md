@@ -1,5 +1,7 @@
 # 09.5.3 – Zahlungen und Zahlungsjournal auf Rechnungsdetails
 
+Aktueller Gesamtauftrag15.12.2026: Rücknahme-/Erstattungs-/Storno-UI, Auftrags-/Kunden-/Katalog-/Archivverwaltung und Kundenportal sind ergänzt; bekannte Rollen- und Finanzregeln bleiben erhalten. Sitzungssperre nach5 Minuten mit Warnung ist bestätigt, Nachrichten bleiben manuelle Geräteentwürfe. Frühere Angaben zum damals noch offenen nächsten Einzelschritt sind historische Nachweise. Gesamtfreigabe noch offen. Siehe [Gesamtumsetzung und Abnahme](app-completion.md).
+
 Abnahmeupdate15.12.2026: Nutzer bestätigt korrekte Funktion und genehmigt09.5.3 im implementierten Zahlungs-/Journalumfang. Keine zusätzlichen Tests bei dieser Markdown-Pflege; letzte tatsächliche Nachweise in context.md. Keine neue agentenseitige Live-/Geldtransfer-/Druckprüfung. Rücknahme-/Erstattungsbedienung bleibt der vorgeschlagene nächste Schritt09.5.4; kein automatischer Commit.
 
 Stand: 15.12.2026. Implementiert, automatisch geprüft und am15.12.2026 vom Nutzer manuell abgenommen und genehmigt. Die Backend-/Postman-Abnahme09.5.2 bleibt genehmigt. Backendvertrag, Tabellen und Migrationen sind in diesem Schritt unverändert.
@@ -46,3 +48,12 @@ Journal wird anfangs nur über „Zahlungsjournal anzeigen“ geladen, zehn Eint
 Ausgangsprüfung1105 bestehende Tests erfolgreich. Vier neue Testdateien decken Verträge/BigInt-Parsing, Root-Befehlszustände, DOM/Journal und integrierte Rechnungs-/PDF-/Navigationsabläufe ab. Darunter bekannte Ablehnung mit fehlgeschlagenem GET, unklarer Replay, kein neuer POST nach bestätigtem Beleg, ABA/monotone Versionen, parallele Route-/Verifikationsreads, Session-/Rollen-/Komponentenwechsel und PDF-Invalidierung. HTTP, PDF-Erstellung und Viewer sind in diesen App-Tests Testdoubles; keine neue Live-End-to-End-, reale Geldfluss-, Druck- oder Kanalzustellungsprüfung. Finaler Nachweis:1205/1205 Tests in44 Dateien,100 neue Fälle; beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Bekannte lazy-pako-CommonJS-Warnung bleibt. Backend479 aus09.5.2 unverändert, nicht erneut ausgeführt.
 
 Die ursprünglichen echten PDF-Formatprüfungen aus09.5.2 bestehen als frühere Nachweise weiter; dieser Schritt ändert den PDF-Renderer nicht. Nach manueller Freigabe Abnahmestand pflegen und scoped Git-Befehle liefern. Kein automatischer Commit, Zusatzillustrationen bleiben separat.
+
+
+## Neue Rechnungsdetail-Gestaltung
+
+Kundendaten und Zahlungsübersicht getrennt, Rest hervorgehoben, Katalogtabelle, Fortschrittskarte, separate Zahlungen und Belegausgabe. Weitere Aktionen bündelt Storno/Zugangssperre mit unveränderten Bestätigungen. Zahlung erfassen in der Zusammenfassung scrollt/fokussiert nur; echte Buchung bleibt im bestätigten Zahlungsformular. PDF und digitale Entwürfe bleiben während ungeklärter Änderungen gesperrt, Fertigmeldung nur bei bestätigtem COMPLETED und erlaubter Rolle. Papier ist weiterhin bewusst gewählter Fallback. Manuell Desktop/Mobil, Statuswechsel, Teilzahlung/Korrektur, Journal und PDF nach frischer Verifikation prüfen; aktuelle automatische Nachweise in context.md. Optische Abnahme offen.
+
+## Order/invoice localization – 2026-12-16
+
+FR/EN/DE now cover internal order/invoice lists/details, order correction/status/cancellation, payment entry/journal/reversal/refund and receipt delivery. Complete local confirmations and known errors translate at render boundaries; stored business data, raw enums, calculations and frozen writes are preserved. Lazy document catalogs load before guarded routes. Customer drafts/subjects and small PDFs/print use the selected language; PDF operations capture language and stale-language files/results are discarded, with no automatic regeneration or sending. Shared receipt host has its own language tag. Catalogue refresh is an accessible icon matching the list actions. Wolof remains French fallback;897 keys are awaiting review. Verified1330 tests/49 files, both TypeScript projects, production build and six in-memory multi-page receipt checks across FR/EN/DE and80mm/A6; only existing pako warning. Manual acceptance pending; backend unchanged. Remaining portal/archive wording is a subsequent slice.

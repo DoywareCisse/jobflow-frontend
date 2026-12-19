@@ -37,3 +37,4 @@ export interface CurrentUser {
   role: UserRole;
   permissions: string[];
 }
+export interface CustomerLoginRequest {loginPhone:string;invoiceNumber:string;}

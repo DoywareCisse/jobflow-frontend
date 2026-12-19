@@ -22,6 +22,7 @@ import {
 
 import {
   CurrentUser,
+  CustomerLoginRequest,
   LoginRequest,
   LoginResponse
 } from './auth.models';
@@ -72,8 +73,11 @@ export class AuthService {
     () => this.currentUserState()?.permissions ?? []
   );
 
-  login(request: LoginRequest): Observable<CurrentUser> {
+  login(request: LoginRequest): Observable<CurrentUser> { return this.authenticate(request,'/login',false); }
 
+  loginCustomer(request: CustomerLoginRequest): Observable<CurrentUser> { return this.authenticate(request,'/customers/login',true); }
+
+  private authenticate(request: LoginRequest | CustomerLoginRequest, path:string, customer:boolean): Observable<CurrentUser> {
     return defer(() => {
 
       if (this.isAuthenticating()) {
@@ -96,12 +100,13 @@ export class AuthService {
 
       return this.http
         .post<ApiResponse<LoginResponse>>(
-          `${this.apiUrl}/login`,
+          `${this.apiUrl}${path}`,
           request
         )
         .pipe(
 
           tap(response => {
+            if(typeof response?.data?.token!=='string'||!response.data.token.trim())throw new Error('Invalid login response');
             this.tokenState.set(response.data.token);
           }),
 
@@ -114,6 +119,9 @@ export class AuthService {
           map(response => response.data),
 
           tap(user => {
+            if(!user||!Number.isSafeInteger(user.accountId)||user.accountId<=0||!Array.isArray(user.permissions)||
+              !['ADMIN','MANAGER','EMPLOYEE','ACCOUNTING','CUSTOMER'].includes(user.role)||
+              customer&&(user.role!=='CUSTOMER'||user.accountType!=='CUSTOMER'||!Number.isSafeInteger(user.customerId)||(user.customerId??0)<=0))throw new Error('Invalid authenticated identity');
             this.currentUserState.set(user);
           }),
 

@@ -43,7 +43,7 @@ describe('Account status management', () => {
     expect(root().querySelector<HTMLSelectElement>('#account-page-size')!.disabled).toBe(true);
     put.flush(null);render();expect(root().querySelector('table')).toBeNull();
     get().flush({data:createAccountPage([{...TEST_ACCOUNT,accountStatus:status,loginEnabled:false}])});render();
-    expect(root().querySelector('.change-status')!.textContent).toBe(status);
+    expect(root().querySelector('.account-status')!.getAttribute('data-status')).toBe(status);
     expect(root().querySelector('.status-notice')!.textContent).toContain('gespeichert');
   });
   it('should activate a blocked account using the existing PUT contract',()=>{
@@ -59,7 +59,7 @@ describe('Account status management', () => {
     ready();click('.change-status');choose('BLOCKED');click('.confirm-status');const put=pending();
     if(status===0)put.error(new ProgressEvent('error'));else put.flush({}, {status,statusText:'Error'});render();
     expect(root().querySelector('.status-error')).not.toBeNull();expect(auth.logout).not.toHaveBeenCalled();
-    expect(root().querySelector('.change-status')!.textContent).toBe('ACTIVE');
+    expect(root().querySelector('.account-status')!.getAttribute('data-status')).toBe('ACTIVE');
     fixture.componentInstance.confirmStatus();http.expectNone(()=>true);
     if(status===409)expect(root().querySelector('.status-error')!.textContent).toContain('Administrator muss erhalten bleiben');
   });

@@ -88,6 +88,24 @@ describe('EmployeeEdit loading', () => {
     render();
   }
 
+  it('keeps administrative confirmations outside profile submission and cancels archive without writing', () => {
+    user.set({...TEST_CURRENT_USER,employeeId:99});
+    loadEmployee();
+    expect(element().querySelector('form .status-panel')).toBeNull();
+    expect(element().querySelector('form .archive-panel')).toBeNull();
+    const details=element().querySelector<HTMLDetailsElement>('details.more-actions')!;
+    expect(details.open).toBe(false);
+    details.querySelector('summary')!.click();
+    expect(details.open).toBe(true);
+    element().querySelector<HTMLButtonElement>('.request-archive')!.click(); render();
+    expect(element().querySelector('.archive-confirmation')).not.toBeNull();
+    expect(element().querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+    http.expectNone(req=>req.method!=='GET');
+    element().querySelector<HTMLButtonElement>('.cancel-archive')!.click(); render();
+    expect(element().querySelector('.archive-confirmation')).toBeNull();
+    expect(element().querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+    http.expectNone(()=>true);
+  });
   it('EF01 should keep the form disabled and empty until details are loaded', () => {
     expect(fixture.componentInstance.employeeForm.disabled).toBe(true);
     expect(fixture.componentInstance.employeeForm.getRawValue()).toEqual({

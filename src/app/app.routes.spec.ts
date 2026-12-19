@@ -335,7 +335,7 @@ describe('Application Routing', () => {
 
     expect(
       element?.querySelector('h1')?.textContent?.trim()
-    ).toBe('Dashboard');
+    ).toBe('Übersicht');
 
   });
 

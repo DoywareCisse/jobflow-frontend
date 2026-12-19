@@ -1,3 +1,7 @@
+import { readLeave } from '../../shared/ui/confirmation-testing';
+import { ConfirmationService } from '../../shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { ComponentFixture,TestBed } from '@angular/core/testing';
 import { computed,signal } from '@angular/core';
 import { ActivatedRoute,convertToParamMap,provideRouter } from '@angular/router';
@@ -19,7 +23,7 @@ describe('Invoice payment integration',()=>{
  let fixture:ComponentFixture<InvoiceDetailPage>,http:HttpTestingController,params:BehaviorSubject<ReturnType<typeof convertToParamMap>>,version=1;
  const user=signal<CurrentUser|null>(null),create=vi.fn();let createDescriptor:PropertyDescriptor|undefined,revokeDescriptor:PropertyDescriptor|undefined;
  const auth={currentUser:user.asReadonly(),role:computed(()=>user()?.role??null),isAuthenticated:computed(()=>!!user()),getSessionVersion:()=>version};
- beforeEach(()=>{version=1;user.set({...TEST_CURRENT_USER});params=new BehaviorSubject(convertToParamMap({id:'801'}));vi.spyOn(window,'confirm').mockReturnValue(true);
+ beforeEach(()=>{version=1;user.set({...TEST_CURRENT_USER});params=new BehaviorSubject(convertToParamMap({id:'801'}));vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));
   createDescriptor=Object.getOwnPropertyDescriptor(URL,'createObjectURL');revokeDescriptor=Object.getOwnPropertyDescriptor(URL,'revokeObjectURL');
   Object.defineProperty(URL,'createObjectURL',{configurable:true,value:vi.fn(()=> 'blob:http://localhost/mock-payment-pdf')});Object.defineProperty(URL,'revokeObjectURL',{configurable:true,value:vi.fn()});
   create.mockReset().mockResolvedValue(new File(['%PDF-mock'],'mock.pdf',{type:'application/pdf'}));
@@ -36,6 +40,11 @@ describe('Invoice payment integration',()=>{
  const panel=()=>fixture.debugElement.query(By.directive(InvoicePayments)).componentInstance as InvoicePayments;
  function pay(){panel().form.setValue({amount:'100',method:'CASH',reference:''});panel().submit();return http.expectOne(req=>req.method==='POST'&&req.url==='/api/invoices/801/payments');}
  function flushJournal(){render();http.expectOne(req=>req.method==='GET'&&req.url==='/api/invoices/801/payments').flush({status:true,data:paymentPage([paymentEntry()])});render();}
+ it('keeps a frozen uncertain payment unchanged across language switches',async()=>{
+  const language=TestBed.inject(I18nService);await language.loadDocuments();language.setLanguage('fr');render();panel().form.setValue({amount:'100,50',method:'WAVE',reference:'Synthetic reference'});panel().submit();const post=http.expectOne(req=>req.method==='POST');const body=post.request.body,key=post.request.headers.get('Idempotency-Key');expect(JSON.parse(body)).toMatchObject({amount:100.5,method:'WAVE',reference:'Synthetic reference'});expect(ConfirmationService.prototype.confirm).toHaveBeenCalledWith(expect.stringContaining('Enregistrer un paiement de 100,50 f'));
+  post.flush({}, {status:500,statusText:'Synthetic failure'});render();expect(root().querySelector('.payment-message')?.textContent).toContain('Résultat incertain');language.setLanguage('en');render();http.expectNone(()=>true);expect(root().querySelector('.payment-message')?.textContent).toContain('Result uncertain');expect(root().querySelector('.record-payment')).toBeNull();
+  root().querySelector<HTMLButtonElement>('.replay-payment')!.click();const replay=http.expectOne(req=>req.method==='POST');expect(replay.request.body).toBe(body);expect(replay.request.headers.get('Idempotency-Key')).toBe(key);replay.flush({}, {status:500,statusText:'Synthetic failure'});render();expect(panel().submission.state().phase).toBe('uncertain');
+ });
  it('should remove an existing PDF during payment and recreate it only with freshly verified amounts',async()=>{
   let delivery=fixture.debugElement.query(By.directive(InvoiceDelivery)).componentInstance as InvoiceDelivery;
   await delivery.preparePdf();render();expect(root().querySelector('.download-pdf')).not.toBeNull();
@@ -79,12 +88,12 @@ describe('Invoice payment integration',()=>{
   http.expectOne('/api/assignments/701/status').error(new ProgressEvent('error'));render();expect(root().querySelector('app-invoice-payments form')).toBeNull();
  });
  it('should cancel and hide session-owned payments on logout without blocking navigation',()=>{
-  const post=pay();version++;user.set(null);expect(fixture.componentInstance.canLeave()).toBe(true);render();expect(post.cancelled).toBe(true);
+  const post=pay();version++;user.set(null);expect(readLeave(fixture.componentInstance.canLeave())).toBe(true);render();expect(post.cancelled).toBe(true);
   expect(root().querySelector('.payments')).toBeNull();expect(TestBed.inject(PaymentSubmissionService).state().phase).toBe('idle');
  });
  it('should allow leaving a detail that has not loaded and confirm only dirty unsubmitted values',()=>{
-  panel().form.markAsDirty();vi.mocked(window.confirm).mockReturnValue(false);expect(fixture.componentInstance.canLeave()).toBe(false);
-  vi.mocked(window.confirm).mockReturnValue(true);params.next(convertToParamMap({id:'802'}));render();expect(fixture.componentInstance.canLeave()).toBe(true);http.expectOne('/api/invoices/802').flush({data:paymentInvoice(802)});render();
+  panel().form.markAsDirty();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));expect(readLeave(fixture.componentInstance.canLeave())).toBe(false);
+  vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));params.next(convertToParamMap({id:'802'}));render();expect(readLeave(fixture.componentInstance.canLeave())).toBe(true);http.expectOne('/api/invoices/802').flush({data:paymentInvoice(802)});render();
  });
  it('should cancel an overlapping route read when the verified payment invoice arrives',()=>{
   const post=pay();params.next(convertToParamMap({id:'802'}));render();http.expectOne('/api/invoices/802').flush({data:paymentInvoice(802)});render();

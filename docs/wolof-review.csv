@@ -1,0 +1,938 @@
+﻿key;français;deutsch;english;wolof;status
+language.label;Langue;Sprache;Language;;pending_user_review
+nav.home;Vue d’ensemble;Übersicht;Overview;;pending_user_review
+nav.homeLink;Accueil;Zur Startseite;Go to home;;pending_user_review
+nav.skip;Aller au contenu;Zum Inhalt;Skip to content;;pending_user_review
+nav.main;Navigation principale;Hauptnavigation;Main navigation;;pending_user_review
+nav.open;Ouvrir le menu;Menü öffnen;Open menu;;pending_user_review
+nav.close;Fermer le menu;Menü schließen;Close menu;;pending_user_review
+nav.workspace;Espace de travail;Arbeitsbereich;Workspace;;pending_user_review
+nav.masterData;Référentiels;Stammdaten;Directories;;pending_user_review
+nav.admin;Administration;Verwaltung;Administration;;pending_user_review
+nav.orders;Commandes;Aufträge;Orders;;pending_user_review
+nav.intake;Nouvelle commande;Auftragsannahme;Order intake;;pending_user_review
+nav.invoices;Factures;Rechnungen;Invoices;;pending_user_review
+nav.services;Prestations;Leistungen;Services;;pending_user_review
+nav.customers;Clients;Kunden;Customers;;pending_user_review
+nav.employees;Employés;Mitarbeiter;Employees;;pending_user_review
+nav.accounts;Comptes;Konten;Accounts;;pending_user_review
+nav.archive;Archives;Archiv;Archive;;pending_user_review
+nav.myOrders;Mes commandes;Meine Aufträge;My orders;;pending_user_review
+nav.myProfile;Mon profil;Mein Profil;My profile;;pending_user_review
+role.ADMIN;Administrateur;Administrator;Administrator;;pending_user_review
+role.MANAGER;Responsable;Manager;Manager;;pending_user_review
+role.EMPLOYEE;Employé;Mitarbeiter;Employee;;pending_user_review
+role.ACCOUNTING;Comptabilité;Buchhaltung;Accounting;;pending_user_review
+role.CUSTOMER;Client;Kunde;Customer;;pending_user_review
+session.lock;Verrouiller la session;Sitzung sperren;Lock session;;pending_user_review
+session.logout;Se déconnecter;Abmelden;Sign out;;pending_user_review
+session.warning;La session sera verrouillée dans {seconds} secondes.;Die Sitzung wird in {seconds} Sekunden gesperrt.;The session will lock in {seconds} seconds.;;pending_user_review
+session.continue;Continuer;Weiterarbeiten;Continue working;;pending_user_review
+auth.loginTitle;Connexion;Login;Sign in;;pending_user_review
+auth.signIn;Se connecter;Anmelden;Sign in;;pending_user_review
+auth.phone;Téléphone;Telefonnummer;Phone number;;pending_user_review
+auth.password;Mot de passe;Passwort;Password;;pending_user_review
+auth.passwordPlaceholder;Saisir le mot de passe;Passwort eingeben;Enter password;;pending_user_review
+auth.phoneError;Veuillez saisir un numéro de téléphone valide.;Bitte eine gültige Telefonnummer eingeben.;Please enter a valid phone number.;;pending_user_review
+auth.passwordError;Le mot de passe doit comporter au moins 8 caractères.;Das Passwort benötigt mindestens 8 Zeichen.;The password needs at least 8 characters.;;pending_user_review
+auth.loading;Connexion en cours…;Anmeldung läuft...;Signing in…;;pending_user_review
+auth.customerLoading;Connexion en cours…;Wird angemeldet …;Signing in…;;pending_user_review
+auth.invalid;Les données saisies ne sont pas valides.;Ungültige Eingabedaten.;Invalid input.;;pending_user_review
+auth.failed;Échec de la connexion.;Anmeldung fehlgeschlagen.;Sign-in failed.;;pending_user_review
+auth.incomplete;La connexion n’a pas pu être terminée.;Die Anmeldung konnte nicht abgeschlossen werden.;Sign-in could not be completed.;;pending_user_review
+auth.rateLimit;Trop de tentatives de connexion. Veuillez patienter.;Zu viele Anmeldeversuche. Bitte warte.;Too many sign-in attempts. Please wait.;;pending_user_review
+auth.cancelled;La connexion a été interrompue.;Die Anmeldung wurde abgebrochen.;Sign-in was cancelled.;;pending_user_review
+auth.welcome;Bienvenue, {name} !;Willkommen, {name}!;Welcome, {name}!;;pending_user_review
+auth.customerTitle;Espace client;Kundenzugang;Customer access;;pending_user_review
+auth.customerIntro;"Connectez-vous avec votre numéro de téléphone et un numéro de facture autorisé. Votre compte est créé avec votre première facture ; aucune inscription séparée.";"Mit deiner Telefonnummer und einer freigegebenen Rechnungsnummer anmelden. Das Konto entsteht automatisch mit deiner ersten Rechnung; keine Registrierung.";"Sign in with your phone number and an enabled invoice number. Your account is created with your first invoice; no separate registration.";;pending_user_review
+auth.localPhone;Téléphone (9 chiffres sans +221);Telefonnummer (9 Ziffern ohne +221);Phone number (9 digits without +221);;pending_user_review
+auth.invoiceNumber;Numéro de facture;Rechnungsnummer;Invoice number;;pending_user_review
+auth.employeeLogin;Connexion du personnel;Mitarbeiteranmeldung;Employee sign-in;;pending_user_review
+auth.checkCustomer;Veuillez vérifier le téléphone et le numéro de facture.;Telefonnummer und Rechnungsnummer prüfen.;Please check the phone and invoice number.;;pending_user_review
+auth.customerError;Connexion impossible. Vérifiez le téléphone, la validité du numéro de facture et la connexion réseau.;Anmeldung nicht möglich. Telefonnummer, gültige Rechnungsnummer und Verbindung prüfen.;Unable to sign in. Check your phone number, valid invoice number and connection.;;pending_user_review
+kiosk.title;Écran de veille du personnel;Mitarbeiter-Ruhebildschirm;Employee idle screen;;pending_user_review
+kiosk.wake;Activer l’écran et ouvrir la connexion du personnel;Bildschirm aktivieren und Mitarbeiterlogin öffnen;Wake screen and open employee sign-in;;pending_user_review
+kiosk.touch;Touchez l’écran pour vous connecter;Bildschirm berühren, um sich anzumelden;Touch the screen to sign in;;pending_user_review
+dashboard.prompt;Que souhaitez-vous faire ?;Was möchtest du erledigen?;What would you like to do?;;pending_user_review
+dashboard.customerArea;Mon espace client;Mein Kundenbereich;My customer area;;pending_user_review
+dashboard.customerOrders;Consulter les commandes et factures;Aufträge und Rechnungen ansehen;View orders and invoices;;pending_user_review
+dashboard.profile;Gérer mes coordonnées;Meine Angaben verwalten;Manage my details;;pending_user_review
+dashboard.newOrder;Nouvelle commande;Neuer Auftrag;New order;;pending_user_review
+dashboard.intake;Saisir le client et les prestations;Kunden und Leistungen aufnehmen;Enter customer and services;;pending_user_review
+dashboard.orders;Consulter et gérer les commandes;Aufträge ansehen und bearbeiten;View and manage orders;;pending_user_review
+dashboard.invoices;Ouvrir les paiements et les justificatifs;Zahlungen und Belege öffnen;Open payments and receipts;;pending_user_review
+dashboard.catalogue;Consulter le catalogue;Katalog ansehen;View catalogue;;pending_user_review
+dashboard.orderOverview;Vue des commandes;Auftragsübersicht;Order overview;;pending_user_review
+dashboard.refresh;Actualiser les nombres de commandes;Auftragszahlen aktualisieren;Refresh order counts;;pending_user_review
+dashboard.load;Charger les nombres de commandes;Auftragszahlen laden;Load order counts;;pending_user_review
+dashboard.loading;Chargement des nombres de commandes…;Auftragszahlen werden geladen …;Loading order counts…;;pending_user_review
+dashboard.hint;Chargez les nombres de commandes avec le bouton d’actualisation.;Auftragszahlen über das Aktualisieren-Symbol laden.;Load order counts using the refresh button.;;pending_user_review
+dashboard.unknown;Nombre non chargé;Anzahl nicht geladen;Count not loaded;;pending_user_review
+dashboard.show;Afficher;Anzeigen;Show;;pending_user_review
+dashboard.showOrders;Afficher les commandes;Aufträge anzeigen;Show orders;;pending_user_review
+dashboard.cancelled;Afficher les commandes annulées;Stornierte Aufträge anzeigen;Show cancelled orders;;pending_user_review
+status.OPEN;En attente;Offen;Open;;pending_user_review
+status.IN_PROGRESS;En cours;In Bearbeitung;In progress;;pending_user_review
+status.COMPLETED;Prêt à retirer;Abholbereit;Ready for collection;;pending_user_review
+status.COLLECTED;Retiré;Abgeholt;Collected;;pending_user_review
+error.connection;Impossible de joindre le serveur.;Keine Verbindung zum Server.;Cannot connect to the server.;;pending_user_review
+error.unexpected;Une erreur inattendue s’est produite.;Ein unerwarteter Fehler ist aufgetreten.;An unexpected error occurred.;;pending_user_review
+error.denied;Accès refusé.;Keine Berechtigung.;Access denied.;;pending_user_review
+error.notFound;Élément introuvable.;Datensatz nicht gefunden.;Record not found.;;pending_user_review
+error.safeRead;Les données n’ont pas pu être chargées de façon fiable. Veuillez réessayer.;Daten konnten nicht sicher geladen werden. Bitte erneut laden.;The data could not be loaded reliably. Please reload.;;pending_user_review
+management.searchEmployees;Rechercher un employé;Mitarbeiter suchen;Search employees;;pending_user_review
+management.searchIncludesAllPages;La recherche porte sur toutes les pages.;Die Suche berücksichtigt alle Seiten.;Search includes all pages.;;pending_user_review
+management.addEmployee;+ Ajouter un employé;+ Mitarbeiter anlegen;+ Add employee;;pending_user_review
+management.perPage;Par page;Pro Seite;Per page;;pending_user_review
+management.loadingEmployees;Chargement des employés…;Mitarbeiter werden geladen …;Loading employees…;;pending_user_review
+management.loadingFailed;Erreur de chargement;Fehler beim Laden;Loading failed;;pending_user_review
+management.tryAgain;Réessayer;Erneut versuchen;Try again;;pending_user_review
+management.employeeOverview;Liste des employés;Mitarbeiterübersicht;Employee overview;;pending_user_review
+management.previous;Précédent;Zurück;Previous;;pending_user_review
+management.nameOrPhone;Nom ou téléphone…;Name oder Telefon …;Name or phone…;;pending_user_review
+management.clearSearch;Effacer la recherche;Suche zurücksetzen;Clear search;;pending_user_review
+management.refreshEmployees;Actualiser les employés;Mitarbeiter aktualisieren;Refresh employees;;pending_user_review
+management.employmentStatus;Statut d’emploi;Beschäftigungsstatus;Employment status;;pending_user_review
+management.administrativeEmployeeOverview;Vue administrative des employés;Administrative Mitarbeiterübersicht;Administrative employee overview;;pending_user_review
+management.generalEmployeeOverview;Vue générale des employés;Allgemeine Mitarbeiterübersicht;General employee overview;;pending_user_review
+management.noMatches;Aucun résultat;Keine Treffer;No matches;;pending_user_review
+management.noEmployeesYet;Aucun employé;Keine Mitarbeiter vorhanden;No employees yet;;pending_user_review
+management.noEmployeesMatchYourSearch;Aucun employé ne correspond à votre recherche.;Keine Mitarbeiter passen zu deiner Suche.;No employees match your search.;;pending_user_review
+management.noEmployeesFound;Aucun employé trouvé.;Es wurden keine Mitarbeiter gefunden.;No employees found.;;pending_user_review
+management.navigationFailedPleaseReload;La navigation a échoué. Veuillez recharger.;Die Navigation konnte nicht abgeschlossen werden. Bitte erneut laden.;Navigation failed. Please reload.;;pending_user_review
+management.yourSessionHasExpired;Votre session a expiré.;Deine Sitzung ist abgelaufen.;Your session has expired.;;pending_user_review
+management.youCannotViewEmployees;Vous n’avez pas accès à la liste des employés.;Keine Berechtigung zum Anzeigen der Mitarbeiter.;You cannot view employees.;;pending_user_review
+management.employeesCouldNotBeLoaded;Impossible de charger les employés.;Mitarbeiter konnten nicht geladen werden.;Employees could not be loaded.;;pending_user_review
+management.backToEmployees;← Retour aux employés;← Zu den Mitarbeitern;← Back to employees;;pending_user_review
+management.addEmployee24;Ajouter un employé;Mitarbeiter anlegen;Add employee;;pending_user_review
+management.enterTheEmployeeSPersonalAndProfessionalDetails;Saisissez les informations personnelles et professionnelles de l’employé.;Erfasse die persönlichen und beruflichen Informationen des Mitarbeiters.;Enter the employee’s personal and professional details.;;pending_user_review
+management.employeeCreatedSuccessfully;Employé créé;Mitarbeiter erfolgreich angelegt;Employee created successfully;;pending_user_review
+management.noUserAccountHasBeenCreatedForThisEmployee;Aucun compte utilisateur n’a encore été créé pour cet employé.;Für diesen Mitarbeiter wurde noch kein Benutzerkonto angelegt.;No user account has been created for this employee yet.;;pending_user_review
+management.backToEmployees28;Retour aux employés;Zu den Mitarbeitern;Back to employees;;pending_user_review
+management.personalDetails;Informations personnelles;Persönliche Angaben;Personal details;;pending_user_review
+management.firstName;Prénom *;Vorname *;First name *;;pending_user_review
+management.pleaseEnter2To255Characters;Veuillez saisir entre 2 et 255 caractères.;Bitte 2 bis 255 Zeichen eingeben.;Please enter 2 to 255 characters.;;pending_user_review
+management.lastName;Nom *;Nachname *;Last name *;;pending_user_review
+management.phoneNumber;Téléphone *;Telefonnummer *;Phone number *;;pending_user_review
+management.9DigitsStartingWith7Without221;9 chiffres commençant par 7, sans +221.;9 Ziffern, beginnend mit 7, ohne +221.;9 digits starting with 7, without +221.;;pending_user_review
+management.pleaseEnterAValidLocalPhoneNumber;Veuillez saisir un numéro de téléphone local valide.;Bitte eine gültige lokale Telefonnummer eingeben.;Please enter a valid local phone number.;;pending_user_review
+management.emailAddressOptional;Adresse e-mail (facultative);E-Mail-Adresse (optional);Email address (optional);;pending_user_review
+management.pleaseEnterAValidEmailAddressOfAtMost;Veuillez saisir une adresse e-mail valide de 255 caractères maximum.;Bitte eine gültige E-Mail-Adresse mit maximal 255 Zeichen eingeben.;Please enter a valid email address of at most 255 characters.;;pending_user_review
+management.jobTitleOptional;Fonction (facultative);Berufsbezeichnung (optional);Job title (optional);;pending_user_review
+management.atMost255Characters;255 caractères maximum.;Maximal 255 Zeichen erlaubt.;At most 255 characters.;;pending_user_review
+management.requiredFields;* Champs obligatoires;* Pflichtfelder;* Required fields;;pending_user_review
+management.aUserAccountIsCreatedSeparatelyAfterwards;Le compte utilisateur sera créé séparément.;Ein Benutzerkonto wird anschließend separat angelegt.;A user account is created separately afterwards.;;pending_user_review
+management.cannotConnectToTheServerBeforeRetryingCheckWhether;Impossible de joindre le serveur. Avant de réessayer, vérifiez si l’employé a déjà été créé.;Keine Verbindung zum Server. Bitte prüfe vor einem erneuten Versuch, ob der Mitarbeiter bereits angelegt wurde.;Cannot connect to the server. Before retrying, check whether the employee was already created.;;pending_user_review
+management.invalidInputPleaseCheckTheForm;Données non valides. Veuillez vérifier le formulaire.;Ungültige Eingaben. Bitte überprüfe die Formulardaten.;Invalid input. Please check the form.;;pending_user_review
+management.youCannotCreateEmployees;Vous n’êtes pas autorisé à créer des employés.;Keine Berechtigung zum Anlegen von Mitarbeitern.;You cannot create employees.;;pending_user_review
+management.thePhoneNumberOrEmailAddressIsAlreadyIn;Ce numéro de téléphone ou cette adresse e-mail est déjà utilisé.;Telefonnummer oder E-Mail-Adresse ist bereits vergeben.;The phone number or email address is already in use.;;pending_user_review
+management.employeeCreationCouldNotBeConfirmedCheckTheEmployee;La création de l’employé n’a pas pu être confirmée. Consultez la liste des employés avant de réessayer.;Mitarbeiter konnte nicht sicher angelegt werden. Bitte überprüfe die Mitarbeiterliste vor einem erneuten Versuch.;Employee creation could not be confirmed. Check the employee list before retrying.;;pending_user_review
+management.editEmployee;Modifier l’employé;Mitarbeiter bearbeiten;Edit employee;;pending_user_review
+management.invalidEmployeeID;Identifiant d’employé non valide.;Ungültige Mitarbeiter-ID.;Invalid employee ID.;;pending_user_review
+management.employeeArchivedSuccessfully;Employé archivé;Mitarbeiter erfolgreich archiviert;Employee archived successfully;;pending_user_review
+management.backToEmployeeList;Retour à la liste des employés;Zur Mitarbeiterliste;Back to employee list;;pending_user_review
+management.employeeSavedSuccessfully;Employé enregistré;Mitarbeiter erfolgreich gespeichert;Employee saved successfully;;pending_user_review
+management.changingYourOwnPhoneSignsYouOutAfterSaving;Si vous modifiez votre propre téléphone, vous serez déconnecté après l’enregistrement. Reconnectez-vous avec le nouveau numéro.;Wenn du deine eigene Telefonnummer änderst, wirst du nach erfolgreichem Speichern abgemeldet. Melde dich anschließend mit der neuen Nummer an.;Changing your own phone signs you out after saving. Sign in again using the new number.;;pending_user_review
+management.savingChanges;Enregistrement des modifications…;Änderungen werden gespeichert …;Saving changes…;;pending_user_review
+management.employmentStatusIsSeparateFromAccountStatusChangingIt;Le statut d’emploi est distinct du statut du compte. Une modification termine les sessions existantes du compte lié.;Der Beschäftigungsstatus ist vom Benutzerkonto-Status getrennt. Eine Änderung beendet bestehende Sitzungen eines verknüpften Kontos.;Employment status is separate from account status. Changing it ends existing sessions of a linked account.;;pending_user_review
+management.confirmStatusChange;Confirmer le changement de statut;Statusänderung bestätigen;Confirm status change;;pending_user_review
+management.youAreChangingYourOwnStatusAndWillBe;Vous modifiez votre propre statut et serez déconnecté. Un statut d’emploi inactif empêche toute nouvelle connexion.;Du änderst deinen eigenen Status und wirst nach erfolgreicher Änderung abgemeldet. Mit inaktivem Beschäftigungsstatus ist keine erneute Anmeldung möglich.;You are changing your own status and will be signed out. Inactive employment prevents signing in again.;;pending_user_review
+management.updatingEmploymentStatus;Modification du statut d’emploi…;Beschäftigungsstatus wird geändert …;Updating employment status…;;pending_user_review
+management.saveYourChangesOrReopenTheEmployeeBeforeChanging;Enregistrez vos modifications ou rouvrez l’employé avant de modifier son statut d’emploi.;Bitte speichere deine Änderungen oder öffne den Mitarbeiter erneut, bevor du den Beschäftigungsstatus änderst.;Save your changes or reopen the employee before changing employment status.;;pending_user_review
+management.moreActions;Autres actions;Weitere Aktionen;More actions;;pending_user_review
+management.archiveEmployee;Archiver l’employé;Mitarbeiter archivieren;Archive employee;;pending_user_review
+management.theEmployeeIsRetainedButRemovedFromTheCurrent;L’employé reste enregistré mais disparaît de la liste courante. Le compte actif lié est désactivé et ses sessions sont invalidées.;Der Mitarbeiter bleibt gespeichert, wird aber aus der normalen Übersicht entfernt. Ein verknüpftes aktives Benutzerkonto wird deaktiviert und bestehende Sitzungen werden ungültig.;The employee is retained but removed from the current list. A linked active account is disabled and its sessions are invalidated.;;pending_user_review
+management.youCannotArchiveYourself;Vous ne pouvez pas vous archiver vous-même.;Du kannst dich nicht selbst archivieren.;You cannot archive yourself.;;pending_user_review
+management.archivingRequiresYourOwnEmployeeIdentityToBeKnown;L’archivage nécessite d’abord la vérification de votre propre identité d’employé.;Archivieren ist erst möglich, wenn deine eigene Mitarbeiteridentität eindeutig feststeht.;Archiving requires your own employee identity to be known first.;;pending_user_review
+management.confirmArchiving;Confirmer l’archivage;Archivierung bestätigen;Confirm archiving;;pending_user_review
+management.archivingEmployee;Archivage de l’employé…;Mitarbeiter wird archiviert …;Archiving employee…;;pending_user_review
+management.saveYourChangesOrReopenTheEmployeeBeforeArchiving;Enregistrez vos modifications ou rouvrez l’employé avant de l’archiver.;Bitte speichere deine Änderungen oder öffne den Mitarbeiter erneut, bevor du ihn archivierst.;Save your changes or reopen the employee before archiving.;;pending_user_review
+management.employmentStatusSavedReloadingEmployeeDetails;Statut d’emploi enregistré. Rechargement des détails…;Beschäftigungsstatus gespeichert. Mitarbeiterdetails werden neu geladen …;Employment status saved. Reloading employee details…;;pending_user_review
+management.loadingEmployeeDetails;Chargement des détails de l’employé…;Mitarbeiterdetails werden geladen …;Loading employee details…;;pending_user_review
+management.saving;Enregistrement…;Wird gespeichert …;Saving…;;pending_user_review
+management.setInactive;Rendre inactif;Auf Inaktiv setzen;Set inactive;;pending_user_review
+management.setActive;Rendre actif;Auf Aktiv setzen;Set active;;pending_user_review
+management.pleaseEnter9DigitsStartingWith7Without221;Saisissez 9 chiffres commençant par 7, sans +221.;Bitte 9 Ziffern eingeben, beginnend mit 7, ohne +221.;Please enter 9 digits starting with 7, without +221.;;pending_user_review
+management.employmentStatusWasSavedButDetailsCouldNotBe;Le statut d’emploi a été enregistré, mais les détails n’ont pas pu être rechargés. Rouvrez l’employé.;Der Beschäftigungsstatus wurde gespeichert, aber die Details konnten nicht neu geladen werden. Bitte öffne den Mitarbeiter erneut.;Employment status was saved, but details could not be reloaded. Reopen the employee.;;pending_user_review
+management.invalidStatusChangeReloadEmployeeData;Changement de statut non valide. Rechargez les données de l’employé.;Ungültige Statusänderung. Bitte lade die Mitarbeiterdaten erneut.;Invalid status change. Reload employee data.;;pending_user_review
+management.youCannotChangeEmploymentStatus;Vous n’êtes pas autorisé à modifier le statut d’emploi.;Keine Berechtigung zum Ändern des Beschäftigungsstatus.;You cannot change employment status.;;pending_user_review
+management.employeeNotFoundCheckTheEmployeeList;Employé introuvable. Consultez la liste des employés.;Mitarbeiter nicht gefunden. Bitte überprüfe die Mitarbeiterliste.;Employee not found. Check the employee list.;;pending_user_review
+management.atLeastOneAdministratorAbleToSignInMust;Au moins un administrateur pouvant se connecter doit être conservé. Ce changement de statut est impossible.;Mindestens ein anmeldungsfähiger Administrator muss erhalten bleiben. Diese Statusänderung ist nicht möglich.;At least one administrator able to sign in must remain. This status change is not possible.;;pending_user_review
+management.aConflictPreventedTheEmploymentStatusChangeReloadEmployee;Un conflit a empêché le changement de statut d’emploi. Rechargez les données de l’employé.;Der Beschäftigungsstatus konnte wegen eines Konflikts nicht geändert werden. Bitte lade die Mitarbeiterdaten erneut.;A conflict prevented the employment status change. Reload employee data.;;pending_user_review
+management.cannotConnectToTheServerCheckTheSavedEmployment;Impossible de joindre le serveur. Vérifiez le statut d’emploi enregistré avant de réessayer.;Keine Verbindung zum Server. Bitte prüfe den gespeicherten Beschäftigungsstatus vor einem erneuten Versuch.;Cannot connect to the server. Check the saved employment status before retrying.;;pending_user_review
+management.employmentStatusChangeCouldNotBeConfirmedCheckThe;Le changement de statut d’emploi n’a pas pu être confirmé. Vérifiez le statut enregistré avant de réessayer.;Der Beschäftigungsstatus konnte nicht sicher geändert werden. Bitte prüfe den gespeicherten Status vor einem erneuten Versuch.;Employment status change could not be confirmed. Check the saved status before retrying.;;pending_user_review
+management.archivingCouldNotBeConfirmedCheckTheEmployeeList;L’archivage n’a pas pu être confirmé. Consultez la liste des employés avant de réessayer.;Die Archivierung konnte nicht sicher bestätigt werden. Bitte prüfe die Mitarbeiterliste vor einem erneuten Versuch.;Archiving could not be confirmed. Check the employee list before retrying.;;pending_user_review
+management.invalidArchiveRequestReopenTheEmployee;Demande d’archivage non valide. Rouvrez l’employé.;Ungültige Archivierungsanfrage. Bitte öffne den Mitarbeiter erneut.;Invalid archive request. Reopen the employee.;;pending_user_review
+management.archivingDeniedYouCannotArchiveYourself;Archivage non autorisé. Vous ne pouvez pas vous archiver vous-même.;Keine Berechtigung zum Archivieren. Eine Selbstarchivierung ist nicht erlaubt.;Archiving denied. You cannot archive yourself.;;pending_user_review
+management.theLastAdministratorAbleToSignInCannotBe;Le dernier administrateur pouvant se connecter ne peut pas être archivé.;Der letzte anmeldungsfähige Administrator darf nicht archiviert werden.;The last administrator able to sign in cannot be archived.;;pending_user_review
+management.theEmployeeCannotBeArchivedWhileOpenOrOngoing;L’employé ne peut pas être archivé tant qu’il a des commandes ouvertes ou en cours.;Der Mitarbeiter kann nicht archiviert werden, solange offene oder laufende Aufträge bestehen.;The employee cannot be archived while open or ongoing orders exist.;;pending_user_review
+management.cannotConnectToTheServerCheckTheEmployeeList;Impossible de joindre le serveur. Consultez la liste des employés avant de réessayer.;Keine Verbindung zum Server. Bitte prüfe die Mitarbeiterliste vor einem erneuten Versuch.;Cannot connect to the server. Check the employee list before retrying.;;pending_user_review
+management.youCannotEditEmployees;Vous n’êtes pas autorisé à modifier les employés.;Keine Berechtigung zum Bearbeiten von Mitarbeitern.;You cannot edit employees.;;pending_user_review
+management.cannotConnectToTheServerCheckSavedEmployeeData;Impossible de joindre le serveur. Vérifiez les données enregistrées de l’employé avant de réessayer.;Keine Verbindung zum Server. Bitte prüfe die gespeicherten Mitarbeiterdaten vor einem erneuten Versuch.;Cannot connect to the server. Check saved employee data before retrying.;;pending_user_review
+management.savingChangesCouldNotBeConfirmedCheckSavedEmployee;L’enregistrement des modifications n’a pas pu être confirmé. Vérifiez les données enregistrées de l’employé avant de réessayer.;Änderungen konnten nicht sicher gespeichert werden. Bitte prüfe die gespeicherten Mitarbeiterdaten vor einem erneuten Versuch.;Saving changes could not be confirmed. Check saved employee data before retrying.;;pending_user_review
+management.anUnexpectedErrorOccurredCheckSavedEmployeeDataBefore;Une erreur inattendue s’est produite. Vérifiez les données enregistrées de l’employé avant de réessayer.;Ein unerwarteter Fehler ist aufgetreten. Bitte prüfe die gespeicherten Mitarbeiterdaten vor einem erneuten Versuch.;An unexpected error occurred. Check saved employee data before retrying.;;pending_user_review
+management.youCannotLoadEmployeeDetails;Vous n’êtes pas autorisé à charger les détails de l’employé.;Keine Berechtigung zum Laden der Mitarbeiterdetails.;You cannot load employee details.;;pending_user_review
+management.employeeNotFound;Employé introuvable.;Mitarbeiter nicht gefunden.;Employee not found.;;pending_user_review
+management.employeeDetailsCouldNotBeLoaded;Impossible de charger les détails de l’employé.;Mitarbeiterdetails konnten nicht geladen werden.;Employee details could not be loaded.;;pending_user_review
+management.internalEmployeeAccounts;Comptes internes du personnel;Interne Mitarbeiterkonten;Internal employee accounts;;pending_user_review
+management.searchAccounts;Rechercher un compte;Konten suchen;Search accounts;;pending_user_review
+management.createAccount;+ Créer un compte;+ Konto anlegen;+ Create account;;pending_user_review
+management.changeAccountStatus;Modifier le statut du compte;Kontostatus ändern;Change account status;;pending_user_review
+management.current;Actuel :;Aktuell:;Current:;;pending_user_review
+management.newStatus;Nouveau statut;Neuer Status;New status;;pending_user_review
+management.onlyAnActiveAccountCanAllowSignInThe;Seul un compte actif permet la connexion. L’employé doit aussi être actif et non archivé.;Nur ein aktives Konto kann die Anmeldung erlauben. Der Mitarbeiter muss ebenfalls aktiv und nicht archiviert sein.;Only an active account can allow sign-in. The employee must also be active and not archived.;;pending_user_review
+management.youAreChangingYourOwnAccountYouWillBe;Vous modifiez votre propre compte. Vous serez déconnecté après l’enregistrement.;Du änderst dein eigenes Konto. Nach erfolgreicher Änderung wirst du abgemeldet.;You are changing your own account. You will be signed out after saving.;;pending_user_review
+management.cannotActivateTheEmployeeIsInactiveOrArchived;Activation impossible : l’employé est inactif ou archivé.;Aktivierung nicht möglich: Der Mitarbeiter ist inaktiv oder archiviert.;Cannot activate: the employee is inactive or archived.;;pending_user_review
+management.youCannotViewAccounts;Vous n’avez pas accès à la liste des comptes.;Keine Berechtigung zum Anzeigen der Konten.;You cannot view accounts.;;pending_user_review
+management.loadingAccounts;Chargement des comptes…;Konten werden geladen …;Loading accounts…;;pending_user_review
+management.noEmployeeAccountsFound;Aucun compte du personnel trouvé.;Es wurden keine Mitarbeiterkonten gefunden.;No employee accounts found.;;pending_user_review
+management.changeStatus;Modifier le statut;Status ändern;Change status;;pending_user_review
+management.nameOrLoginPhone;Nom ou téléphone de connexion…;Name oder Login-Telefon …;Name or login phone…;;pending_user_review
+management.refreshAccounts;Actualiser les comptes;Konten aktualisieren;Refresh accounts;;pending_user_review
+management.internalAccountOverview;Liste des comptes internes;Interne Kontenübersicht;Internal account overview;;pending_user_review
+management.employeeAndLoginPhone;Employé et téléphone de connexion;Mitarbeiter und Login-Telefon;Employee and login phone;;pending_user_review
+management.accountStatusAndSignInEligibility;Statut du compte et connexion possible;Kontostatus und Login möglich;Account status and sign-in eligibility;;pending_user_review
+management.confirmChange;Confirmer la modification;Änderung bestätigen;Confirm change;;pending_user_review
+management.noInternalAccountsYet;Aucun compte interne;Keine internen Konten vorhanden;No internal accounts yet;;pending_user_review
+management.statusChangeSavedReloadingAccountData;Changement de statut enregistré. Rechargement des comptes.;Statusänderung gespeichert. Die Kontendaten werden erneut geladen.;Status change saved. Reloading account data.;;pending_user_review
+management.atLeastOneAdministratorAbleToSignInMust115;Au moins un administrateur pouvant se connecter doit être conservé. Modification refusée.;Mindestens ein zugangsfähiger Administrator muss erhalten bleiben. Die Änderung wurde abgelehnt.;At least one administrator able to sign in must remain. The change was rejected.;;pending_user_review
+management.statusChangeRejectedAnInactiveOrArchivedEmployeeCannot;Changement de statut refusé. Un employé inactif ou archivé ne peut pas être activé.;Die Statusänderung wurde abgelehnt. Ein inaktiver oder archivierter Mitarbeiter kann nicht aktiviert werden.;Status change rejected. An inactive or archived employee cannot be activated.;;pending_user_review
+management.youCannotChangeThisStatus;Vous n’êtes pas autorisé à modifier ce statut.;Keine Berechtigung zur Statusänderung.;You cannot change this status.;;pending_user_review
+management.accountUnavailableRefreshTheAccountList;Compte indisponible. Actualisez la liste des comptes.;Konto nicht mehr verfügbar. Bitte die Kontenliste aktualisieren.;Account unavailable. Refresh the account list.;;pending_user_review
+management.statusChangeNotConfirmedRefreshTheAccountListBefore;Changement de statut non confirmé. Actualisez la liste des comptes avant de réessayer.;Statusänderung nicht sicher bestätigt. Bitte die Kontenliste aktualisieren, bevor du erneut änderst.;Status change not confirmed. Refresh the account list before retrying.;;pending_user_review
+management.accountsCouldNotBeLoaded;Impossible de charger les comptes.;Konten konnten nicht geladen werden.;Accounts could not be loaded.;;pending_user_review
+management.backToAccounts;← Retour aux comptes;← Zu den Konten;← Back to accounts;;pending_user_review
+management.createEmployeeAccount;Créer un compte employé;Mitarbeiterkonto anlegen;Create employee account;;pending_user_review
+management.accountCreated;Compte créé;Konto angelegt;Account created;;pending_user_review
+management.backToAccounts124;Retour aux comptes →;Zu den Konten →;Back to accounts →;;pending_user_review
+management.1SelectEmployee;1. Sélectionner un employé;1. Mitarbeiter auswählen;1. Select employee;;pending_user_review
+management.noActiveEmployeesWithoutAnAccountAvailable;Aucun employé actif sans compte disponible.;Keine aktiven Mitarbeiter ohne Konto vorhanden.;No active employees without an account available.;;pending_user_review
+management.pleaseSelect;Veuillez sélectionner;Bitte auswählen;Please select;;pending_user_review
+management.pleaseSelectAnEmployee;Veuillez sélectionner un employé.;Bitte einen Mitarbeiter auswählen.;Please select an employee.;;pending_user_review
+management.onlyActiveEmployeesWithoutAccountsTheirPhoneNumberIs;Uniquement les employés actifs sans compte. Le téléphone sera utilisé pour la connexion.;Nur aktive Mitarbeiter ohne Konto. Die Telefonnummer wird als Login übernommen.;Only active employees without accounts. Their phone number is used for sign-in.;;pending_user_review
+management.2AccessAndPermissions;2. Accès et autorisations;2. Zugang und Berechtigung;2. Access and permissions;;pending_user_review
+management.pleaseFollowThePasswordRules;Veuillez respecter les règles du mot de passe.;Bitte die Passwortregeln beachten.;Please follow the password rules.;;pending_user_review
+management.repeatPassword;Confirmer le mot de passe;Passwort wiederholen;Repeat password;;pending_user_review
+management.thePasswordsMustMatch;Les mots de passe doivent être identiques.;Die Passwörter müssen übereinstimmen.;The passwords must match.;;pending_user_review
+management.864Characters;8 à 64 caractères.;8–64 Zeichen.;8–64 characters.;;pending_user_review
+management.additionalPasswordRules;Autres règles du mot de passe;Weitere Passwortregeln;Additional password rules;;pending_user_review
+management.atMost72UTF8BytesThePasswordIs;72 octets UTF-8 maximum. Le mot de passe n’est ni raccourci ni débarrassé de ses espaces.;Maximal 72 UTF-8-Bytes. Das Passwort wird nicht gekürzt oder getrimmt.;At most 72 UTF-8 bytes. The password is not shortened or trimmed.;;pending_user_review
+management.passwordFieldsAreClearedAfterSubmissionEnterThemAgain;Les champs de mot de passe sont vidés après l’envoi. En cas d’erreur, saisissez-les de nouveau.;Nach dem Absenden werden die Passwortfelder geleert. Bei einem Fehler bitte erneut eingeben.;Password fields are cleared after submission. Enter them again if an error occurs.;;pending_user_review
+management.refreshEmployeeSelection;Actualiser la sélection des employés;Mitarbeiterauswahl aktualisieren;Refresh employee selection;;pending_user_review
+management.creatingAccount;Création du compte…;Konto wird angelegt …;Creating account…;;pending_user_review
+management.createAccount140;Créer le compte;Konto anlegen;Create account;;pending_user_review
+management.employeesCouldNotBeLoadedPleaseTryAgain;Impossible de charger les employés. Veuillez réessayer.;Mitarbeiter konnten nicht geladen werden. Bitte erneut versuchen.;Employees could not be loaded. Please try again.;;pending_user_review
+management.unexpectedServerResponseCheckTheAccountListBeforeTrying;Réponse inattendue du serveur. Consultez la liste des comptes avant de recréer un compte.;Die Serverantwort ist unerwartet. Bitte die Kontenliste prüfen, bevor du erneut anlegst.;Unexpected server response. Check the account list before trying again.;;pending_user_review
+management.theEmployeeOrPhoneNumberAlreadyHasAnAccount;Cet employé ou ce téléphone possède déjà un compte. Actualisez la sélection.;Mitarbeiter oder Telefonnummer hat bereits ein Konto. Bitte die Auswahl aktualisieren.;The employee or phone number already has an account. Refresh the selection.;;pending_user_review
+management.accessDeniedOrEmployeeIsNoLongerActive;Accès refusé ou employé devenu inactif.;Keine Berechtigung oder der Mitarbeiter ist nicht mehr aktiv.;Access denied or employee is no longer active.;;pending_user_review
+management.employeeUnavailableRefreshTheSelection;Employé indisponible. Actualisez la sélection.;Mitarbeiter nicht mehr verfügbar. Bitte die Auswahl aktualisieren.;Employee unavailable. Refresh the selection.;;pending_user_review
+management.inputRejectedCheckItAndEnterThePasswordAgain;Données refusées. Vérifiez-les et saisissez de nouveau le mot de passe.;Die Angaben wurden abgelehnt. Bitte prüfen und das Passwort erneut eingeben.;Input rejected. Check it and enter the password again.;;pending_user_review
+management.accountCreationNotConfirmedCheckTheAccountListBefore;Création du compte non confirmée. Consultez la liste des comptes avant de réessayer.;Konto konnte nicht sicher bestätigt werden. Bitte die Kontenliste prüfen, bevor du erneut anlegst.;Account creation not confirmed. Check the account list before trying again.;;pending_user_review
+management.customerOverview;Vue des clients;Übersicht der Kunden;Customer overview;;pending_user_review
+management.searchCustomers;Rechercher un client;Kunden suchen;Search customers;;pending_user_review
+management.youCannotViewCustomers;Vous n’avez pas accès à la liste des clients.;Keine Berechtigung zum Anzeigen der Kunden.;You cannot view customers.;;pending_user_review
+management.loadingCustomers;Chargement des clients…;Kunden werden geladen …;Loading customers…;;pending_user_review
+management.noCustomersFound;Aucun client trouvé.;Es wurden keine Kunden gefunden.;No customers found.;;pending_user_review
+management.customerDirectory;Liste des clients;Kundenübersicht;Customer directory;;pending_user_review
+management.searchCustomers154;Rechercher un client…;Kunden suchen …;Search customers…;;pending_user_review
+management.refreshCustomers;Actualiser les clients;Kunden aktualisieren;Refresh customers;;pending_user_review
+management.customerListPages;Pages de la liste des clients;Seiten der Kundenliste;Customer list pages;;pending_user_review
+management.noMatchingCustomers;Aucun client correspondant;Keine passenden Kunden;No matching customers;;pending_user_review
+management.noCustomersYet;Aucun client;Keine Kunden vorhanden;No customers yet;;pending_user_review
+management.customersCouldNotBeLoaded;Impossible de charger les clients.;Kunden konnten nicht geladen werden.;Customers could not be loaded.;;pending_user_review
+management.loadingProfile;Chargement du profil…;Profil wird geladen …;Loading profile…;;pending_user_review
+management.reload;Recharger;Erneut laden;Reload;;pending_user_review
+management.newLocalNumber;Nouveau numéro local;Neue lokale Nummer;New local number;;pending_user_review
+management.requestChange;Demander la modification;Änderung beantragen;Request change;;pending_user_review
+management.anAuthorizedEmployeeMustApproveTheChangeSignIn;Un employé autorisé doit valider la modification. Une nouvelle connexion avec le nouveau numéro sera ensuite nécessaire.;Freigabe durch einen berechtigten Mitarbeiter erforderlich. Danach ist eine Anmeldung mit der neuen Nummer notwendig.;An authorized employee must approve the change. Sign in again using the new number afterwards.;;pending_user_review
+management.phoneChanges;Changements de téléphone;Telefonänderungen;Phone changes;;pending_user_review
+management.loadingChangeRequests;Chargement des demandes…;Änderungsanträge werden geladen …;Loading change requests…;;pending_user_review
+management.previousNumber;Ancien numéro;Bisherige Nr.;Previous number;;pending_user_review
+management.newNumber;Nouveau numéro;Neue Nummer;New number;;pending_user_review
+management.noPhoneChangesYet;Aucun changement de téléphone.;Keine Telefonänderungen vorhanden.;No phone changes yet.;;pending_user_review
+management.reloadRequests;Recharger les demandes;Anträge neu laden;Reload requests;;pending_user_review
+management.archiveCustomer;Archiver le client;Kunde archivieren;Archive customer;;pending_user_review
+management.inspectSavedState;Vérifier l’état enregistré;Gespeicherten Stand prüfen;Inspect saved state;;pending_user_review
+management.phoneChangeRequests;Demandes de changement de téléphone;Telefonänderungsanträge;Phone change requests;;pending_user_review
+management.phoneChangePages;Pages des changements de téléphone;Seiten der Telefonänderungen;Phone change pages;;pending_user_review
+management.backToMyOrders;Retour à mes commandes;Zu meinen Aufträgen;Back to my orders;;pending_user_review
+management.backToCustomers;Retour aux clients;Zu den Kunden;Back to customers;;pending_user_review
+management.customerProfile;Profil client · #;Kundenprofil · #;Customer profile · #;;pending_user_review
+management.pleaseCheckTheProfileFields;Veuillez vérifier les champs du profil.;Profilfelder prüfen.;Please check the profile fields.;;pending_user_review
+management.saveProfileChangesHistoricalInvoiceDataIsPreserved;Enregistrer le profil ? Les anciennes factures restent inchangées.;Profiländerungen speichern? Historische Rechnungsdaten bleiben erhalten.;Save profile changes? Historical invoice data is preserved.;;pending_user_review
+management.enterALocalPhoneNumberOfNineDigitsStarting;Saisissez un numéro local de neuf chiffres commençant par 7.;Lokale Telefonnummer mit neun Ziffern beginnend mit7 eingeben.;Enter a local phone number of nine digits starting with 7.;;pending_user_review
+management.approveThePhoneChangeAndEndOldCustomerSessions;Valider le changement de téléphone et terminer les anciennes sessions du client ?;Telefonänderung freigeben und alte Kundensitzungen beenden?;Approve the phone change and end old customer sessions?;;pending_user_review
+management.rejectThePhoneChange;Refuser le changement de téléphone ?;Telefonänderung ablehnen?;Reject the phone change?;;pending_user_review
+management.archiveTheCustomerAndTheirAccountExistingBusinessRestrictions;Archiver le client et son compte ? Les restrictions métier existantes seront vérifiées.;Kunde und sein Konto archivieren? Bestehende fachliche Sperren werden geprüft.;Archive the customer and their account? Existing business restrictions will be checked.;;pending_user_review
+management.discardUnsavedProfileChanges;Abandonner les modifications du profil non enregistrées ?;Nicht gespeicherte Profiländerungen verwerfen?;Discard unsaved profile changes?;;pending_user_review
+management.manageAccountPermissions;Gérer les autorisations du compte;Kontoberechtigungen verwalten;Manage account permissions;;pending_user_review
+management.loadingAccount;Chargement du compte…;Konto wird geladen …;Loading account…;;pending_user_review
+management.refresh;Actualiser;Neu laden;Refresh;;pending_user_review
+management.accountOverview;Vue du compte;Kontoübersicht;Account overview;;pending_user_review
+management.approveCustomerPhoneNumbers;Valider les numéros de téléphone des clients;Kundentelefonnummern freigeben;Approve customer phone numbers;;pending_user_review
+management.allowsApprovalOrRejectionOfCustomerPhoneChangeRequests;Permet de valider ou refuser les demandes de changement de téléphone d’un client.;Darf Anträge auf Änderung einer Kundentelefonnummer freigeben oder ablehnen.;Allows approval or rejection of customer phone change requests.;;pending_user_review
+management.administratorsCanAlreadyApprovePhoneChangesThroughTheirRole;Les administrateurs peuvent déjà valider les changements de téléphone grâce à leur rôle. L’indicateur concerne uniquement l’autorisation supplémentaire.;Administratoren dürfen Kundentelefonänderungen bereits aufgrund ihrer Rolle freigeben. Die Anzeige beschreibt ausschließlich die zusätzliche Berechtigung.;Administrators can already approve phone changes through their role. The indicator only shows the additional permission.;;pending_user_review
+management.openAccountArchive;Ouvrir les archives des comptes →;Kontenarchiv öffnen →;Open account archive →;;pending_user_review
+management.youCannotArchiveYourOwnAccount;Vous ne pouvez pas archiver votre propre compte.;Das eigene Konto kann nicht archiviert werden.;You cannot archive your own account.;;pending_user_review
+management.anArchivedAccountLosesAccessAndItsSessionsEnd;Un compte archivé perd l’accès et ses sessions sont terminées. L’employé n’est pas archivé.;"Ein archiviertes Konto verliert den Zugang; bestehende Sitzungen werden beendet. Der Mitarbeiter wird dadurch nicht archiviert.";An archived account loses access and its sessions end. The employee is not archived.;;pending_user_review
+management.archiveAccount;Archiver le compte;Konto archivieren;Archive account;;pending_user_review
+management.notGranted;Non accordée;Nicht erteilt;Not granted;;pending_user_review
+management.revokePermission;Retirer l’autorisation;Berechtigung entziehen;Revoke permission;;pending_user_review
+management.grantPermission;Accorder l’autorisation;Berechtigung erteilen;Grant permission;;pending_user_review
+management.employeeManagement;Gestion des employés;Mitarbeiterverwaltung;Employee management;;pending_user_review
+management.accountManagement;Gestion des comptes;Kontenverwaltung;Account management;;pending_user_review
+management.customerManagement;Gestion des clients;Kundenverwaltung;Customer management;;pending_user_review
+management.employee;Employé;Mitarbeiter;Employee;;pending_user_review
+management.customers;Clients;Kunden;Customers;;pending_user_review
+management.accounts;Comptes;Konten;Accounts;;pending_user_review
+management.accountID;Identifiant du compte;Konto-ID;Account ID;;pending_user_review
+management.employeeID;Identifiant de l’employé;Mitarbeiter-ID;Employee ID;;pending_user_review
+management.loginPhone;Téléphone de connexion;Login-Telefon;Login phone;;pending_user_review
+management.role;Rôle;Rolle;Role;;pending_user_review
+management.access;Accès;Zugang;Access;;pending_user_review
+management.actions;Actions;Aktionen;Actions;;pending_user_review
+management.action;Action;Aktion;Action;;pending_user_review
+management.permissions;Autorisations;Rechte;Permissions;;pending_user_review
+management.archived;Archivé;Archiviert;Archived;;pending_user_review
+management.active;Actif;Aktiv;Active;;pending_user_review
+management.inactive;Inactif;Inaktiv;Inactive;;pending_user_review
+management.pending;En attente;Ausstehend;Pending;;pending_user_review
+management.blocked;Bloqué;Gesperrt;Blocked;;pending_user_review
+management.disabled;Désactivé;Deaktiviert;Disabled;;pending_user_review
+management.firstName219;Prénom;Vorname;First name;;pending_user_review
+management.lastName220;Nom;Nachname;Last name;;pending_user_review
+management.phoneNumber221;Téléphone;Telefonnummer;Phone number;;pending_user_review
+management.email;E-mail;E-Mail;Email;;pending_user_review
+management.address;Adresse;Adresse;Address;;pending_user_review
+management.contact;Coordonnées;Kontakt;Contact;;pending_user_review
+management.contactDetails;Coordonnées;Kontaktdaten;Contact details;;pending_user_review
+management.occupation;Profession;Beruf;Occupation;;pending_user_review
+management.status;Statut;Status;Status;;pending_user_review
+management.employment;Emploi :;Beschäft.:;Employment:;;pending_user_review
+management.signInAllowed;Connexion possible :;Login möglich:;Sign-in allowed:;;pending_user_review
+management.yes;Oui;Ja;Yes;;pending_user_review
+management.no;Non;Nein;No;;pending_user_review
+management.cancel;Annuler;Abbrechen;Cancel;;pending_user_review
+management.save;Enregistrer;Speichern;Save;;pending_user_review
+management.next;Suivant;Weiter;Next;;pending_user_review
+management.customerDetails;Coordonnées du client;Kundendaten;Customer details;;pending_user_review
+management.current236;Actuel;Aktuell;Current;;pending_user_review
+management.requested;Demandé le;Beantragt;Requested;;pending_user_review
+management.approve;Valider;Freigeben;Approve;;pending_user_review
+management.reject;Refuser;Ablehnen;Reject;;pending_user_review
+management.approved;Validée;Freigegeben;Approved;;pending_user_review
+management.rejected;Refusée;Abgelehnt;Rejected;;pending_user_review
+management.granted;Accordée;Erteilt;Granted;;pending_user_review
+management.customerArchive;Archives des clients;Kundenarchiv;Customer archive;;pending_user_review
+management.customerProfile244;Profil client;Kundenprofil;Customer profile;;pending_user_review
+management.pagePageOfTotal;Page {page} sur {total};Seite {page} von {total};Page {page} of {total};;pending_user_review
+management.countOfTotalEmployees;{count} employés sur {total};{count} von {total} Mitarbeitern;{count} of {total} employees;;pending_user_review
+management.countOfTotalAccounts;{count} comptes sur {total};{count} von {total} Konten;{count} of {total} accounts;;pending_user_review
+management.countOfTotalCustomers;{count} clients sur {total};{count} von {total} Kunden;{count} of {total} customers;;pending_user_review
+management.countEmployeesAvailable;{count} employés disponibles;{count} Mitarbeiter verfügbar;{count} employees available;;pending_user_review
+management.employeeIDId;Identifiant de l’employé : {id};Mitarbeiter-ID: {id};Employee ID: {id};;pending_user_review
+management.accountId;Compte nº {id};Konto #{id};Account #{id};;pending_user_review
+management.nameWasSavedSuccessfully;{name} a été enregistré.;{name} wurde erfolgreich gespeichert.;{name} was saved successfully.;;pending_user_review
+management.nameWasUpdated;{name} a été mis à jour.;{name} wurde aktualisiert.;{name} was updated.;;pending_user_review
+management.nameNoLongerAppearsInTheCurrentEmployeeList;{name} ne figure plus dans la liste courante des employés.;{name} erscheint nicht mehr in der normalen Mitarbeiterübersicht.;{name} no longer appears in the current employee list.;;pending_user_review
+management.setNameToStatus;Définir {name} comme « {status} » ?;{name} auf „{status}“ setzen?;Set {name} to “{status}”?;;pending_user_review
+management.archiveNameIDIdLinkedAccessWillBeBlocked;Archiver {name} (ID {id}) ? L’accès lié sera bloqué. Les anciennes commandes et factures restent conservées.;{name} (ID {id}) wirklich archivieren? Ein verknüpfter Zugang wird gesperrt. Historische Aufträge und Rechnungen bleiben erhalten.;Archive {name} (ID {id})? Linked access will be blocked. Historical orders and invoices are preserved.;;pending_user_review
+management.requestAPhoneChangeToPhone;Demander le changement de téléphone vers {phone} ?;Telefonänderung auf {phone} beantragen?;Request a phone change to {phone}?;;pending_user_review
+management.grantPhoneApprovalPermissionToAccountId;Accorder au compte {id} l’autorisation de valider les changements de téléphone ?;Telefonfreigabe-Berechtigung für Konto {id} erteilen?;Grant phone-approval permission to account {id}?;;pending_user_review
+management.revokePhoneApprovalPermissionFromAccountId;Retirer au compte {id} l’autorisation de valider les changements de téléphone ?;Telefonfreigabe-Berechtigung für Konto {id} entziehen?;Revoke phone-approval permission from account {id}?;;pending_user_review
+management.archiveAccountIdAndEndItsSessionsTheEmployee;Archiver le compte {id} et terminer ses sessions ? L’employé ne sera pas archivé.;Konto {id} archivieren und seine Sitzungen beenden? Der Mitarbeiter wird dadurch nicht archiviert.;Archive account {id} and end its sessions? The employee will not be archived.;;pending_user_review
+management.editName;Modifier {name};{name} bearbeiten;Edit {name};;pending_user_review
+management.changeStatusOfAccountId;Modifier le statut du compte {id};Kontostatus für Konto {id} ändern;Change status of account {id};;pending_user_review
+management.managePermissionsOfAccountId;Gérer les autorisations du compte {id};Rechte für Konto {id} verwalten;Manage permissions of account {id};;pending_user_review
+management.editCustomerProfileForName;Modifier le profil client de {name};Kundenprofil von {name} bearbeiten;Edit customer profile for {name};;pending_user_review
+management.operationConfirmedCurrentStateLoaded;"Opération confirmée ; état actuel chargé.";"Vorgang bestätigt; aktueller Stand geladen.";"Operation confirmed; current state loaded.";;pending_user_review
+management.changeRejectedInspectTheCurrentState;"Modification refusée ; vérifiez l’état actuel.";"Änderung abgelehnt; aktuellen Stand prüfen.";"Change rejected; inspect the current state.";;pending_user_review
+management.changeNotConfirmedOnlyInspectTheSavedStateAgain;Modification non confirmée. Vérifiez uniquement l’état enregistré.;Änderung nicht eindeutig bestätigt. Nur den gespeicherten Stand erneut prüfen.;Change not confirmed. Only inspect the saved state again.;;pending_user_review
+management.checkingCurrentState;Vérification de l’état actuel…;Aktueller Stand wird geprüft …;Checking current state…;;pending_user_review
+management.changeRejectedInspectTheCurrentState269;Modification refusée. Vérifiez l’état actuel.;Änderung abgelehnt. Aktuellen Stand prüfen.;Change rejected. Inspect the current state.;;pending_user_review
+management.savingIsUncertainInspectTheSavedStateDoNot;Enregistrement incertain. Vérifiez l’état enregistré sans relancer l’écriture.;"Speicherung unklar. Gespeicherten Stand prüfen; nicht erneut schreiben.";"Saving is uncertain. Inspect the saved state; do not write again.";;pending_user_review
+management.currentStateUnavailableInspectAgainNoAutomaticWriteRetry;"État actuel indisponible. Vérifiez de nouveau ; aucune nouvelle écriture automatique.";"Aktueller Stand fehlt. Erneut prüfen; keine automatische Schreibwiederholung.";"Current state unavailable. Inspect again; no automatic write retry.";;pending_user_review
+management.theOperationMayHaveBeenSavedLeaveAndInspect;L’opération peut avoir été enregistrée. Quitter la page et vérifier l’état plus tard ?;Der Vorgang kann gespeichert sein. Seite verlassen und den gespeicherten Stand später prüfen?;The operation may have been saved. Leave and inspect the saved state later?;;pending_user_review
+management.priceInF;Prix en f;Preis in f;Price in f;;pending_user_review
+management.edit;Modifier;Bearbeiten;Edit;;pending_user_review
+management.loginPhoneNumber;Téléphone de connexion;Login-Telefonnummer;Login phone number;;pending_user_review
+management.savingEmployee;Enregistrement de l’employé…;Mitarbeiter wird gespeichert …;Saving employee…;;pending_user_review
+management.employeePages;Pages des employés;Mitarbeiterseiten;Employee pages;;pending_user_review
+management.accountPages;Pages des comptes;Kontenseiten;Account pages;;pending_user_review
+management.employeeSelection;Sélection des employés;Mitarbeiterauswahl;Employee selection;;pending_user_review
+intake.serviceCatalogueWithUnitPrices;Catalogue des prestations et prix par unité;Leistungskatalog mit Preisen je Einheit;Service catalogue with unit prices;;pending_user_review
+intake.createService;Ajouter une prestation;Leistung anlegen;Create service;;pending_user_review
+intake.onlyTheIllustrationWillChange;Seule l’illustration sera modifiée.;Nur die Illustration wird geändert.;Only the illustration will change.;;pending_user_review
+intake.selectImage;Choisir une image;Bild auswählen;Select image;;pending_user_review
+intake.inspectSavedIllustration;Vérifier l’image enregistrée;Gespeicherte Zuordnung prüfen;Inspect saved illustration;;pending_user_review
+intake.youCannotViewServices;Vous n’avez pas accès aux prestations.;Keine Berechtigung zum Anzeigen der Leistungen.;You cannot view services.;;pending_user_review
+intake.loadingServices;Chargement des prestations…;Leistungen werden geladen …;Loading services…;;pending_user_review
+intake.noServicesYet;Aucune prestation;Keine Leistungen vorhanden;No services yet;;pending_user_review
+intake.noServicesAreRecordedInTheCatalogueYet;Aucune prestation n’est encore enregistrée au catalogue.;Es sind noch keine Leistungen im Katalog hinterlegt.;No services are recorded in the catalogue yet.;;pending_user_review
+intake.servicesAndPricesPerUnit;Prestations et prix par unité;Leistungen und Preise je Einheit;Services and prices per unit;;pending_user_review
+intake.assignImage;Associer une image;Bild zuordnen;Assign image;;pending_user_review
+intake.piece;Pièce;Stück;Piece;;pending_user_review
+intake.theConfirmationCouldNotBeMatchedReloadTheList;La confirmation ne correspond pas à la demande. Rechargez la liste et vérifiez l’image enregistrée.;Die Bestätigung konnte nicht zugeordnet werden. Bitte die Liste neu laden und das gespeicherte Bild prüfen.;The confirmation could not be matched. Reload the list and inspect the saved image.;;pending_user_review
+intake.illustrationSavedReloadingTheList;Image enregistrée. Rechargement de la liste.;Bildzuordnung gespeichert. Die Liste wird neu geladen.;Illustration saved. Reloading the list.;;pending_user_review
+intake.savingNotConfirmedReloadTheListAndInspectThe;"Enregistrement non confirmé. Rechargez la liste et vérifiez l’image ; ne relancez pas automatiquement l’enregistrement.";"Speicherung nicht bestätigt. Bitte die Liste neu laden und die Zuordnung prüfen; nicht automatisch erneut speichern.";"Saving not confirmed. Reload the list and inspect the illustration; do not save again automatically.";;pending_user_review
+intake.illustrationCouldNotBeSavedCheckPermissionsAndWhether;Impossible d’enregistrer l’image. Vérifiez vos droits et l’actualité de la prestation.;Bildzuordnung konnte nicht gespeichert werden. Berechtigung oder Aktualität der Leistung prüfen.;Illustration could not be saved. Check permissions and whether the service is current.;;pending_user_review
+intake.closeImageSelectionAndReloadTheSavedIllustration;Fermer la sélection d’image et recharger l’image enregistrée ?;Bildauswahl schließen und gespeicherte Zuordnung neu laden?;Close image selection and reload the saved illustration?;;pending_user_review
+intake.savingRemainsUncertainAndMayHaveTakenEffectLeave;L’enregistrement est encore incertain et peut avoir pris effet. Quitter et vérifier l’image enregistrée plus tard ?;Die Speicherung ist noch nicht geklärt und kann trotzdem wirksam werden. Seite verlassen und die gespeicherte Zuordnung später prüfen?;Saving remains uncertain and may have taken effect. Leave and inspect the saved illustration later?;;pending_user_review
+intake.discardUnsavedImageSelection;Abandonner la sélection d’image non enregistrée ?;Ungespeicherte Bildauswahl verwerfen?;Discard unsaved image selection?;;pending_user_review
+intake.servicesCouldNotBeLoaded;Impossible de charger les prestations.;Leistungen konnten nicht geladen werden.;Services could not be loaded.;;pending_user_review
+intake.backToServiceCatalogue;← Retour au catalogue;← Zum Leistungskatalog;← Back to service catalogue;;pending_user_review
+intake.setTheNamePriceAndPresentation;Définir le nom, le prix et la présentation.;Name, Preis und Darstellung festlegen.;Set the name, price and presentation.;;pending_user_review
+intake.onlyAnAdministratorCanManageServices;Seul un administrateur peut gérer les prestations.;Nur ADMIN darf Leistungen verwalten.;Only an administrator can manage services.;;pending_user_review
+intake.enterService;Saisir une prestation;Leistung erfassen;Enter service;;pending_user_review
+intake.priceInF;Prix en f;Preis in f;Price in f;;pending_user_review
+intake.existingInvoiceLinesRetainTheirSavedPrices;Les lignes des factures existantes conservent leurs prix enregistrés.;Bestehende Rechnungspositionen behalten ihre gespeicherten Preise.;Existing invoice lines retain their saved prices.;;pending_user_review
+intake.archiveService;Archiver la prestation;Leistung archivieren;Archive service;;pending_user_review
+intake.ifCreationIsUncertainCheckTheCatalogueFirstDo;"Si la création est incertaine, consultez d’abord le catalogue ; ne créez pas une deuxième fois.";"Bei unklarer Neuanlage zuerst den Katalog prüfen; keine zweite Anlage absenden.";"If creation is uncertain, check the catalogue first; do not create a second time.";;pending_user_review
+intake.editService;Modifier la prestation;Leistung bearbeiten;Edit service;;pending_user_review
+intake.checkNameDescriptionPriceUnitAndIllustration;Vérifiez le nom, la description, le prix, l’unité et l’illustration.;Name, Beschreibung, Preis, Einheit und Illustration prüfen.;Check name, description, price, unit and illustration.;;pending_user_review
+intake.discardUnsavedServiceChanges;Abandonner les modifications de prestation non enregistrées ?;Ungespeicherte Leistungsänderungen verwerfen?;Discard unsaved service changes?;;pending_user_review
+intake.enterCustomerAndServices;Saisir le client et les prestations;Kunde und Leistungen erfassen;Enter customer and services;;pending_user_review
+intake.youCannotAcceptOrders;Vous n’êtes pas autorisé à saisir une commande.;Keine Berechtigung zur Auftragsannahme.;You cannot accept orders.;;pending_user_review
+intake.yourAccountMustBeLinkedToAnActiveEmployee;Pour saisir une commande, votre compte doit être lié à un employé actif.;Für die Auftragsannahme muss dein Konto einem aktiven Mitarbeiter zugeordnet sein.;Your account must be linked to an active employee to accept orders.;;pending_user_review
+intake.acceptedBy;Pris en charge par;Aufgenommen von;Accepted by;;pending_user_review
+intake.orderAcceptedSuccessfully;Commande enregistrée;Auftrag erfolgreich angenommen;Order accepted successfully;;pending_user_review
+intake.orderAndInvoiceAreSaved;La commande et la facture sont enregistrées.;Auftrag und Rechnung sind gespeichert.;Order and invoice are saved.;;pending_user_review
+intake.priority;Priorité;Priorität;Priority;;pending_user_review
+intake.savedPayment;Paiement enregistré;Gespeicherte Zahlung;Saved payment;;pending_user_review
+intake.savedAmountsOrUnitsDifferFromThePreviewConfirmed;Les montants ou unités enregistrés diffèrent de l’aperçu. Les données confirmées du serveur figurent ci-dessus.;Die gespeicherten Beträge oder Einheiten weichen von der Vorschau ab. Oben stehen die bestätigten Serverdaten.;Saved amounts or units differ from the preview. Confirmed server data is shown above.;;pending_user_review
+intake.viewInvoice;Afficher la facture;Rechnung anzeigen;View invoice;;pending_user_review
+intake.acceptAnotherOrder;Saisir une nouvelle commande;Neuen Auftrag aufnehmen;Accept another order;;pending_user_review
+intake.reviewDetails;Vérifier les informations;Angaben prüfen;Review details;;pending_user_review
+intake.estimatedDate;Date prévue;Voraussichtlicher Termin;Estimated date;;pending_user_review
+intake.servicesAndPricePreview;Prestations et aperçu des prix;Leistungen und Preisvorschau;Services and price preview;;pending_user_review
+intake.pricePreviewPerLine;Aperçu du prix par ligne;Preisvorschau je Position;Price preview per line;;pending_user_review
+intake.paymentPlanned;Paiement prévu;Als Zahlung vorgemerkt;Payment planned;;pending_user_review
+intake.remainingAmount;Montant restant;Verbleibender Betrag;Remaining amount;;pending_user_review
+intake.nonBindingPreviewBasedOnTheLoadedCatalogueThe;Aperçu indicatif basé sur le catalogue chargé. Le serveur fixe les prix, montants et date lors de l’enregistrement.;Unverbindliche Vorschau anhand des geladenen Katalogs. Beim späteren Speichern legt der Server Preise, Beträge und Termin fest.;Non-binding preview based on the loaded catalogue. The server sets prices, amounts and date when saving.;;pending_user_review
+intake.inspectTheSameRequestAgain;Revérifier la même demande;Dieselbe Anfrage erneut prüfen;Inspect the same request again;;pending_user_review
+intake.contentAndSubmissionKeyRemainUnchangedAfterReloadOr;"Le contenu et la clé de transmission restent identiques. Après rechargement ou déconnexion, la reprise n’est pas garantie ; vérifiez alors les commandes enregistrées.";"Inhalt und Übermittlungsschlüssel bleiben unverändert. Nach Neuladen oder Abmelden ist die Wiederaufnahme nicht garantiert; dann gespeicherte Aufträge prüfen.";"Content and submission key remain unchanged. After reload or sign-out, recovery is not guaranteed; inspect saved orders then.";;pending_user_review
+intake.backToEditing;Retour à la saisie;Zurück zur Bearbeitung;Back to editing;;pending_user_review
+intake.pleaseReviewDetails;Veuillez vérifier les informations;Bitte Angaben prüfen;Please review details;;pending_user_review
+intake.1Customer;1. Client;1. Kunde;1. Customer;;pending_user_review
+intake.newCustomer;Nouveau client;Neuer Kunde;New customer;;pending_user_review
+intake.existingCustomer;Client existant;Bestehender Kunde;Existing customer;;pending_user_review
+intake.phone;Téléphone *;Telefon *;Phone *;;pending_user_review
+intake.firstName2255CharactersRequired;Prénom : 2 à 255 caractères requis.;Vorname: 2–255 Zeichen erforderlich.;First name: 2–255 characters required.;;pending_user_review
+intake.lastName2255CharactersRequired;Nom : 2 à 255 caractères requis.;Nachname: 2–255 Zeichen erforderlich.;Last name: 2–255 characters required.;;pending_user_review
+intake.phoneNineDigitsStartingWith7Without221;Téléphone : neuf chiffres commençant par 7, sans +221.;Telefon: neun Ziffern, beginnend mit 7, ohne +221 eingeben.;Phone: nine digits starting with 7, without +221.;;pending_user_review
+intake.pleaseEnterAValidEmailAddress;Veuillez saisir une adresse e-mail valide.;Bitte eine gültige E-Mail-Adresse eingeben.;Please enter a valid email address.;;pending_user_review
+intake.addressMustNotExceed255Characters;L’adresse ne doit pas dépasser 255 caractères.;Adresse darf höchstens 255 Zeichen enthalten.;Address must not exceed 255 characters.;;pending_user_review
+intake.searchCustomerByNameOrPhone;Rechercher un client par nom ou téléphone;Kunde nach Name oder Telefon suchen;Search customer by name or phone;;pending_user_review
+intake.enterAtLeastTwoCharacters;Saisissez au moins deux caractères.;Mindestens zwei Zeichen eingeben.;Enter at least two characters.;;pending_user_review
+intake.searchingCustomers;Recherche de clients…;Kunden werden gesucht …;Searching customers…;;pending_user_review
+intake.retryCustomerSearch;Relancer la recherche de clients;Kundensuche erneut versuchen;Retry customer search;;pending_user_review
+intake.noMatchingCustomersFound;Aucun client correspondant trouvé.;Keine passenden Kunden gefunden.;No matching customers found.;;pending_user_review
+intake.2Services;2. Prestations;2. Leistungen;2. Services;;pending_user_review
+intake.recognizeTheServiceByItsImageAndAddIt;Reconnaissez la prestation grâce à l’image et ajoutez-la.;Leistung am Bild erkennen und hinzufügen.;Recognize the service by its image and add it.;;pending_user_review
+intake.refreshServices;Actualiser les prestations;Leistungen aktualisieren;Refresh services;;pending_user_review
+intake.reloadServices;Recharger les prestations;Leistungen erneut laden;Reload services;;pending_user_review
+intake.noServicesAvailableAtLeastOneCatalogueServiceIs;Aucune prestation disponible. Il faut au moins une prestation du catalogue pour accepter une commande.;Keine Leistungen vorhanden. Für die Annahme wird mindestens eine Katalogleistung benötigt.;No services available. At least one catalogue service is required to accept an order.;;pending_user_review
+intake.searchServices;Rechercher une prestation;Leistungen suchen;Search services;;pending_user_review
+intake.noMatchingServicesFound;Aucune prestation correspondante.;Keine passenden Leistungen gefunden.;No matching services found.;;pending_user_review
+intake.selectedLines;Lignes sélectionnées;Ausgewählte Positionen;Selected lines;;pending_user_review
+intake.noServiceSelectedYet;Aucune prestation sélectionnée.;Noch keine Leistung ausgewählt.;No service selected yet.;;pending_user_review
+intake.positiveQuantityWholePiecesKgWithAtMostThree;Quantité positive : pièces entières, kg avec trois décimales maximum.;Positive Menge: Stück ganzzahlig, kg höchstens drei Nachkommastellen.;Positive quantity: whole pieces, kg with at most three decimal places.;;pending_user_review
+intake.3Completion;3. Finalisation;3. Abschluss;3. Completion;;pending_user_review
+intake.orderTitle;Titre de la commande *;Auftragstitel *;Order title *;;pending_user_review
+intake.descriptionMustNotExceed2000Characters;La description ne doit pas dépasser 2 000 caractères.;Beschreibung darf höchstens 2.000 Zeichen enthalten.;Description must not exceed 2,000 characters.;;pending_user_review
+intake.pleaseEnterAnOrderTitle;Veuillez saisir un titre de commande.;Bitte einen Auftragstitel eingeben.;Please enter an order title.;;pending_user_review
+intake.priorityAndPayment;Priorité et paiement;Priorität und Zahlung;Priority and payment;;pending_user_review
+intake.nORMALThreeWorkingDaysMonSat;NORMAL – trois jours ouvrables (lun.–sam.);NORMAL – drei Werktage (Mo–Sa);NORMAL – three working days (Mon–Sat);;pending_user_review
+intake.eXPRESSToday50Surcharge;EXPRESS – aujourd’hui, supplément de 50 %;EXPRESS – heute, 50 % Aufschlag;EXPRESS – today, 50% surcharge;;pending_user_review
+intake.alreadyPaidInFull;Déjà payé intégralement;Bereits vollständig bezahlt;Already paid in full;;pending_user_review
+intake.paymentSelectionIsPartOfTheDraftNoPayment;Le choix de paiement fait partie du brouillon. Aucun paiement n’est encore enregistré. Les paiements partiels ne sont pas proposés ici.;Die Zahlungswahl ist Teil des Entwurfs. Es wird noch keine Zahlung erfasst. Teilzahlungen sind hier nicht vorgesehen.;Payment selection is part of the draft. No payment is recorded yet. Partial payments are not offered here.;;pending_user_review
+intake.provisionalPricePreview;Aperçu provisoire des prix;Vorläufige Preisvorschau;Provisional price preview;;pending_user_review
+intake.servicesMustBeLoadedForAPreview;Les prestations doivent être chargées pour afficher un aperçu.;Für eine Vorschau müssen die Leistungen geladen sein.;Services must be loaded for a preview.;;pending_user_review
+intake.previewBasedOnTheLoadedCatalogueSavedServerAmounts;Aperçu basé sur le catalogue chargé. Les montants enregistrés par le serveur feront foi.;Vorschau anhand des geladenen Katalogs. Die gespeicherten Serverbeträge sind später maßgeblich.;Preview based on the loaded catalogue. Saved server amounts will be authoritative.;;pending_user_review
+intake.reviewOrder;Vérifier la commande →;Auftrag prüfen →;Review order →;;pending_user_review
+intake.yourInputIsADraftAndIsNotSaved;Vos saisies sont un brouillon et ne sont pas encore enregistrées.;Deine Eingaben sind ein Entwurf und werden noch nicht gespeichert.;Your input is a draft and is not saved yet.;;pending_user_review
+intake.servicesInTheReviewView;Prestations de la vue de vérification;Leistungen der Prüfansicht;Services in the review view;;pending_user_review
+intake.searchServicesLabel92;Rechercher une prestation…;Leistungen suchen …;Search services…;;pending_user_review
+intake.intakeSaved;Commande enregistrée.;Aufnahme gespeichert.;Intake saved.;;pending_user_review
+intake.savingIntake;Enregistrement de la commande…;Aufnahme wird gespeichert …;Saving intake…;;pending_user_review
+intake.draftNotSavedYet;Brouillon – pas encore enregistré.;Entwurf – noch nicht gespeichert.;Draft – not saved yet.;;pending_user_review
+intake.submittingIntakePleaseWait;Envoi de la commande. Veuillez patienter.;Aufnahme wird übermittelt. Bitte warten.;Submitting intake. Please wait.;;pending_user_review
+intake.savingStateIsUncertain;État d’enregistrement incertain.;Speicherzustand ungeklärt.;Saving state is uncertain.;;pending_user_review
+intake.reviewNoSuccessfulSaveConfirmedYet;Vérification – aucun enregistrement réussi encore confirmé.;Prüfansicht – noch keine erfolgreiche Speicherung bestätigt.;Review – no successful save confirmed yet.;;pending_user_review
+intake.noAdditionalDescription;Aucune description supplémentaire;Keine zusätzliche Beschreibung;No additional description;;pending_user_review
+intake.eXPRESS50Surcharge;EXPRESS · supplément de 50 %;EXPRESS · 50 % Aufschlag;EXPRESS · 50% surcharge;;pending_user_review
+intake.fullPaymentSelectedDraft;Paiement intégral sélectionné (brouillon);Als vollständig bezahlt ausgewählt (Entwurf);Full payment selected (draft);;pending_user_review
+intake.noPaymentConfirmedYet;Aucun paiement encore confirmé;Noch keine Zahlung bestätigt;No payment confirmed yet;;pending_user_review
+intake.eXPRESSSurcharge50;Supplément EXPRESS (50 %);EXPRESS-Zuschlag (50 %);EXPRESS surcharge (50%);;pending_user_review
+intake.acceptOrderAndCreateInvoice;Accepter la commande et créer la facture;Auftrag annehmen und Rechnung erstellen;Accept order and create invoice;;pending_user_review
+intake.noAddressRecorded;Aucune adresse renseignée;Keine Adresse hinterlegt;No address recorded;;pending_user_review
+intake.added;Ajoutée;Hinzugefügt;Added;;pending_user_review
+intake.add;+ Ajouter;+ Hinzufügen;+ Add;;pending_user_review
+intake.express50;Express +50 %;Express +50 %;Express +50%;;pending_user_review
+intake.paidInFullDraft;Payé intégralement (brouillon);Vollständig bezahlt (Entwurf);Paid in full (draft);;pending_user_review
+intake.noCustomerSelectedYet;Aucun client sélectionné;Noch kein Kunde gewählt;No customer selected yet;;pending_user_review
+intake.laundryOrder;Commande de blanchisserie;Wäscheauftrag;Laundry order;;pending_user_review
+intake.noValidSessionForOrderIntake;Aucune session valide pour la saisie de commande.;Keine gültige Sitzung für die Auftragsannahme.;No valid session for order intake.;;pending_user_review
+intake.phoneNineDigitsStartingWith7;Téléphone : neuf chiffres commençant par 7.;Telefon: neun Ziffern, beginnend mit 7.;Phone: nine digits starting with 7.;;pending_user_review
+intake.checkEmailAddressAtMost255Characters;Vérifiez l’adresse e-mail (255 caractères maximum).;E-Mail-Adresse prüfen (maximal 255 Zeichen).;Check email address (at most 255 characters).;;pending_user_review
+intake.selectAnExistingCustomerFromCurrentSearchResults;Sélectionnez un client existant dans les résultats actuels.;Einen bestehenden Kunden aus den aktuellen Suchergebnissen auswählen.;Select an existing customer from current search results.;;pending_user_review
+intake.orderTitle1255CharactersRequired;Titre de commande : 1 à 255 caractères requis.;Auftragstitel: 1–255 Zeichen erforderlich.;Order title: 1–255 characters required.;;pending_user_review
+intake.checkPriorityAndPaymentSelection;Vérifiez la priorité et le choix de paiement.;Priorität und Zahlungswahl prüfen.;Check priority and payment selection.;;pending_user_review
+intake.servicesMustHaveLoadedSuccessfully;Les prestations doivent avoir été chargées correctement.;Leistungen müssen erfolgreich geladen sein.;Services must have loaded successfully.;;pending_user_review
+intake.selectAtLeastOneService;Sélectionnez au moins une prestation.;Mindestens eine Leistung auswählen.;Select at least one service.;;pending_user_review
+intake.checkAllLineQuantities;Vérifiez toutes les quantités.;Alle Positionsmengen prüfen.;Check all line quantities.;;pending_user_review
+intake.selectedServicesMustBelongToTheCurrentCatalogue;Les prestations sélectionnées doivent appartenir au catalogue actuel.;Ausgewählte Leistungen müssen zum aktuellen Katalog gehören.;Selected services must belong to the current catalogue.;;pending_user_review
+intake.secureSubmissionCouldNotBePreparedNoRequestWas;La transmission sécurisée n’a pas pu être préparée. Aucune demande n’a été envoyée.;Die sichere Übermittlung konnte nicht vorbereitet werden. Es wurde keine Anfrage gesendet.;Secure submission could not be prepared. No request was sent.;;pending_user_review
+intake.draftRestoredLoadingCurrentServicesSelectExistingCustomersAgain;"Brouillon restauré. Chargement des prestations actuelles ; sélectionnez de nouveau les clients existants.";"Entwurf wiederhergestellt. Aktuelle Leistungen werden geladen; Bestandskunden bitte erneut auswählen.";"Draft restored. Loading current services; select existing customers again.";;pending_user_review
+intake.unavailableServicesWereNotRestoredCheckLinesAndCustomer;Les prestations devenues indisponibles n’ont pas été reprises. Vérifiez les lignes et le client.;Nicht mehr verfügbare Leistungen wurden nicht übernommen. Positionen und Kundenauswahl prüfen.;Unavailable services were not restored. Check lines and customer selection.;;pending_user_review
+intake.discardCustomerSelectionAndEnteredCustomerDetails;Abandonner le client sélectionné et les coordonnées saisies ?;Kundenauswahl und erfasste Kundendaten verwerfen?;Discard customer selection and entered customer details?;;pending_user_review
+intake.reloadServicesAndDiscardCurrentLines;Recharger les prestations et abandonner les lignes actuelles ?;Leistungen neu laden und bisherige Positionen verwerfen?;Reload services and discard current lines?;;pending_user_review
+intake.savingRemainsUncertainTheOrderMayBeSavedYou;"L’enregistrement reste incertain. La commande peut être enregistrée. Vous pouvez revenir à la saisie pendant cette session ; vraiment quitter la page ?";"Der Speicherzustand ist noch nicht geklärt. Der Auftrag kann gespeichert werden. Innerhalb dieser Sitzung kannst du zur Aufnahme zurückkehren; Seite wirklich verlassen?";"Saving remains uncertain. The order may be saved. You can return to intake within this session; really leave the page?";;pending_user_review
+intake.theIntakeWasRejectedLeaveTheReviewView;La commande a été refusée. Quitter la vérification ?;Die Aufnahme wurde abgelehnt. Prüfansicht verlassen?;The intake was rejected. Leave the review view?;;pending_user_review
+intake.discardUnsavedDraft;Abandonner le brouillon non enregistré ?;Ungespeicherten Entwurf verwerfen?;Discard unsaved draft?;;pending_user_review
+intake.checkCatalogueDataAndReloadServicesIfNeeded;Vérifiez les données du catalogue et rechargez les prestations si nécessaire.;Katalogdaten prüfen und Leistungen gegebenenfalls neu laden.;Check catalogue data and reload services if needed.;;pending_user_review
+intake.theCatalogueContainsAnInvalidPriceReloadServices;Le catalogue contient un prix non valide. Rechargez les prestations.;Der Katalog enthält einen ungültigen Preis. Leistungen neu laden.;The catalogue contains an invalid price. Reload services.;;pending_user_review
+intake.checkQuantitiesWholePiecesKgWithAtMostThree;Vérifiez les quantités : pièces entières, kg avec trois décimales maximum.;Alle Mengen prüfen: Stück ganzzahlig, kg mit höchstens drei Nachkommastellen.;Check quantities: whole pieces, kg with at most three decimal places.;;pending_user_review
+intake.theAmountExceedsTheAllowedLimitOf9999;Le montant dépasse la limite autorisée de 9 999 999 999,99 f.;Der Betrag überschreitet die zulässige Grenze von 9.999.999.999,99 f.;The amount exceeds the allowed limit of 9,999,999,999.99 f.;;pending_user_review
+intake.theTotalIncludingEXPRESSExceeds9999999999;Le total, EXPRESS inclus, dépasse 9 999 999 999,99 f.;Der Gesamtbetrag einschließlich EXPRESS überschreitet 9.999.999.999,99 f.;The total including EXPRESS exceeds 9,999,999,999.99 f.;;pending_user_review
+intake.theResponseCouldNotBeMatchedToThisOrder;La réponse n’a pas pu être rattachée à cette commande. Elle peut être enregistrée. Revérifiez uniquement la même demande.;Die Antwort konnte nicht sicher diesem Auftrag zugeordnet werden. Die Aufnahme kann gespeichert sein. Nur dieselbe Anfrage erneut prüfen.;The response could not be matched to this order. It may be saved. Only inspect the same request again.;;pending_user_review
+intake.savingNotConfirmedAnOrderMayAlreadyExistYou;"Enregistrement non confirmé. Une commande peut déjà exister. Vous pouvez revérifier volontairement la même demande avec la même clé ; ne créez pas de nouvelle commande avant clarification.";"Speicherung nicht bestätigt. Es kann bereits ein Auftrag bestehen. Du kannst dieselbe Anfrage mit demselben Schlüssel bewusst erneut prüfen; keinen neuen Auftrag erfassen, bevor der Zustand geklärt ist.";"Saving not confirmed. An order may already exist. You may explicitly inspect the same request with the same key; do not create a new order until resolved.";;pending_user_review
+intake.youCannotSaveThisIntakeYourSessionRemainsActive;Vous n’êtes pas autorisé à enregistrer cette commande. Votre session reste ouverte.;Keine Berechtigung zum Speichern dieser Aufnahme. Deine Sitzung bleibt erhalten.;You cannot save this intake. Your session remains active.;;pending_user_review
+intake.customerEmployeeOrServiceIsNoLongerAvailableReview;Le client, l’employé ou la prestation n’est plus disponible. Vérifiez les informations.;Kunde, Mitarbeiter oder Leistung ist nicht mehr verfügbar. Angaben neu prüfen.;Customer, employee or service is no longer available. Review the details.;;pending_user_review
+intake.thisPhoneNumberIsAlreadyInUseCheckCustomer;Ce numéro de téléphone est déjà utilisé. Vérifiez le client sélectionné.;Die Telefonnummer ist bereits vergeben. Kundenauswahl prüfen.;This phone number is already in use. Check customer selection.;;pending_user_review
+intake.thisEmailAddressIsAlreadyInUse;Cette adresse e-mail est déjà utilisée.;Die E-Mail-Adresse ist bereits vergeben.;This email address is already in use.;;pending_user_review
+intake.intakeConflictCheckCustomerSelectionAndCurrentCatalogueData;Conflit lors de la saisie. Vérifiez le client et le catalogue actuel.;Konflikt bei der Aufnahme. Kundenauswahl und aktuelle Katalogdaten prüfen.;Intake conflict. Check customer selection and current catalogue data.;;pending_user_review
+intake.intakeRejectedCheckCustomerDetailsOrderAndQuantities;Commande refusée. Vérifiez les coordonnées du client, la commande et les quantités.;Die Aufnahme wurde abgelehnt. Kundendaten, Auftrag und Mengen prüfen.;Intake rejected. Check customer details, order and quantities.;;pending_user_review
+intake.washingAndDrying;Lavage et séchage;Waschen und Trocknen;Washing and drying;;pending_user_review
+intake.laundryByWeight;Linge au poids;Wäsche nach Gewicht;Laundry by weight;;pending_user_review
+intake.generalLaundryIllustration;Illustration générale du linge;Allgemeines Wäschemotiv;General laundry illustration;;pending_user_review
+intake.ironing;Repassage;Bügeln;Ironing;;pending_user_review
+intake.poloShortsAndUnderwear;Polo, shorts et sous-vêtements;Polo, Shorts und Unterwäsche;Polo, shorts and underwear;;pending_user_review
+intake.super100TwoPieceSuit;Super 100, ensemble deux pièces;Super 100, Zweiteiler;Super 100, two-piece suit;;pending_user_review
+intake.africanWaxDress;Robe africaine en wax;Afrikanisches Wax-Kleid;African wax dress;;pending_user_review
+intake.sheetsAndPillows;Draps et oreillers;Bettlaken und Kissen;Sheets and pillows;;pending_user_review
+intake.serviceCatalogue;Catalogue des prestations;Leistungskatalog;Service catalogue;;pending_user_review
+intake.service;Prestation;Leistung;Service;;pending_user_review
+intake.description;Description;Beschreibung;Description;;pending_user_review
+intake.name;Nom;Name;Name;;pending_user_review
+intake.unit;Unité;Einheit;Unit;;pending_user_review
+intake.price;Prix;Preis;Price;;pending_user_review
+intake.serviceDetails;Données de la prestation;Leistungsdaten;Service details;;pending_user_review
+intake.illustration;Illustration;Illustration;Illustration;;pending_user_review
+intake.customer;Client;Kunde;Customer;;pending_user_review
+intake.customerType;Type de client;Kundentyp;Customer type;;pending_user_review
+intake.phoneLabel161;Téléphone;Telefon;Phone;;pending_user_review
+intake.order;Commande;Auftrag;Order;;pending_user_review
+intake.quantity;Quantité;Menge;Quantity;;pending_user_review
+intake.unitPrice;Prix unitaire;Einzelpreis;Unit price;;pending_user_review
+intake.amount;Montant;Betrag;Amount;;pending_user_review
+intake.subtotal;Sous-total;Zwischensumme;Subtotal;;pending_user_review
+intake.surcharge;Supplément;Zuschlag;Surcharge;;pending_user_review
+intake.totalAmount;Montant total;Gesamtbetrag;Total amount;;pending_user_review
+intake.balanceDue;Reste à payer;Restbetrag;Balance due;;pending_user_review
+intake.paymentStatus;État du paiement;Zahlungsstatus;Payment status;;pending_user_review
+intake.paid;Payé;Bezahlt;Paid;;pending_user_review
+intake.nORMAL;NORMAL;NORMAL;NORMAL;;pending_user_review
+intake.eXPRESS;EXPRESS;EXPRESS;EXPRESS;;pending_user_review
+intake.normal;Normal;Normal;Normal;;pending_user_review
+intake.express;Express;Express;Express;;pending_user_review
+intake.summary;Récapitulatif;Zusammenfassung;Summary;;pending_user_review
+intake.payment;Paiement :;Zahlung:;Payment:;;pending_user_review
+intake.priorityLabel178;Priorité :;Priorität:;Priority:;;pending_user_review
+intake.remove;Retirer;Entfernen;Remove;;pending_user_review
+intake.date;Date;Termin;Date;;pending_user_review
+intake.customerID;Identifiant du client;Kunden-ID;Customer ID;;pending_user_review
+intake.orderID;Identifiant de la commande;Auftrags-ID;Order ID;;pending_user_review
+intake.paymentSelection;Choix de paiement;Zahlungswahl;Payment selection;;pending_user_review
+intake.newCustomerLabel184;Nouveau client;Neukunde;New customer;;pending_user_review
+intake.illustrationUnavailable;Illustration indisponible;Illustration nicht verfügbar;Illustration unavailable;;pending_user_review
+intake.countServices;{count} prestations;{count} Leistungen;{count} services;;pending_user_review
+intake.assignImageForName;Associer une image à {name};Bild für {name} zuordnen;Assign image for {name};;pending_user_review
+intake.editServiceName;Modifier la prestation {name};Leistung {name} bearbeiten;Edit service {name};;pending_user_review
+intake.saveServiceAtPriceFPerUnit;Enregistrer la prestation à {price} f par {unit} ?;Leistung mit {price} f je {unit} speichern?;Save service at {price} f per {unit}?;;pending_user_review
+intake.archiveServiceNameSavedOrderLinesArePreserved;Archiver la prestation « {name} » ? Les lignes de commande enregistrées restent conservées.;Leistung „{name}“ archivieren? Gespeicherte Auftragspositionen bleiben erhalten.;Archive service “{name}”? Saved order lines are preserved.;;pending_user_review
+intake.existingCustomerIDId;Client existant · ID {id};Bestehender Kunde · ID {id};Existing customer · ID {id};;pending_user_review
+intake.customerIDId;Identifiant du client {id};Kunden-ID {id};Customer ID {id};;pending_user_review
+intake.selectedName;Sélectionné : {name};Ausgewählt: {name};Selected: {name};;pending_user_review
+intake.countCustomers;{count} clients;{count} Kunden;{count} customers;;pending_user_review
+intake.addName;Ajouter {name};{name} hinzufügen;Add {name};;pending_user_review
+intake.decreaseQuantityOfName;Réduire la quantité de {name};{name} Menge verringern;Decrease quantity of {name};;pending_user_review
+intake.increaseQuantityOfName;Augmenter la quantité de {name};{name} Menge erhöhen;Increase quantity of {name};;pending_user_review
+intake.removeName;Retirer {name};{name} entfernen;Remove {name};;pending_user_review
+intake.quantityUnit;Quantité ({unit});Menge ({unit});Quantity ({unit});;pending_user_review
+intake.estimatedDateDateTheFinalDateIsSetWhen;Date prévue : {date}. La date définitive est fixée lors de l’enregistrement.;Voraussichtlicher Termin: {date}. Der endgültige Termin wird beim Speichern festgelegt.;Estimated date: {date}. The final date is set when saving.;;pending_user_review
+intake.illustrationLabel201;Motif;Motiv;Illustration;;pending_user_review
+intake.blouse;Chemisier;Bluse;Blouse;;pending_user_review
+intake.safariShirt;Chemise saharienne;Safarihemd;Safari shirt;;pending_user_review
+intake.tShirt;T-shirt;T-Shirt;T-shirt;;pending_user_review
+intake.trouserSet;Ensemble pantalon;Hosenensemble;Trouser set;;pending_user_review
+intake.skirtSet;Ensemble jupe;Rockensemble;Skirt set;;pending_user_review
+intake.pyjamas;Pyjama;Schlafanzug;Pyjamas;;pending_user_review
+intake.weddingDress;Robe de mariée;Brautkleid;Wedding dress;;pending_user_review
+intake.babyBodysuit;Body bébé;Babybody;Baby bodysuit;;pending_user_review
+intake.mosquitoNet;Moustiquaire;Moskitonetz;Mosquito net;;pending_user_review
+intake.bedspread;Couvre-lit;Tagesdecke;Bedspread;;pending_user_review
+intake.silkDress;Robe en soie;Seidenkleid;Silk dress;;pending_user_review
+intake.washing;Lavage;Waschen;Washing;;pending_user_review
+intake.drying;Séchage;Trocknen;Drying;;pending_user_review
+intake.folding;Pliage;Falten;Folding;;pending_user_review
+intake.suit;Costume;Anzug;Suit;;pending_user_review
+intake.shirt;Chemise;Hemd;Shirt;;pending_user_review
+intake.jacket;Veste;Jackett;Jacket;;pending_user_review
+intake.tie;Cravate;Krawatte;Tie;;pending_user_review
+intake.trousers;Pantalon;Hose;Trousers;;pending_user_review
+intake.coat;Manteau;Mantel;Coat;;pending_user_review
+intake.sweater;Pull;Pullover;Sweater;;pending_user_review
+intake.dress;Robe;Kleid;Dress;;pending_user_review
+intake.skirt;Jupe;Rock;Skirt;;pending_user_review
+intake.scarf;Écharpe;Schal;Scarf;;pending_user_review
+intake.tracksuit;Survêtement;Trainingsanzug;Tracksuit;;pending_user_review
+intake.trainers;Chaussures de sport;Sportschuhe;Trainers;;pending_user_review
+intake.bazin;Bazin;Bazin;Bazin;;pending_user_review
+intake.djellaba;Djellaba;Djellaba;Djellaba;;pending_user_review
+intake.headscarf;Foulard;Kopftuch;Headscarf;;pending_user_review
+intake.khamiss;Khamiss;Khamiss;Khamiss;;pending_user_review
+intake.blanket;Couverture;Decke;Blanket;;pending_user_review
+intake.duvet;Couette;Steppdecke;Duvet;;pending_user_review
+intake.towel;Serviette;Handtuch;Towel;;pending_user_review
+intake.bathrobe;Peignoir;Bademantel;Bathrobe;;pending_user_review
+intake.carpet;Tapis;Teppich;Carpet;;pending_user_review
+intake.sofa;Canapé;Sofa;Sofa;;pending_user_review
+intake.pickup;Collecte;Abholung;Pickup;;pending_user_review
+intake.delivery;Livraison;Lieferung;Delivery;;pending_user_review
+intake.refresh;Actualiser;Aktualisieren;Refresh;;pending_user_review
+documents.001;Ticket de caisse 80 mm;80-mm-Kassenbon;80 mm receipt;;pending_user_review
+documents.002;A6 (105 × 148 mm);A6 (105 × 148 mm);A6 (105 × 148 mm);;pending_user_review
+documents.003;Charger la facture actuelle;Aktuelle Rechnung laden;Load current invoice;;pending_user_review
+documents.004;Chargement de la facture actuelle…;Aktuelle Rechnung wird geladen …;Loading current invoice…;;pending_user_review
+documents.005;Charger l’état actuel;Aktuellen Stand laden;Load current state;;pending_user_review
+documents.006;Vérification de l’état actuel de la commande…;Aktueller Auftragsstatus wird geprüft …;Checking current order status…;;pending_user_review
+documents.007;État actuel chargé. Le paiement refusé n’a pas été considéré comme réussi.;Aktueller Stand geladen. Die abgelehnte Zahlung wurde nicht als Erfolg gewertet.;Current state loaded. The rejected payment was not treated as successful.;;pending_user_review
+documents.008;"État actuel chargé ; la modification a été refusée.";"Aktueller Stand geladen; die Änderung wurde abgelehnt.";"Current state loaded; the change was rejected.";;pending_user_review
+documents.009;État actuel non confirmé. Veuillez recharger.;Aktueller Stand nicht bestätigt. Bitte erneut laden.;Current state not confirmed. Please reload.;;pending_user_review
+documents.010;Tous;Alle;All;;pending_user_review
+documents.011;Transmis au menu de partage. La livraison du message n’est pas confirmée.;An den Teilen-Dialog übergeben. Eine Zustellung ist damit nicht bestätigt.;Passed to the share dialog. Delivery is not confirmed.;;pending_user_review
+documents.012;Mode de remboursement;Art der Rückzahlung;Refund method;;pending_user_review
+documents.013;Cette page ne contient plus d’écritures. Veuillez recharger.;Auf dieser Seite sind keine Buchungen mehr. Bitte neu laden.;There are no entries left on this page. Please reload.;;pending_user_review
+documents.014;Commande déjà retirée.;Auftrag bereits abgeholt.;Order already collected.;;pending_user_review
+documents.015;Corriger la commande;Auftrag korrigieren;Correct order;;pending_user_review
+documents.016;Annuler la commande;Auftrag stornieren;Cancel order;;pending_user_review
+documents.017;Commande annulée.;Auftrag storniert.;Order cancelled.;;pending_user_review
+documents.018;Archiver la commande et la facture;Auftrag und Rechnung archivieren;Archive order and invoice;;pending_user_review
+documents.019;Archiver ensemble la commande et la facture ? Un solde impayé non annulé empêche l’archivage.;Auftrag und Rechnung gemeinsam archivieren? Ein offener, nicht stornierter Rest verhindert die Archivierung.;Archive the order and invoice together? An outstanding balance that has not been cancelled prevents archiving.;;pending_user_review
+documents.020;"Annuler la commande et la facture ? Le solde restant est supprimé. L’argent déjà reçu n’est pas remboursé automatiquement ; enregistrer séparément tout remboursement réel.";"Auftrag und Rechnung stornieren? Der offene Rest entfällt. Bereits erhaltenes Geld wird nicht automatisch zurückgezahlt; eine tatsächliche Erstattung separat buchen.";"Cancel order and invoice? The outstanding balance is waived. Money already received is not automatically refunded; record an actual refund separately.";;pending_user_review
+documents.021;Chargement de la commande…;Auftrag wird geladen …;Loading order…;;pending_user_review
+documents.022;Ouvrir la commande;Auftrag öffnen;Open order;;pending_user_review
+documents.023;Commande :;Auftrag:;Order:;;pending_user_review
+documents.024;Avancement de la commande;Auftragsfortschritt;Order progress;;pending_user_review
+documents.025;Enregistrer la correction et recalculer la facture avec les lignes confirmées ?;Auftragskorrektur speichern und Rechnung mit den bestätigten Positionen neu berechnen?;Save the order correction and recalculate the invoice with the confirmed items?;;pending_user_review
+documents.026;Enregistrement de l’état de la commande…;Auftragsstatus wird gespeichert …;Saving order status…;;pending_user_review
+documents.027;Retrouver les commandes et suivre leur avancement.;Aufträge finden und ihren Fortschritt verfolgen.;Find orders and track their progress.;;pending_user_review
+documents.028;Commandes avec client, état, date de retrait et facture;Aufträge mit Kunde, Status, Abholtermin und Rechnung;Orders with customer, status, collection date and invoice;;pending_user_review
+documents.029;Rechercher des commandes;Aufträge suchen;Search orders;;pending_user_review
+documents.030;Chargement des commandes…;Aufträge werden geladen …;Loading orders…;;pending_user_review
+documents.031;Émise le;Ausgestellt am;Issued on;;pending_user_review
+documents.032;Espèces;Bargeld;Cash;;pending_user_review
+documents.033;Partager le reçu numériquement. Papier uniquement si nécessaire.;Beleg digital weitergeben. Papier nur bei Bedarf.;Share the receipt digitally. Paper when needed.;;pending_user_review
+documents.034;Déjà payé;Bereits bezahlt;Already paid;;pending_user_review
+documents.035;Reprise du solde existant;Bestandsübernahme;Opening balance;;pending_user_review
+documents.036;Montant / action;Betrag / Aktion;Amount / action;;pending_user_review
+documents.037;Indiquer un montant supérieur à zéro, au plus égal au solde restant, avec deux décimales maximum et un mode de paiement. Référence : 120 caractères maximum.;Betrag größer als null und höchstens offener Rest, maximal zwei Nachkommastellen sowie eine Zahlungsart angeben. Referenz höchstens 120 Zeichen.;Enter an amount greater than zero and no more than the outstanding balance, with at most two decimal places, and a payment method. Reference: at most 120 characters.;;pending_user_review
+documents.038;"Vérifier le montant, le paiement d’origine disponible, le mode et le motif obligatoire. Seul un paiement intact peut être contrepassé en totalité ; motif : 500 caractères, référence : 120 maximum.";"Betrag, verfügbare Ursprungszahlung, Zahlungsart und Pflichtgrund prüfen. Rücknahme nur vollständig und unberührt; Grund maximal 500, Referenz maximal 120 Zeichen.";"Check the amount, available original payment, method and required reason. Reversal requires a complete, untouched payment; reason: at most 500 characters, reference: 120.";;pending_user_review
+documents.039;Veuillez régler le solde au retrait.;Bitte den offenen Betrag bei Abholung begleichen.;Please pay the outstanding amount on collection.;;pending_user_review
+documents.040;Veuillez présenter ce reçu au retrait.;Bitte diesen Beleg bei der Abholung bereithalten.;Please have this receipt ready on collection.;;pending_user_review
+documents.041;Imprimer depuis le lecteur PDF. Si aucune fenêtre ne s’ouvre, télécharger puis ouvrir le PDF. Vérifier le petit format et la taille réelle (100 %).;Bitte im PDF-Programm drucken. Wenn kein neues Fenster erscheint: PDF herunterladen und öffnen. Kleinformat und tatsächliche Größe (100 %) prüfen.;Print from your PDF viewer. If no window opens, download and open the PDF. Check the small format and actual size (100%).;;pending_user_review
+documents.042;Veuillez patienter…;Bitte warten …;Please wait…;;pending_user_review
+documents.043;Veuillez patienter. Ne pas saisir d’autre paiement.;Bitte warten. Keine weitere Zahlung erfassen.;Please wait. Do not record another payment.;;pending_user_review
+documents.044;Veuillez choisir;Bitte wählen;Please select;;pending_user_review
+documents.045;Veuillez d’abord sélectionner « Créer le PDF » ci-dessus.;Bitte zuerst oben „PDF erstellen“ wählen.;Please select “Create PDF” above first.;;pending_user_review
+documents.046;Impossible de vérifier l’écriture actuelle. Recharger le journal puis sélectionner à nouveau.;Buchung konnte nicht aktuell geprüft werden. Journal neu laden und erneut wählen.;Could not check the current entry. Reload the journal and select it again.;;pending_user_review
+documents.047;Le journal des paiements n’a pas pu être chargé de manière fiable. Veuillez recharger.;Das Zahlungsjournal konnte nicht sicher geladen werden. Bitte erneut laden.;The payment journal could not be loaded reliably. Please reload.;;pending_user_review
+documents.048;Vérifier à nouveau la même opération de paiement;Denselben Zahlungsauftrag erneut prüfen;Check the same payment command again;;pending_user_review
+documents.049;"Le client ne peut pas recevoir de reçu numérique. Créer le PDF au petit format choisi et l’imprimer depuis le lecteur PDF. Adapter le papier et la taille réelle (100 %) ; pas de reçu A4.";"Der Kunde kann keinen digitalen Beleg erhalten. PDF im gewählten kleinen Format erstellen und im PDF-Programm drucken. Druckerpapier und tatsächliche Größe (100 %) passend einstellen; kein A4-Beleg.";"The customer cannot receive a digital receipt. Create the PDF in the selected small format and print it from the PDF viewer. Match the paper and actual size (100%); no A4 receipt.";;pending_user_review
+documents.050;L’état demandé n’est pas encore confirmé. Recharger l’état actuel.;Der angeforderte Stand ist noch nicht bestätigt. Aktuellen Stand erneut laden.;The requested state is not confirmed yet. Reload the current state.;;pending_user_review
+documents.051;Le PDF contient le reçu client complet. Si le partage de fichiers n’est pas pris en charge, le télécharger et le joindre vous-même à un e-mail, WhatsApp ou Telegram.;Die PDF enthält den vollständigen Kundenbeleg. Falls Dateiteilen nicht unterstützt wird: herunterladen und in E-Mail, WhatsApp oder Telegram selbst anhängen.;The PDF contains the complete customer receipt. If file sharing is unsupported, download it and attach it to email, WhatsApp or Telegram yourself.;;pending_user_review
+documents.052;La facture est annulée. Les nouveaux paiements sont bloqués.;Die Rechnung ist storniert. Neue Zahlungen sind gesperrt.;The invoice is cancelled. New payments are blocked.;;pending_user_review
+documents.053;La facture n’a pas pu être chargée de manière fiable. Veuillez réessayer.;Die Rechnung konnte nicht sicher geladen werden. Bitte erneut versuchen.;The invoice could not be loaded reliably. Please try again.;;pending_user_review
+documents.054;Les factures n’ont pas pu être chargées de manière fiable.;Die Rechnungen konnten nicht sicher geladen werden.;The invoices could not be loaded reliably.;;pending_user_review
+documents.055;Le nombre de factures a peut-être changé.;Die Rechnungsanzahl hat sich möglicherweise geändert.;The invoice count may have changed.;;pending_user_review
+documents.056;La session a expiré.;Die Sitzung ist abgelaufen.;The session has expired.;;pending_user_review
+documents.057;Le changement d’état peut déjà être enregistré. Quitter la page et vérifier l’état actuel plus tard ?;Die Statusänderung kann bereits gespeichert sein. Seite verlassen und den aktuellen Stand später erneut prüfen?;The status change may already be saved. Leave the page and check the current state later?;;pending_user_review
+documents.058;"La réponse au paiement n’est pas attribuée de façon certaine. Vérifier uniquement la même opération ; ne pas enregistrer de nouveau paiement.";"Die Zahlungsantwort ist nicht eindeutig zugeordnet. Nur denselben Zahlungsauftrag erneut prüfen; keine neue Zahlung erfassen.";"The payment response could not be matched reliably. Only check the same payment command again; do not record a new payment.";;pending_user_review
+documents.059;Les liens suivants ouvrent le texte du message. Pour joindre un PDF, utiliser les fonctions PDF ci-dessus.;Die folgenden Direktlinks öffnen Nachrichtentext. Für einen PDF-Anhang bitte die PDF-Funktionen oben verwenden.;The following links open message text. To attach a PDF, use the PDF functions above.;;pending_user_review
+documents.060;Les applications disponibles dépendent de l’appareil. Sans application adaptée, vous pouvez copier le texte.;Die verfügbaren Apps hängen vom Gerät ab. Ohne passendes Programm kannst du den Text kopieren.;Available apps depend on the device. Without a suitable app, you can copy the text.;;pending_user_review
+documents.061;Cette facture est annulée.;Diese Rechnung ist storniert.;This invoice is cancelled.;;pending_user_review
+documents.062;Cette facture est annulée. Un solde nul ne signifie pas ici un paiement intégral.;Diese Rechnung ist storniert. Ein Restbetrag von null bedeutet hier keine vollständige Zahlung.;This invoice is cancelled. A zero balance does not mean full payment here.;;pending_user_review
+documents.063;Bloquer ce numéro de facture pour les nouvelles connexions client ? Les sessions client existantes ne seront pas fermées.;Diese Rechnungsnummer für neue Kundenanmeldungen sperren? Bereits bestehende Kundensitzungen werden dadurch nicht beendet.;Block this invoice number for new customer sign-ins? Existing customer sessions will not be ended.;;pending_user_review
+documents.064;Cette page ne contient aucune facture;Diese Seite enthält keine Rechnungen;This page contains no invoices;;pending_user_review
+documents.065;Ce paiement d’origine a déjà été compensé ou provient d’une reprise de solde. La contrepassation n’est pas possible.;Diese Ursprungszahlung wurde bereits ausgeglichen oder stammt aus einer Bestandsübernahme. Keine Fehlbuchungsrücknahme möglich.;This original payment has already been offset or comes from an opening balance. Reversal is unavailable.;;pending_user_review
+documents.066;Numérique impossible – reçu papier;Digital nicht möglich – Papierbeleg;Digital unavailable – paper receipt;;pending_user_review
+documents.067;Partager numériquement;Digital weitergeben;Share digitally;;pending_user_review
+documents.068;Ouvrir l’e-mail;E-Mail öffnen;Open email;;pending_user_review
+documents.069;Un paiement sur une autre facture reste à clarifier.;Eine Zahlung auf einer anderen Rechnung ist noch nicht abschließend geklärt.;A payment on another invoice is still unresolved.;;pending_user_review
+documents.070;Écritures individuelles · heures locales de l’appareil;Einzelbuchungen · Zeitangaben in Gerätezeit;Individual entries · times in device local time;;pending_user_review
+documents.071;"Vérifier le destinataire et le contenu. L’application ouvre un brouillon ; vous confirmez vous-même l’envoi dans l’application choisie.";"Empfänger und Inhalt prüfen. Die App öffnet einen Entwurf; du bestätigst den Versand dort selbst.";"Check the recipient and content. The app opens a draft; you confirm sending there yourself.";;pending_user_review
+documents.072;Fermer le résultat;Ergebnis schließen;Close result;;pending_user_review
+documents.073;Résultat incertain. Le paiement peut être enregistré. Vérifier à nouveau, volontairement, uniquement la même opération.;Ergebnis unklar. Die Zahlung kann gespeichert sein. Nur denselben Zahlungsauftrag bewusst erneut prüfen.;Result uncertain. The payment may be saved. Deliberately check only the same payment command again.;;pending_user_review
+documents.074;Montant reçu (f);Erhaltener Betrag (f);Amount received (f);;pending_user_review
+documents.075;Remboursement;Erstattung;Refund;;pending_user_review
+documents.076;Confirmer le remboursement;Erstattung bestätigen;Confirm refund;;pending_user_review
+documents.077;Enregistrer un remboursement;Erstattung erfassen;Record refund;;pending_user_review
+documents.078;Remboursement enregistré.;Erstattung erfasst.;Refund recorded.;;pending_user_review
+documents.079;Vérifier le remboursement;Erstattung prüfen;Check refund;;pending_user_review
+documents.080;Express (+50 %);Express (+50 %);Express (+50%);;pending_user_review
+documents.081;Traitement express;Expressbearbeitung;Express processing;;pending_user_review
+documents.082;Erreur d’écriture contrepassée;Fehlbuchung zurückgenommen;Incorrect entry reversed;;pending_user_review
+documents.083;Erreur d’écriture contrepassée.;Fehlbuchung zurückgenommen.;Incorrect entry reversed.;;pending_user_review
+documents.084;Contrepasser une erreur d’écriture;Fehlbuchung zurücknehmen;Reverse incorrect entry;;pending_user_review
+documents.085;"Contrepasser l’erreur d’écriture ; aucun argent n’est remboursé.";"Fehlbuchung zurücknehmen; es wird kein Geld zurückgezahlt.";"Reverse the incorrect entry; no money is refunded.";;pending_user_review
+documents.086;Message de disponibilité au client;Fertigmeldung an den Kunden;Ready message to customer;;pending_user_review
+documents.087;Préparer le message de disponibilité;Fertigmeldung vorbereiten;Prepare ready message;;pending_user_review
+documents.088;Un état actuel de la facture avec version de paiement est requis. Ouvrir à nouveau la facture.;Für eine Zahlung wird ein aktueller Rechnungsstand mit Zahlungsversion benötigt. Rechnung neu öffnen.;A current invoice state with a payment version is required. Reopen the invoice.;;pending_user_review
+documents.089;Partage de l’appareil indisponible. Copier le texte et le coller, par exemple, dans Telegram.;Geräteteilen nicht verfügbar. Text kopieren und zum Beispiel in Telegram einfügen.;Device sharing is unavailable. Copy the text and paste it into an app such as Telegram.;;pending_user_review
+documents.090;Total;Gesamt;Total;;pending_user_review
+documents.091;Utiliser tout le solde restant;Gesamten Rest übernehmen;Use full remaining balance;;pending_user_review
+documents.092;Prestations et prix enregistrés;Gespeicherte Leistungen und Preise;Saved services and prices;;pending_user_review
+documents.093;Factures enregistrées;Gespeicherte Rechnungen;Saved invoices;;pending_user_review
+documents.094;Les factures enregistrées apparaissent ici.;Gespeicherte Rechnungen erscheinen hier.;Saved invoices appear here.;;pending_user_review
+documents.095;Aperçu des factures enregistrées;Gespeicherte Rechnungen im Überblick;Saved invoices at a glance;;pending_user_review
+documents.096;Prix enregistré;Gespeicherter Preis;Saved price;;pending_user_review
+documents.097;Payé;Gezahlt;Paid;;pending_user_review
+documents.098;Motif (obligatoire);Grund (Pflichtfeld);Reason (required);;pending_user_review
+documents.099;Auteur historique inconnu;Historischer Erfasser unbekannt;Historical recorder unknown;;pending_user_review
+documents.100;Votre commande est prête à être retirée.;Ihr Auftrag ist abholbereit.;Your order is ready for collection.;;pending_user_review
+documents.101;Recharger le journal;Journal neu laden;Reload journal;;pending_user_review
+documents.102;Aucun montant remboursable restant.;Kein erstattbarer Betrag mehr vorhanden.;No refundable amount remains.;;pending_user_review
+documents.103;Aucun solde restant. Aucun autre paiement nécessaire.;Kein offener Restbetrag. Keine weitere Zahlung erforderlich.;No outstanding balance. No further payment required.;;pending_user_review
+documents.104;Accès aux factures non autorisé.;Keine Berechtigung für Rechnungen.;No permission to access invoices.;;pending_user_review
+documents.105;Accès à cette facture non autorisé.;Keine Berechtigung für diese Rechnung.;No permission to access this invoice.;;pending_user_review
+documents.106;Enregistrement de paiements non autorisé. Charger l’état actuel.;Keine Berechtigung zur Zahlungserfassung. Aktuellen Stand laden.;No permission to record payments. Load the current state.;;pending_user_review
+documents.107;Aucune description renseignée;Keine Beschreibung hinterlegt;No description provided;;pending_user_review
+documents.108;Aucune facture disponible;Keine Rechnungen vorhanden;No invoices available;;pending_user_review
+documents.109;Aucune commande correspondante.;Keine passenden Aufträge vorhanden.;No matching orders.;;pending_user_review
+documents.110;Aucune facture correspondante;Keine passenden Rechnungen;No matching invoices;;pending_user_review
+documents.111;Copie impossible. Sélectionner et copier le texte affiché manuellement.;Kopieren nicht möglich. Den angezeigten Text bitte manuell markieren und kopieren.;Copying unavailable. Please select and copy the displayed text manually.;;pending_user_review
+documents.112;Confirmer la correction;Korrektur bestätigen;Confirm correction;;pending_user_review
+documents.113;"Le client et l’auteur d’origine sont conservés. Les lignes existantes gardent leur prix ; les nouvelles utilisent le prix actuel du catalogue. Le recalcul définitif est effectué par le serveur.";"Kunde und ursprünglicher Erfasser bleiben erhalten. Bestehende Positionen behalten ihren Preis; neue Positionen verwenden aktuelle Katalogpreise. Die verbindliche Neuberechnung erfolgt im Backend.";"The customer and original recorder are preserved. Existing items keep their prices; new items use current catalogue prices. The server performs the final recalculation.";;pending_user_review
+documents.114;Les coordonnées du client et les lignes correspondent à la facture enregistrée.;Kundenangaben und Positionen entsprechen dem gespeicherten Rechnungsstand.;Customer details and items reflect the saved invoice state.;;pending_user_review
+documents.115;Reçu client;Kundenbeleg;Customer receipt;;pending_user_review
+documents.116;Message au client;Nachricht an den Kunden;Message to customer;;pending_user_review
+documents.117;Nouvelle prise de commande;Neue Auftragsannahme;New order intake;;pending_user_review
+documents.118;Préparer un nouveau paiement;Neue Zahlung vorbereiten;Prepare new payment;;pending_user_review
+documents.119;Non renseigné;Nicht erfasst;Not recorded;;pending_user_review
+documents.120;Abandonner la correction non envoyée ?;Nicht gesendete Korrekturangaben verwerfen?;Discard unsent correction details?;;pending_user_review
+documents.121;Abandonner les données de paiement non envoyées ?;Nicht gesendete Zahlungsangaben verwerfen?;Discard unsent payment details?;;pending_user_review
+documents.122;Aucune écriture de paiement pour le moment.;Noch keine Zahlungsbuchungen.;No payment entries yet.;;pending_user_review
+documents.123;Traitement normal;Normale Bearbeitung;Normal processing;;pending_user_review
+documents.124;Solde restant :;Offener Rest:;Outstanding balance:;;pending_user_review
+documents.125;Orange Money;Orange Money;Orange Money;;pending_user_review
+documents.126;Partager le fichier PDF;PDF als Datei teilen;Share PDF file;;pending_user_review
+documents.127;"PDF transmis au menu de partage ; livraison non confirmée.";"PDF an den Teilen-Dialog übergeben; Zustellung nicht bestätigt.";"PDF passed to the share dialog; delivery not confirmed.";;pending_user_review
+documents.128;PDF prêt. Télécharger ou partager le fichier depuis l’appareil.;PDF bereit. Herunterladen oder als Datei über das Gerät teilen.;PDF ready. Download it or share the file through the device.;;pending_user_review
+documents.129;Veuillez télécharger le PDF et l’imprimer depuis votre lecteur PDF.;PDF bitte herunterladen und in deinem PDF-Programm drucken.;Please download the PDF and print it from your PDF viewer.;;pending_user_review
+documents.130;Créer le PDF;PDF erstellen;Create PDF;;pending_user_review
+documents.131;Créer et partager le PDF;PDF erstellen und teilen;Create and share PDF;;pending_user_review
+documents.132;Télécharger le PDF;PDF herunterladen;Download PDF;;pending_user_review
+documents.133;"Le PDF n’a pas pu être créé. Réessayer ; le partage du texte reste disponible.";"PDF konnte nicht erstellt werden. Bitte erneut versuchen; Textweitergabe bleibt verfügbar.";"Could not create the PDF. Please try again; text sharing remains available.";;pending_user_review
+documents.134;Ouvrir le PDF pour imprimer;PDF zum Drucken öffnen;Open PDF for printing;;pending_user_review
+documents.135;Format PDF et impression;PDF- und Druckformat;PDF and print format;;pending_user_review
+documents.136;Cet appareil ne permet pas le partage direct de PDF. Télécharger le PDF et le joindre vous-même à un e-mail ou un message.;PDF-Dateien können auf diesem Gerät nicht direkt geteilt werden. PDF herunterladen und in E-Mail oder Chat selbst anhängen.;PDF files cannot be shared directly on this device. Download the PDF and attach it to email or chat yourself.;;pending_user_review
+documents.137;Partage du PDF annulé.;PDF-Teilen abgebrochen.;PDF sharing cancelled.;;pending_user_review
+documents.138;Partage du PDF impossible. Télécharger le fichier et le joindre vous-même.;PDF-Teilen nicht möglich. Datei herunterladen und selbst anhängen.;PDF sharing unavailable. Download and attach the file yourself.;;pending_user_review
+documents.139;Reçu papier;Papierbeleg;Paper receipt;;pending_user_review
+documents.140;Ajouter une ligne;Position hinzufügen;Add item;;pending_user_review
+documents.141;"Le prix et le montant net payé diminuent du même montant. Enregistrer le remboursement réel ; aucun nouveau solde pour le montant remis.";"Preis und Nettobezahlt werden gleich stark reduziert. Tatsächliche Rückzahlung erfassen; kein neuer Rest für den erlassenen Betrag.";"Price and net paid are reduced equally. Record the actual refund; no new balance is created for the waived amount.";;pending_user_review
+documents.142;Réduction du prix;Preisreduzierung;Price reduction;;pending_user_review
+documents.143;Réduction et remboursement : le total et le montant net payé diminuent également. Un solde déjà impayé reste dû.;Preisreduzierung und Rückzahlung: Rechnungssumme und Nettobezahlt sinken gleich stark. Ein zuvor offener Rest bleibt bestehen.;Price reduction and refund: invoice total and net paid decrease equally. An existing outstanding balance remains.;;pending_user_review
+documents.144;Facture;Rechnung;Invoice;;pending_user_review
+documents.145;Facture introuvable.;Rechnung nicht gefunden.;Invoice not found.;;pending_user_review
+documents.146;Facture annulée;Rechnung storniert;Invoice cancelled;;pending_user_review
+documents.147;Chargement de la facture…;Rechnung wird geladen …;Loading invoice…;;pending_user_review
+documents.148;La facture a été rechargée entre-temps. Vérifier à nouveau l’écriture.;Rechnung zwischenzeitlich neu geladen. Buchung erneut prüfen.;The invoice was reloaded in the meantime. Check the entry again.;;pending_user_review
+documents.149;Ouvrir la facture;Rechnung öffnen;Open invoice;;pending_user_review
+documents.150;Rechercher des factures;Rechnungen suchen;Search invoices;;pending_user_review
+documents.151;Chargement des factures…;Rechnungen werden geladen …;Loading invoices…;;pending_user_review
+documents.152;Données de la facture;Rechnungsdaten;Invoice details;;pending_user_review
+documents.153;Date de facture;Rechnungsdatum;Invoice date;;pending_user_review
+documents.154;Bloquer ce numéro pour la connexion client;Rechnungsnummer für Kundenlogin sperren;Block invoice number for customer sign-in;;pending_user_review
+documents.155;Numéro de facture bloqué pour les nouvelles connexions.;Rechnungsnummer für neue Anmeldungen gesperrt.;Invoice number blocked for new sign-ins.;;pending_user_review
+documents.156;La facture a changé. Recharger le journal et vérifier à nouveau l’écriture d’origine.;Rechnungsstand geändert. Journal neu laden und Ursprungsbuchung erneut prüfen.;Invoice state changed. Reload the journal and check the original entry again.;;pending_user_review
+documents.157;Blocage de l’accès par facture…;Rechnungszugang wird gesperrt …;Blocking invoice access…;;pending_user_review
+documents.158;Aperçu des factures;Rechnungsübersicht;Invoice overview;;pending_user_review
+documents.159;Solde;Rest;Balance;;pending_user_review
+documents.160;Solde (annulé);Restbetrag (storniert);Balance (cancelled);;pending_user_review
+documents.161;Révision;Revision;Revision;;pending_user_review
+documents.162;Confirmer la contrepassation;Rücknahme bestätigen;Confirm reversal;;pending_user_review
+documents.163;Ouvrir le SMS;SMS öffnen;Open SMS;;pending_user_review
+documents.164;Blocage refusé. Vérifier l’état actuel.;Sperrung abgelehnt. Aktuellen Stand prüfen.;Block rejected. Check the current state.;;pending_user_review
+documents.165;Résultat du blocage incertain. Vérifier l’état enregistré.;Sperrung unklar. Gespeicherten Stand prüfen.;Block result uncertain. Check the saved state.;;pending_user_review
+documents.166;État / date;Status / Termin;Status / date;;pending_user_review
+documents.167;Modifier l’état →;Status ändern →;Change status →;;pending_user_review
+documents.168;État, paiement et reçu client;Status, Zahlung und Kundenbeleg;Status, payment and customer receipt;;pending_user_review
+documents.169;Changement d’état refusé. Recharger l’état actuel.;Statusänderung abgelehnt. Aktuellen Stand neu laden.;Status change rejected. Reload the current state.;;pending_user_review
+documents.170;Les changements d’état sont confirmés sur la facture.;Statusänderungen werden auf der Rechnung bestätigt.;Status changes are confirmed on the invoice.;;pending_user_review
+documents.171;Annulé;Storniert;Cancelled;;pending_user_review
+documents.172;Commande annulée : le remboursement réduit le montant net payé, le solde reste nul.;Stornierter Auftrag: Rückzahlung senkt Nettobezahlt, Rest bleibt null.;"Cancelled order: refund reduces net paid; balance remains zero.";;pending_user_review
+documents.173;Annulation refusée. Vérifier l’état actuel.;Storno abgelehnt. Aktuellen Stand prüfen.;Cancellation rejected. Check the current state.;;pending_user_review
+documents.174;"Annulation incertaine. Vérifier l’état actuel ; ne pas renvoyer de modification.";"Storno unklar. Aktuellen Stand prüfen; nicht erneut schreiben.";"Cancellation uncertain. Check the current state; do not write again.";;pending_user_review
+documents.175;Enregistrement de l’annulation…;Storno wird gespeichert …;Saving cancellation…;;pending_user_review
+documents.176;Montant réellement remboursé;Tatsächlich zurückgezahlter Betrag;Amount actually refunded;;pending_user_review
+documents.177;Enregistrer l’argent réellement remboursé. La commande reste annulée et le solde nul.;"Tatsächlich zurückgezahltes Geld erfassen. Auftrag bleibt storniert; Rest bleibt null.";"Record money actually refunded. The order remains cancelled; balance stays zero.";;pending_user_review
+documents.178;Paiement partiel ou solde intégral. Virgule ou point, deux décimales maximum. Sans séparateur de milliers.;Teilbetrag oder vollständiger Restbetrag. Komma oder Punkt, höchstens zwei Nachkommastellen. Ohne Tausendertrennzeichen.;Partial amount or full balance. Comma or point, at most two decimal places. No thousands separator.;;pending_user_review
+documents.179;Partiellement payé;Teilbezahlt;Partly paid;;pending_user_review
+documents.180;Partage annulé.;Teilen abgebrochen.;Sharing cancelled.;;pending_user_review
+documents.181;Partage impossible. Utiliser un canal direct ou copier le texte.;Teilen nicht möglich. Bitte einen direkten Kanal oder Text kopieren verwenden.;Sharing unavailable. Use a direct channel or copy the text.;;pending_user_review
+documents.182;Partiellement payé;Teilweise bezahlt;Partly paid;;pending_user_review
+documents.183;Telegram / autres applications;Telegram / Weitere Apps;Telegram / other apps;;pending_user_review
+documents.184;Copier le texte;Text kopieren;Copy text;;pending_user_review
+documents.185;Texte copié. Le coller dans l’application souhaitée et l’envoyer depuis celle-ci.;Text kopiert. In der gewünschten App einfügen und dort senden.;Text copied. Paste it into your chosen app and send it there.;;pending_user_review
+documents.186;Titre;Titel;Title;;pending_user_review
+documents.187;Vérifier le titre, la priorité et des prestations distinctes avec des quantités positives.;Titel, Priorität und eindeutige Leistungen mit positiver Menge prüfen.;Check the title, priority and distinct services with positive quantities.;;pending_user_review
+documents.188;Référence de transaction (facultative);Transaktionsreferenz (optional);Transaction reference (optional);;pending_user_review
+documents.189;Abandonner la correction de commande non enregistrée ?;Ungespeicherte Auftragskorrektur verwerfen?;Discard unsaved order correction?;;pending_user_review
+documents.190;Identifiant de facture invalide.;Ungültige Rechnungs-ID.;Invalid invoice ID.;;pending_user_review
+documents.191;Numéro de page invalide.;Ungültige Seitennummer.;Invalid page number.;;pending_user_review
+documents.192;Recherche ou filtre invalide.;Ungültige Such- oder Filterangabe.;Invalid search or filter.;;pending_user_review
+documents.193;Vérification de la disponibilité sur le serveur…;Verfügbarkeit wird serverseitig geprüft …;Checking availability on the server…;;pending_user_review
+documents.194;Payé intégralement.;Vollständig bezahlt.;Paid in full.;;pending_user_review
+documents.195;Montant intégral de l’écriture erronée;Vollständiger Fehlbuchungsbetrag;Full incorrect entry amount;;pending_user_review
+documents.196;Prévu;Voraussichtlich;Expected;;pending_user_review
+documents.197;Retrait prévu;Voraussichtlich abholbar;Expected collection;;pending_user_review
+documents.198;Retrait prévu;Voraussichtliche Abgabe;Expected collection;;pending_user_review
+documents.199;Opération;Vorgang;Operation;;pending_user_review
+documents.200;L’opération n’a pas pu être préparée. Vérifier l’état actuel.;Vorgang konnte nicht vorbereitet werden. Aktuellen Stand prüfen.;Could not prepare the operation. Check the current state.;;pending_user_review
+documents.201;Opération de paiement précédente terminée.;Vorheriger Zahlungsvorgang abgeschlossen.;Previous payment operation completed.;;pending_user_review
+documents.202;Wave;Wave;Wave;;pending_user_review
+documents.203;Informations complémentaires;Weitere Informationen;Additional information;;pending_user_review
+documents.204;Préparer un autre paiement;Weitere Zahlung vorbereiten;Prepare another payment;;pending_user_review
+documents.205;Ouvrir WhatsApp;WhatsApp öffnen;Open WhatsApp;;pending_user_review
+documents.206;Paiement;Zahlung;Payment;;pending_user_review
+documents.207;Paiement refusé. Charger la facture actuelle.;Zahlung abgelehnt. Aktuellen Rechnungsstand laden.;Payment rejected. Load the current invoice state.;;pending_user_review
+documents.208;Paiement refusé : facture modifiée ou montant indisponible. Charger l’état actuel puis confirmer à nouveau.;Zahlung abgelehnt: Rechnungsstand geändert oder Betrag nicht verfügbar. Aktuellen Stand laden und neu bestätigen.;Payment rejected: invoice state changed or amount unavailable. Load the current state and confirm again.;;pending_user_review
+documents.209;"Paiement refusé ; impossible de charger l’état actuel. Recharger.";"Zahlung abgelehnt; aktueller Stand konnte nicht geladen werden. Erneut laden.";"Payment rejected; current state could not be loaded. Reload.";;pending_user_review
+documents.210;"Paiement confirmé, mais état actuel de la facture indisponible. Recharger la facture ; ne pas enregistrer d’autre paiement.";"Zahlung bestätigt, aktueller Rechnungsstand fehlt. Rechnung erneut laden; keine weitere Zahlung erfassen.";"Payment confirmed, but current invoice state is unavailable. Reload the invoice; do not record another payment.";;pending_user_review
+documents.211;Paiement confirmé. Chargement de la facture actuelle…;Zahlung bestätigt. Aktuelle Rechnung wird geladen …;Payment confirmed. Loading current invoice…;;pending_user_review
+documents.212;Enregistrer un paiement;Zahlung erfassen;Record payment;;pending_user_review
+documents.213;Enregistrer un paiement ↓;Zahlung erfassen ↓;Record payment ↓;;pending_user_review
+documents.214;Paiement enregistré.;Zahlung erfasst.;Payment recorded.;;pending_user_review
+documents.215;Le paiement n’a pas pu être préparé. Vérifier la session et les fonctions sécurisées du navigateur.;Zahlung konnte nicht vorbereitet werden. Sitzung und sichere Browserfunktionen prüfen.;Could not prepare the payment. Check the session and secure browser features.;;pending_user_review
+documents.216;Enregistrement du paiement…;Zahlung wird erfasst …;Recording payment…;;pending_user_review
+documents.217;Paiements;Zahlungen;Payments;;pending_user_review
+documents.218;Mode de paiement;Zahlungsart;Payment method;;pending_user_review
+documents.219;Journal des paiements;Zahlungsjournal;Payment journal;;pending_user_review
+documents.220;Afficher le journal des paiements;Zahlungsjournal anzeigen;Show payment journal;;pending_user_review
+documents.221;Chargement du journal des paiements…;Zahlungsjournal wird geladen …;Loading payment journal…;;pending_user_review
+documents.222;Récapitulatif des paiements;Zahlungsübersicht;Payment summary;;pending_user_review
+documents.223;Date et heure / auteur;Zeit / Erfasser;Time / recorded by;;pending_user_review
+documents.224;Terminer d’abord le changement d’état en cours.;Zuerst die laufende Auftragsstatusänderung abschließen.;Complete the ongoing order status change first.;;pending_user_review
+documents.225;Aller à la première page;Zur ersten Seite;Go to first page;;pending_user_review
+documents.226;Retour à la saisie du paiement;Zurück zur Zahlungserfassung;Back to payment entry;;pending_user_review
+documents.227;aucune adresse e-mail;keine E-Mail-Adresse;no email address;;pending_user_review
+documents.228;aucun numéro de téléphone;keine Telefonnummer;no phone number;;pending_user_review
+documents.229;"Modification non confirmée. Elle peut être enregistrée. Charger l’état actuel ; aucune répétition automatique.";"Änderung nicht bestätigt. Sie kann gespeichert sein. Aktuellen Stand laden; keine automatische Wiederholung.";"Change not confirmed. It may be saved. Load the current state; no automatic retry.";;pending_user_review
+documents.230;Ouvrir;Öffnen;Open;;pending_user_review
+documents.231;Ouvrir ↗;Öffnen ↗;Open ↗;;pending_user_review
+documents.232;"Solde repris ; date et heure de la reprise.";"Übernommener Saldo; Zeitpunkt dieser Übernahme.";"Opening balance; time of the transfer.";;pending_user_review
+documents.233;← Retour aux commandes;← Zu den Aufträgen;← Back to orders;;pending_user_review
+documents.234;← Retour aux factures;← Zu den Rechnungen;← Back to invoices;;pending_user_review
+documents.235;{count} commandes;{count} Aufträge;{count} orders;;pending_user_review
+documents.236;{count} factures;{count} Rechnungen;{count} invoices;;pending_user_review
+documents.237;Commande n° {id};Auftrag #{id};Order #{id};;pending_user_review
+documents.238;Ouvrir la facture {number};Rechnung {number} öffnen;Open invoice {number};;pending_user_review
+documents.239;Page {page} sur {pages};Seite {page} von {pages};Page {page} of {pages};;pending_user_review
+documents.240;Marquer comme {status};Als {status} markieren;Mark as {status};;pending_user_review
+documents.241;Marquer la commande comme « {status} » ?;Auftrag als „{status}“ markieren?;Mark order as “{status}”?;;pending_user_review
+documents.242;État de la commande confirmé : {status};Auftragsstatus bestätigt: {status};Order status confirmed: {status};;pending_user_review
+documents.243;{name} (enregistré);{name} (gespeichert);{name} (saved);;pending_user_review
+documents.244;Aller à la facture concernée {number};Zur betroffenen Rechnung {number};Go to affected invoice {number};;pending_user_review
+documents.245;Écriture d’origine {id} : {amount} f. Encore disponible : {available} f.;Ursprungsbuchung {id}: {amount} f. Noch verfügbar: {available} f.;Original entry {id}: {amount} f. Still available: {available} f.;;pending_user_review
+documents.246;Mode du paiement d’origine : {method}. Aucun remboursement réel.;Zahlungsart des Originals: {method}. Kein tatsächlicher Geldrückfluss.;Original payment method: {method}. No actual money is returned.;;pending_user_review
+documents.247;{explanation} Montant : {amount} f. Motif : {reason};{explanation} Betrag: {amount} f. Grund: {reason};{explanation} Amount: {amount} f. Reason: {reason};;pending_user_review
+documents.248;Enregistrer un paiement de {amount} f par {method} pour la facture {number} ? Confirmer uniquement l’argent réellement reçu.;Zahlung von {amount} f per {method} für Rechnung {number} erfassen? Nur tatsächlich erhaltenes Geld bestätigen.;Record payment of {amount} f by {method} for invoice {number}? Confirm only money actually received.;;pending_user_review
+documents.249;Date et heure du paiement : {time};Zahlungszeitpunkt: {time};Payment time: {time};;pending_user_review
+documents.250;Écriture {id};Buchung {id};Entry {id};;pending_user_review
+documents.251; · Origine {id}; · Bezug {id}; · Original {id};;pending_user_review
+documents.252;Référence : {reference};Referenz: {reference};Reference: {reference};;pending_user_review
+documents.253;Destinataire : {name} · {phone} · {email};Empfänger: {name} · {phone} · {email};Recipient: {name} · {phone} · {email};;pending_user_review
+documents.254;Facture {number};Rechnung {number};Invoice {number};;pending_user_review
+documents.255;Date {date};Datum {date};Date {date};;pending_user_review
+documents.256;Facture {number} - suite;Rechnung {number} - Fortsetzung;Invoice {number} - continued;;pending_user_review
+documents.257;Créée par : {name};Erstellt von: {name};Created by: {name};;pending_user_review
+documents.258;Facture : {number};Rechnung: {number};Invoice: {number};;pending_user_review
+documents.259;Date de facture : {date};Rechnungsdatum: {date};Invoice date: {date};;pending_user_review
+documents.260;Client : {name};Kunde: {name};Customer: {name};;pending_user_review
+documents.261;Sous-total : {amount};Zwischensumme: {amount};Subtotal: {amount};;pending_user_review
+documents.262;Supplément : {amount};Zuschlag: {amount};Surcharge: {amount};;pending_user_review
+documents.263;Réduction du prix : −{amount};Preisreduzierung: −{amount};Price reduction: −{amount};;pending_user_review
+documents.264;Montant total : {amount};Gesamtbetrag: {amount};Total amount: {amount};;pending_user_review
+documents.265;Déjà payé : {amount};Bereits bezahlt: {amount};Already paid: {amount};;pending_user_review
+documents.266;Reste à payer : {amount};Noch zu zahlen: {amount};Still to pay: {amount};;pending_user_review
+documents.267;Retrait prévu : {date};Voraussichtlich abholbar: {date};Expected collection: {date};;pending_user_review
+documents.268;État de la commande : {status};Auftragsstatus: {status};Order status: {status};;pending_user_review
+documents.269;Paiement : {status};Zahlung: {status};Payment: {status};;pending_user_review
+documents.270;Prestations :;Leistungen:;Services:;;pending_user_review
+documents.271;FACTURE;RECHNUNG;INVOICE;;pending_user_review
+documents.272;PRESTATIONS;LEISTUNGEN;SERVICES;;pending_user_review
+documents.273;TOTAL;GESAMT;TOTAL;;pending_user_review
+documents.274;RESTE À PAYER;NOCH ZU ZAHLEN;STILL TO PAY;;pending_user_review
+documents.275;ANNULÉE;STORNIERT;CANCELLED;;pending_user_review
+documents.276;Rechercher des commandes…;Aufträge suchen …;Search orders…;;pending_user_review
+documents.277;Rechercher;Suchen;Search;;pending_user_review
+documents.278;Actualiser les commandes;Aufträge aktualisieren;Refresh orders;;pending_user_review
+documents.279;Pages des commandes;Auftragsseiten;Order pages;;pending_user_review
+documents.280;Lignes de la commande;Auftragspositionen;Order items;;pending_user_review
+documents.281;Rechercher des factures…;Rechnungen suchen …;Search invoices…;;pending_user_review
+documents.282;Actualiser les factures;Rechnungen aktualisieren;Refresh invoices;;pending_user_review
+documents.283;Liste des factures;Rechnungsliste;Invoice list;;pending_user_review
+documents.284;Pages des factures;Rechnungsseiten;Invoice pages;;pending_user_review
+documents.285;L’application enregistre l’argent reçu et n’effectue aucun transfert.;Die App erfasst erhaltenes Geld und führt keine Überweisung aus.;The app records money received and does not transfer funds.;;pending_user_review
+documents.286;p. ex. 600,00;z. B. 600,00;e.g. 600.00;;pending_user_review
+documents.287;Écritures de paiement;Zahlungsbuchungen;Payment entries;;pending_user_review
+documents.288;Pages du journal des paiements;Seiten des Zahlungsjournals;Payment journal pages;;pending_user_review
+documents.289;Prêt;Fertig;Ready;;pending_user_review
+documents.290;Aperçu des commandes;Auftragsübersicht;Order overview;;pending_user_review
+documents.291;Identifiant de commande;Auftrags-ID;Order ID;;pending_user_review
+documents.292;Paiement enregistré. Facture actuelle chargée.;Zahlung erfasst. Aktueller Rechnungsstand geladen.;Payment recorded. Current invoice state loaded.;;pending_user_review
+documents.293;Erreur d’écriture contrepassée. Facture actuelle chargée.;Fehlbuchung zurückgenommen. Aktueller Rechnungsstand geladen.;Incorrect entry reversed. Current invoice state loaded.;;pending_user_review
+documents.294;Remboursement enregistré. Facture actuelle chargée.;Erstattung erfasst. Aktueller Rechnungsstand geladen.;Refund recorded. Current invoice state loaded.;;pending_user_review
+documents.295;Lignes de la facture;Rechnungspositionen;Invoice items;;pending_user_review
+documents.296;Vos commandes et factures;Ihre Aufträge und Rechnungen;Your orders and invoices;;pending_user_review
+documents.297;Actualiser mes commandes;Meine Aufträge aktualisieren;Refresh my orders;;pending_user_review
+documents.298;Chargement de vos commandes…;Eigene Aufträge werden geladen …;Loading your orders…;;pending_user_review
+documents.299;Vous n’avez pas encore de commande.;Noch keine eigenen Aufträge vorhanden.;You have no orders yet.;;pending_user_review
+documents.300;Commande annulée;Auftrag storniert;Order cancelled;;pending_user_review
+documents.301;Aucun retrait n’est prévu pour cette commande.;Für diesen Auftrag ist keine Abholung vorgesehen.;No collection is planned for this order.;;pending_user_review
+documents.302;Votre commande a été retirée.;Ihr Auftrag wurde abgeholt.;Your order has been collected.;;pending_user_review
+documents.303;Retrait prévu;Voraussichtlich abholbereit;Expected to be ready for collection;;pending_user_review
+documents.304;Solde (annulé);Rest (storniert);Balance (cancelled);;pending_user_review
+documents.305;Ouvrir la facture de « {title} »;Rechnung für {title} öffnen;Open invoice for {title};;pending_user_review
+documents.306;Pages de mes commandes;Seiten meiner Aufträge;My order pages;;pending_user_review
+documents.307;Retour à mes commandes;Zurück zu meinen Aufträgen;Back to my orders;;pending_user_review
+documents.308;Ma facture;Meine Rechnung;My invoice;;pending_user_review
+documents.309;Consulter et restaurer les enregistrements archivés.;Archivierte Datensätze ansehen und wiederherstellen.;View and restore archived records.;;pending_user_review
+documents.310;Enregistrements archivés;Archivierte Datensätze;Archived records;;pending_user_review
+documents.311;Rubrique;Bereich;Area;;pending_user_review
+documents.312;Enregistrements;Datensätze;Records;;pending_user_review
+documents.313;Actualiser les archives;Archiv aktualisieren;Refresh archive;;pending_user_review
+documents.314;Chargement des archives…;Archiv wird geladen …;Loading archive…;;pending_user_review
+documents.315;Aucun enregistrement archivé dans la rubrique « {area} ».;Keine archivierten {area} vorhanden.;No archived records in {area}.;;pending_user_review
+documents.316;Aperçu des archives;Archivübersicht;Archive overview;;pending_user_review
+documents.317;Enregistrement;Datensatz;Record;;pending_user_review
+documents.318;Historique;Verlauf;History;;pending_user_review
+documents.319;Restaurer;Wiederherstellen;Restore;;pending_user_review
+documents.320;Restauré;Wiederhergestellt;Restored;;pending_user_review
+documents.321;Pages des archives;Seiten des Archivs;Archive pages;;pending_user_review
+documents.322;Historique · {name};Verlauf · {name};History · {name};;pending_user_review
+documents.323;Fermer l’historique;Verlauf schließen;Close history;;pending_user_review
+documents.324;Chargement de l’historique…;Verlauf wird geladen …;Loading history…;;pending_user_review
+documents.325;Aucune entrée dans l’historique.;Keine Verlaufseinträge vorhanden.;No history entries available.;;pending_user_review
+documents.326;Historique d’archivage;Archivverlauf;Archive history;;pending_user_review
+documents.327;Effectué par;Ausgeführt von;Performed by;;pending_user_review
+documents.328;Pages de l’historique d’archivage;Seiten des Archivverlaufs;Archive history pages;;pending_user_review
+documents.329;Recharger l’historique;Verlauf erneut laden;Reload history;;pending_user_review
+documents.330;"Restaurer « {name} » ? La commande et sa facture sont restaurées ensemble ; leurs propriétaires doivent être disponibles.";"„{name}“ wiederherstellen? Bei Auftrag/Rechnung wird das zusammengehörige Paar wiederhergestellt; Besitzer müssen verfügbar sein.";"Restore “{name}”? An order and its invoice are restored together; their owners must be available.";;pending_user_review
+documents.331;Date;Datum;Date;;pending_user_review
+documents.332;Lecture seule;Nur lesen;Read only;;pending_user_review
+documents.333;Les employés ont un accès en lecture seule. Une ancienne autorisation supplémentaire ne permet aucune modification.;Mitarbeiter dürfen ausschließlich lesen. Ein gespeichertes Zusatzrecht erlaubt keine Änderungen.;Employees have read-only access. A previously stored additional permission does not allow changes.;;pending_user_review
+documents.334;Ouvrir le profil client de {name};Kundenprofil von {name} öffnen;Open customer profile for {name};;pending_user_review
+documents.335;Informer le client;Kunden informieren;Inform customer;;pending_user_review

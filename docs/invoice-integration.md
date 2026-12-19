@@ -1,5 +1,7 @@
 # 09.4.6 – Rechnungsfunktionen: Integrationsabschluss
 
+Aktueller Gesamtauftrag15.12.2026: Rücknahme-/Erstattungs-/Storno-UI, Auftrags-/Kunden-/Katalog-/Archivverwaltung und Kundenportal sind ergänzt; bekannte Rollen- und Finanzregeln bleiben erhalten. Sitzungssperre nach5 Minuten mit Warnung ist bestätigt, Nachrichten bleiben manuelle Geräteentwürfe. Frühere Angaben zum damals noch offenen nächsten Einzelschritt sind historische Nachweise. Gesamtfreigabe noch offen. Siehe [Gesamtumsetzung und Abnahme](app-completion.md).
+
 Abnahmeupdate15.12.2026: Nutzer bestätigt korrekte Funktion und genehmigt09.5.3 im implementierten Zahlungs-/Journalumfang. Keine zusätzlichen Tests bei dieser Markdown-Pflege; letzte tatsächliche Nachweise in context.md. Keine neue agentenseitige Live-/Geldtransfer-/Druckprüfung. Rücknahme-/Erstattungsbedienung bleibt der vorgeschlagene nächste Schritt09.5.4; kein automatischer Commit.
 
 ## 09.5.3 – Zahlungserfassung und frische Kundenbelege
@@ -58,3 +60,29 @@ Keine neue Zahlungserfassung, Suche, Sortiersteuerung, Stornobedienung, automati
 Frontend Baseline1096, abschließend1098/1098 in40 Dateien, beide TypeScript-Prüfungen und Produktionsbuild erfolgreich. Backend Maven clean test445/445 in34 Klassen, keine Fehler/Skips. Bestehende vier tatsächliche Muster-/Stress-PDFs erneut auf Text/Ränder/Seiten/Summen geprüft. Keine Produkt-/API-/Layoutänderung, zusätzliche Live-API-/Browserprüfung, normale Datenbankmutation, echte Nachricht/Druckaktion oder Commit. Abschlussbestätigung09.4.6 offen, frühere Einzelabnahmen gelten weiter.
 
 Abschlussfreigabe14.12.2026: Nutzer hat den erfolgreichen Prüfbericht09.4.6 bestätigt; Kapitel09.4 im vereinbarten Umfang abgeschlossen. Ältere offene Abschlussnotizen sind historisch. Keine neuen Tests oder zusätzlichen realen Versand-/Drucknachweise. Nach Nutzer-Commit Zahlungsanforderungen/Backend-Vertrag als09.5.1 separat abstimmen.
+
+
+## Neue Rechnungsdetail-Gestaltung
+
+Kundendaten und Zahlungsübersicht getrennt, Rest hervorgehoben, Katalogtabelle, Fortschrittskarte, separate Zahlungen und Belegausgabe. Weitere Aktionen bündelt Storno/Zugangssperre mit unveränderten Bestätigungen. Zahlung erfassen in der Zusammenfassung scrollt/fokussiert nur; echte Buchung bleibt im bestätigten Zahlungsformular. PDF und digitale Entwürfe bleiben während ungeklärter Änderungen gesperrt, Fertigmeldung nur bei bestätigtem COMPLETED und erlaubter Rolle. Papier ist weiterhin bewusst gewählter Fallback. Manuell Desktop/Mobil, Statuswechsel, Teilzahlung/Korrektur, Journal und PDF nach frischer Verifikation prüfen; aktuelle automatische Nachweise in context.md. Optische Abnahme offen.
+
+
+## Rechnungsliste – Suche und Zahlung
+
+Native Suchformularbedienung per Enter/Suchsymbol, serverseitiger Zahlungsfilter und separate Aktualisierung; Filter/Seite bleiben beim Detailaufruf/Rücklink erhalten. Querywechsel canceln alte Reads, Sessionwechsel entfernt sichtbare Daten. Manuell alle Zahlungszustände einschließlich Storno/Nullrechnung, mehrere Seiten und Rückkehr prüfen. Vollständige IDs bleiben als Text erhalten, Öffnen ist die eindeutige Zeilenaktion. Backend für payment-Parameter neu starten. Optische Abnahme offen, Nachweise in context.md.
+
+## Order/invoice localization – 2026-12-16
+
+FR/EN/DE now cover internal order/invoice lists/details, order correction/status/cancellation, payment entry/journal/reversal/refund and receipt delivery. Complete local confirmations and known errors translate at render boundaries; stored business data, raw enums, calculations and frozen writes are preserved. Lazy document catalogs load before guarded routes. Customer drafts/subjects and small PDFs/print use the selected language; PDF operations capture language and stale-language files/results are discarded, with no automatic regeneration or sending. Shared receipt host has its own language tag. Catalogue refresh is an accessible icon matching the list actions. Wolof remains French fallback;897 keys are awaiting review. Verified1330 tests/49 files, both TypeScript projects, production build and six in-memory multi-page receipt checks across FR/EN/DE and80mm/A6; only existing pako warning. Manual acceptance pending; backend unchanged. Remaining portal/archive wording is a subsequent slice.
+
+## Manual whole-app acceptance and employee notifications – 2026-12-17
+
+Wolof is paused. Use the new frontend docs/manual-app-acceptance.md, starting with Block1; all manual result fields are initially open. Finance follows explicit whole-app acceptance and still needs detailed rules/roles.
+
+EMPLOYEE may read and prepare customer text drafts/copy/share, including a ready notification only for COMPLETED noncancelled work. Employee PDF controls are absent and PDF handlers/service reject calls before resources/rendering, with session rechecks after async work. Existing ADMIN/MANAGER/ACCOUNTING documents and CUSTOMER-owned PDFs remain available. No new backend write permission or automatic sending. PDFs are generated locally, so this correction changes frontend authorization rather than a server PDF endpoint. Frontend1352 tests/50 files, both TypeScript projects and production build pass; only existing pako warning. Backend unchanged/not rerun (last511 successful tests). No manual browser/provider/print result claimed, no normal DB mutation or commit.
+
+## Existing-order administration – 2026-12-17
+
+MANAGER may create/intake and read orders; only ADMIN may edit/save existing content, progress status, cancel or archive an order/invoice pair. Frontend separates assignmentIntake from assignmentManagement and separates financial payment access from status/cancellation. Backend enforces the order rule through HTTP and service authorization; archive/restore controllers explicitly require ADMIN. ADMIN editing an OPEN order created by another employee preserves the original acceptor/customer. Existing business immutability, money and archive constraints remain. Other previously authorized customer/payment/document rights are unchanged by this order-role correction.
+
+Manual Block2 is paused after the user’s B2-02 report. R-A-01..04 in frontend docs/manual-app-acceptance.md compare both roles against the same OPEN order. Restart backend, refresh frontend and sign in again before retesting. No manual pass is inferred from automated results. Frontend1354 tests/50 files, app/spec TypeScript and production build pass; backend final count is recorded in context.md. No normal DB mutation, migration edit or commit.

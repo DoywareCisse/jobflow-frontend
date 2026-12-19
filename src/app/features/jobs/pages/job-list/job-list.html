@@ -1,50 +1,73 @@
 <section class="job-page" [attr.aria-busy]="loading()">
   <header class="page-header">
-    <div><h1>Leistungen</h1><p>Leistungskatalog mit Preisen je Einheit</p></div>
+    <div><h1>{{i18n.text('nav.services')}}</h1><p>{{i18n.text('intake.serviceCatalogueWithUnitPrices')}}</p></div>
     @if (canViewJobs()) {
-      <button type="button" class="refresh-button" [disabled]="loading() || imageSaving()" (click)="loadJobs()">Aktualisieren</button>
+      <button type="button" class="refresh-button" [disabled]="loading() || imageSaving()" (click)="loadJobs()" [attr.aria-label]="i18n.message('Aktualisieren')" [title]="i18n.message('Aktualisieren')"><svg viewBox="0 0 24 24" width="20" height="20" style="display:block" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
     }
+    @if(canManageImages()){<a routerLink="/jobs/create">{{i18n.text('intake.createService')}}</a>}
   </header>
-  @if (imageNotice(); as message) { <p role="status" class="image-notice">{{ message }}</p> }
+  @if(canViewJobs()) {<div class="catalogue-search"><label class="sr-only" for="catalogue-search">{{i18n.text('intake.searchServices')}}</label><input id="catalogue-search" type="search" maxlength="100" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="i18n.text('intake.searchServices')"/></div>}
+  @if (imageNotice(); as message) { <p role="status" class="image-notice">{{i18n.message(message)}}</p> }
   @if (imageEditor(); as editor) {
     <section class="image-editor" aria-labelledby="image-editor-title" [attr.aria-busy]="imageSaving()">
-      <h2 id="image-editor-title">Bild für {{ editor.job.name }} zuordnen</h2>
-      <p>Nur die Illustration wird geändert.</p>
+      <h2 id="image-editor-title">{{i18n.message('Bild für {name} zuordnen',{name:editor.job.name})}}</h2>
+      <p class="image-hint">{{i18n.text('intake.onlyTheIllustrationWillChange')}}</p>
+      <div class="image-editor-body">
       <app-job-illustration [illustrationKey]="editor.key" />
-      <label for="illustrationKey">Motiv</label>
+      <div class="image-editor-controls">
+      <label for="illustrationKey" class="sr-only">{{i18n.text('intake.selectImage')}}</label>
       <select id="illustrationKey" [value]="editor.key" [disabled]="imageSaving() || editor.phase === 'uncertain'" (change)="chooseImage($any($event.target).value)">
-        @for (option of imageOptions; track option.key) { <option [value]="option.key">{{ option.label }}</option> }
+        @for (option of imageOptions; track option.key) { <option [value]="option.key">{{i18n.message(option.label)}}</option> }
       </select>
-      @if (editor.message) { <p role="alert">{{ editor.message }}</p> }
+      @if (editor.message) { <p role="alert">{{i18n.message(editor.message)}}</p> }
       <div class="image-actions">
-        <button type="button" class="save-image" [disabled]="imageSaving() || editor.phase === 'uncertain' || editor.key === (editor.job.illustrationKey ?? 'GENERAL')" (click)="saveImage()">{{ imageSaving() ? 'Wird gespeichert …' : 'Bildzuordnung speichern' }}</button>
-        <button type="button" class="cancel-image" [disabled]="imageSaving()" (click)="cancelImageEditor()">Abbrechen</button>
-        @if (editor.phase === 'uncertain') { <button type="button" (click)="loadJobs()">Gespeicherte Zuordnung prüfen</button> }
+        <button type="button" class="save-image" [disabled]="imageSaving() || editor.phase === 'uncertain' || editor.key === (editor.job.illustrationKey ?? 'GENERAL')" (click)="saveImage()">{{i18n.text('management.save')}}</button>
+        <button type="button" class="cancel-image" [disabled]="imageSaving()" (click)="cancelImageEditor()">{{i18n.text('management.cancel')}}</button>
+        @if (editor.phase === 'uncertain') { <button type="button" (click)="loadJobs()">{{i18n.text('intake.inspectSavedIllustration')}}</button> }
+      </div>
+      </div>
       </div>
     </section>
   }
   @if (!canViewJobs()) {
-    <div class="state-panel error-state" role="alert">Keine Berechtigung zum Anzeigen der Leistungen.</div>
+    <div class="state-panel error-state" role="alert">{{i18n.text('intake.youCannotViewServices')}}</div>
   } @else if (loading()) {
-    <div class="state-panel loading-state" role="status">Leistungen werden geladen …</div>
+    <div class="state-panel loading-state" role="status">{{i18n.text('intake.loadingServices')}}</div>
   } @else if (errorMessage(); as message) {
     <div class="state-panel error-state" role="alert">
-      <h2>Fehler beim Laden</h2><p>{{ message }}</p>
-      <button type="button" class="retry-button" (click)="loadJobs()">Erneut versuchen</button>
+      <h2>{{i18n.text('management.loadingFailed')}}</h2><p>{{i18n.message(message)}}</p>
+      <button type="button" class="retry-button" (click)="loadJobs()">{{i18n.text('management.tryAgain')}}</button>
     </div>
   } @else if (empty()) {
-    <div class="state-panel empty-state" role="status"><h2>Keine Leistungen vorhanden</h2><p>Es sind noch keine Leistungen im Katalog hinterlegt.</p></div>
+    <div class="state-panel empty-state" role="status"><h2>{{i18n.text('intake.noServicesYet')}}</h2><p>{{i18n.text('intake.noServicesAreRecordedInTheCatalogueYet')}}</p></div>
   } @else if (loaded()) {
     <div class="job-card">
-      <div class="table-header"><h2>Leistungskatalog</h2><span class="job-count">{{ jobs().length }} Leistungen</span></div>
-      <div class="table-wrapper" role="region" aria-label="Leistungskatalog" tabindex="0">
+      <div class="table-header"><h2>{{i18n.text('intake.serviceCatalogue')}}</h2><span class="job-count">{{i18n.message('{count} Leistungen',{count:filteredJobs().length})}}</span></div>
+      <div class="table-wrapper" role="region" [attr.aria-label]="i18n.text('intake.serviceCatalogue')" tabindex="0">
         <table>
-          <caption class="sr-only">Leistungen und Preise je Einheit</caption>
-          <thead><tr><th scope="col">ID</th><th scope="col">Leistung</th><th scope="col">Beschreibung</th><th scope="col">Einheit</th><th scope="col">Preis</th></tr></thead>
+          <caption class="sr-only">{{i18n.text('intake.servicesAndPricesPerUnit')}}</caption>
+          <thead><tr><th scope="col" class="job-id">ID</th><th scope="col" class="job-service">{{i18n.text('intake.service')}}</th><th scope="col">{{i18n.text('intake.description')}}</th><th scope="col" class="unit">{{i18n.text('intake.unit')}}</th><th scope="col" class="price">{{i18n.text('intake.price')}}</th>@if(canManageImages()){<th scope="col" class="job-actions">{{i18n.text('management.action')}}</th>}</tr></thead>
           <tbody>
-            @for (job of jobs(); track job.id) {
-              <tr><td class="job-id">{{ job.id }}</td><td><div class="job-name"><app-job-illustration [illustrationKey]="job.illustrationKey" /><span>{{ job.name }}</span></div>@if (canManageImages()) { <button type="button" class="assign-image" [disabled]="imageSaving() || imageEditor() !== null" [attr.aria-label]="'Bild für ' + job.name + ' zuordnen'" (click)="openImageEditor(job)">Bild zuordnen</button> }</td><td>{{ job.description || '—' }}</td>
-                <td class="unit">{{ unitLabel(job.unit) }}</td><td class="price">{{ formatPrice(job.unitPrice) }} {{ job.currency }}</td></tr>
+            @for (job of filteredJobs(); track job.id) {
+              <tr><td class="job-id">{{ job.id }}</td><td class="job-service">
+                <div class="job-name">
+                  <app-job-illustration [illustrationKey]="job.illustrationKey" />
+                  <div class="job-label">
+                    <span class="job-title">{{ job.name }}</span>
+                    @if (canManageImages()) {
+                      <button type="button" class="assign-image" [disabled]="imageSaving() || imageEditor() !== null" [attr.aria-label]="i18n.message('Bild für {name} zuordnen',{name:job.name})" (click)="openImageEditor(job)">{{i18n.text('intake.assignImage')}}</button>
+                    }
+                  </div>
+                </div>
+              </td><td class="job-description">{{ job.description || '—' }}</td>
+                <td class="unit">{{ unitLabel(job.unit) }}</td><td class="price">{{ formatPrice(job.unitPrice) }} f</td>
+                @if(canManageImages()){
+                  <td class="job-actions"><a class="edit-job" [routerLink]="['/jobs',job.id,'edit']" [attr.aria-label]="i18n.message('Leistung {name} bearbeiten',{name:job.name})">
+                    <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 5 5-12 12H4v-5L16 3Z"/><path d="m13 6 5 5"/></svg>
+                    <span>{{i18n.text('management.edit')}}</span>
+                  </a></td>
+                }
+              </tr>
             }
           </tbody>
         </table>

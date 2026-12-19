@@ -1,154 +1,167 @@
 <section class="intake-page">
-  <header><p class="eyebrow">Kunde und Leistungen erfassen</p><h1>Auftragsannahme</h1><p class="draft-notice" role="status">{{ savedResult() ? 'Aufnahme gespeichert.' : saving() ? 'Aufnahme wird gespeichert …' : 'Entwurf – noch nicht gespeichert.' }}</p></header>
+  <header><p class="eyebrow">{{i18n.text('intake.enterCustomerAndServices')}}</p><h1>{{i18n.text('nav.intake')}}</h1><p class="draft-notice" role="status">{{ savedResult() ? i18n.text('intake.intakeSaved') : saving() ? i18n.text('intake.savingIntake') : i18n.text('intake.draftNotSavedYet') }}</p></header>
   @if (!canUse()) {
-    <p role="alert">Keine Berechtigung zur Auftragsannahme.</p>
+    <p role="alert">{{i18n.text('intake.youCannotAcceptOrders')}}</p>
   } @else if (!canEdit()) {
-    <p role="alert">Für die Auftragsannahme muss dein Konto einem aktiven Mitarbeiter zugeordnet sein.</p>
+    <p role="alert">{{i18n.text('intake.yourAccountMustBeLinkedToAnActiveEmployee')}}</p>
   } @else {
-    <p>Aufgenommen von <strong>{{ employeeName() }}</strong></p>
+    <p>{{i18n.text('intake.acceptedBy')}} <strong>{{ employeeName() }}</strong></p>
     @if (savedResult(); as result) {
       <section class="panel saved-panel" aria-labelledby="saved-title">
-        <h2 id="saved-title">Auftrag erfolgreich angenommen</h2>
-        <p role="status">Auftrag und Rechnung sind gespeichert.</p>
-        <dl class="review-details"><dt>Auftrags-ID</dt><dd>{{ result.id }}</dd><dt>Kunden-ID</dt><dd>{{ result.customerId }}</dd><dt>Rechnungsnummer</dt><dd>{{ result.invoice.invoiceNumber }}</dd><dt>Kunde</dt><dd>{{ result.invoice.customerFirstName }} {{ result.invoice.customerLastName }}</dd><dt>Telefon</dt><dd>{{ result.invoice.customerPhone }}</dd><dt>Priorität</dt><dd>{{ result.priority }}</dd><dt>Termin</dt><dd>{{ serverDate(result.dueDate) }}</dd></dl>
-        <dl class="totals"><dt>Zwischensumme</dt><dd>{{ serverMoney(result.invoice.subtotal) }} FCFA</dd><dt>Zuschlag</dt><dd>{{ serverMoney(result.invoice.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ serverMoney(result.invoice.amountTotal) }} FCFA</strong></dd><dt>Gespeicherte Zahlung</dt><dd>{{ serverMoney(result.invoice.amountPaid) }} FCFA</dd><dt>Restbetrag</dt><dd>{{ serverMoney(result.invoice.balance) }} FCFA</dd><dt>Zahlungsstatus</dt><dd>{{ result.invoice.paid ? 'Bezahlt' : 'Offen' }}</dd></dl>
-        @if (storedPriceChanged()) {<p role="status">Die gespeicherten Beträge oder Einheiten weichen von der Vorschau ab. Oben stehen die bestätigten Serverdaten.</p>}
-        <p><a class="view-invoice" [routerLink]="['/invoices', result.invoice.id]">Rechnung anzeigen</a></p>
-        <button type="button" class="new-intake" (click)="newIntake()">Neuen Auftrag aufnehmen</button>
+        <h2 id="saved-title">{{i18n.text('intake.orderAcceptedSuccessfully')}}</h2>
+        <p role="status">{{i18n.text('intake.orderAndInvoiceAreSaved')}}</p>
+        <dl class="review-details"><dt>{{i18n.text('intake.orderID')}}</dt><dd>{{ result.id }}</dd><dt>{{i18n.text('intake.customerID')}}</dt><dd>{{ result.customerId }}</dd><dt>{{i18n.text('auth.invoiceNumber')}}</dt><dd>{{ result.invoice.invoiceNumber }}</dd><dt>{{i18n.text('intake.customer')}}</dt><dd>{{ result.invoice.customerFirstName }} {{ result.invoice.customerLastName }}</dd><dt>{{i18n.text('intake.phoneLabel161')}}</dt><dd>{{ result.invoice.customerPhone }}</dd><dt>{{i18n.text('intake.priority')}}</dt><dd>{{i18n.message(result.priority)}}</dd><dt>{{i18n.text('intake.date')}}</dt><dd>{{ serverDate(result.dueDate) }}</dd></dl>
+        <dl class="totals"><dt>{{i18n.text('intake.subtotal')}}</dt><dd>{{ serverMoney(result.invoice.subtotal) }} f</dd><dt>{{i18n.text('intake.surcharge')}}</dt><dd>{{ serverMoney(result.invoice.surcharge) }} f</dd><dt><strong>{{i18n.text('intake.totalAmount')}}</strong></dt><dd><strong>{{ serverMoney(result.invoice.amountTotal) }} f</strong></dd><dt>{{i18n.text('intake.savedPayment')}}</dt><dd>{{ serverMoney(result.invoice.amountPaid) }} f</dd><dt>{{i18n.text('intake.balanceDue')}}</dt><dd>{{ serverMoney(result.invoice.balance) }} f</dd><dt>{{i18n.text('intake.paymentStatus')}}</dt><dd>{{ result.invoice.paid ? i18n.text('intake.paid') : i18n.text('status.OPEN') }}</dd></dl>
+        @if (storedPriceChanged()) {<p role="status">{{i18n.text('intake.savedAmountsOrUnitsDifferFromThePreviewConfirmed')}}</p>}
+        <p><a class="view-invoice" [routerLink]="['/invoices', result.invoice.id]">{{i18n.text('intake.viewInvoice')}}</a></p>
+        <button type="button" class="new-intake" (click)="newIntake()">{{i18n.text('intake.acceptAnotherOrder')}}</button>
       </section>
     } @else if (displayReview(); as summary) {
       <section class="panel review-panel" aria-labelledby="review-title">
-        <h2 id="review-title">Angaben prüfen</h2>
-        <p class="draft-notice" role="status">{{ saving() ? 'Aufnahme wird übermittelt. Bitte warten.' : submissionState().phase === 'uncertain' ? 'Speicherzustand ungeklärt.' : 'Prüfansicht – noch keine erfolgreiche Speicherung bestätigt.' }}</p>
-        @if (submitMessage(); as message) {<p role="alert" class="submit-error">{{ message }}</p>}
-        @if (preflightError(); as message) {<p role="alert">{{ message }}</p>}
-        <h3>Kunde</h3>
+        <h2 id="review-title">{{i18n.text('intake.reviewDetails')}}</h2>
+        <p class="draft-notice" role="status">{{ saving() ? i18n.text('intake.submittingIntakePleaseWait') : submissionState().phase === 'uncertain' ? i18n.text('intake.savingStateIsUncertain') : i18n.text('intake.reviewNoSuccessfulSaveConfirmedYet') }}</p>
+        @if (submitMessage(); as message) {<p role="alert" class="submit-error">{{i18n.message(message)}}</p>}
+        @if (preflightError(); as message) {<p role="alert">{{i18n.message(message)}}</p>}
+        <h3>{{i18n.text('intake.customer')}}</h3>
         <p><strong>{{ summary.customer.firstName }} {{ summary.customer.lastName }}</strong></p>
-        <p>{{ summary.customer.id === null ? 'Neuer Kunde' : 'Bestehender Kunde · ID ' + summary.customer.id }}</p>
-        <dl class="review-details"><dt>Telefon</dt><dd>{{ summary.customer.phone }}</dd><dt>E-Mail</dt><dd>{{ summary.customer.email || '—' }}</dd><dt>Adresse</dt><dd>{{ summary.customer.address || '—' }}</dd></dl>
-        <h3>Auftrag</h3><p><strong>{{ summary.title }}</strong></p><p>{{ summary.description || 'Keine zusätzliche Beschreibung' }}</p>
-        <dl class="review-details"><dt>Priorität</dt><dd>{{ summary.priority === 'EXPRESS' ? 'EXPRESS · 50 % Aufschlag' : 'NORMAL' }}</dd><dt>Voraussichtlicher Termin</dt><dd>{{ summary.dueDate }}</dd><dt>Zahlungswahl</dt><dd>{{ summary.paymentSelected ? 'Als vollständig bezahlt ausgewählt (Entwurf)' : 'Noch keine Zahlung bestätigt' }}</dd></dl>
-        <h3>Leistungen und Preisvorschau</h3>
-        <div class="review-table" role="region" aria-label="Leistungen der Prüfansicht" tabindex="0"><table>
-          <caption class="sr-only">Preisvorschau je Position</caption>
-          <thead><tr><th scope="col">Leistung</th><th scope="col">Menge</th><th scope="col">Einzelpreis</th><th scope="col">Betrag</th></tr></thead>
-          <tbody>@for (line of summary.lines; track line.job.id) {<tr><td>{{ line.job.name }}</td><td>{{ quantityLabel(line.quantity) }} {{ unitLabel(line.job.unit) }}</td><td>{{ money(line.unitCents) }} FCFA</td><td>{{ money(line.totalCents) }} FCFA</td></tr>}</tbody>
+        <p>{{ summary.customer.id === null ? i18n.text('intake.newCustomer') : 'Bestehender Kunde · ID ' + summary.customer.id }}</p>
+        <dl class="review-details"><dt>{{i18n.text('intake.phoneLabel161')}}</dt><dd>{{ summary.customer.phone }}</dd><dt>{{i18n.text('management.email')}}</dt><dd>{{ summary.customer.email || '—' }}</dd><dt>{{i18n.text('management.address')}}</dt><dd>{{ summary.customer.address || '—' }}</dd></dl>
+        <h3>{{i18n.text('intake.order')}}</h3><p><strong>{{ summary.title }}</strong></p><p>{{ summary.description || i18n.text('intake.noAdditionalDescription') }}</p>
+        <dl class="review-details"><dt>{{i18n.text('intake.priority')}}</dt><dd>{{ summary.priority ==='EXPRESS' ? i18n.text('intake.eXPRESS50Surcharge') : i18n.text('intake.nORMAL') }}</dd><dt>{{i18n.text('intake.estimatedDate')}}</dt><dd>{{ summary.dueDate }}</dd><dt>{{i18n.text('intake.paymentSelection')}}</dt><dd>{{ summary.paymentSelected ? i18n.text('intake.fullPaymentSelectedDraft') : i18n.text('intake.noPaymentConfirmedYet') }}</dd></dl>
+        <h3>{{i18n.text('intake.servicesAndPricePreview')}}</h3>
+        <div class="review-table" role="region" [attr.aria-label]="i18n.text('intake.servicesInTheReviewView')" tabindex="0"><table>
+          <caption class="sr-only">{{i18n.text('intake.pricePreviewPerLine')}}</caption>
+          <thead><tr><th scope="col">{{i18n.text('intake.service')}}</th><th scope="col">{{i18n.text('intake.quantity')}}</th><th scope="col">{{i18n.text('intake.unitPrice')}}</th><th scope="col">{{i18n.text('intake.amount')}}</th></tr></thead>
+          <tbody>@for (line of summary.lines; track line.job.id) {<tr><td>{{ line.job.name }}</td><td>{{ quantityLabel(line.quantity) }} {{ unitLabel(line.job.unit) }}</td><td>{{ money(line.unitCents) }} f</td><td>{{ money(line.totalCents) }} f</td></tr>}</tbody>
         </table></div>
-        <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(summary.subtotal) }} FCFA</dd><dt>{{ summary.priority === 'EXPRESS' ? 'EXPRESS-Zuschlag (50 %)' : 'Zuschlag' }}</dt><dd>{{ money(summary.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(summary.total) }} FCFA</strong></dd><dt>Als Zahlung vorgemerkt</dt><dd>{{ money(summary.paid) }} FCFA</dd><dt>Verbleibender Betrag</dt><dd>{{ money(summary.balance) }} FCFA</dd></dl>
-        <p>Unverbindliche Vorschau anhand des geladenen Katalogs. Beim späteren Speichern legt der Server Preise, Beträge und Termin fest.</p>
+        <dl class="totals"><dt>{{i18n.text('intake.subtotal')}}</dt><dd>{{ money(summary.subtotal) }} f</dd><dt>{{ summary.priority ==='EXPRESS' ? i18n.text('intake.eXPRESSSurcharge50') : i18n.text('intake.surcharge') }}</dt><dd>{{ money(summary.surcharge) }} f</dd><dt><strong>{{i18n.text('intake.totalAmount')}}</strong></dt><dd><strong>{{ money(summary.total) }} f</strong></dd><dt>{{i18n.text('intake.paymentPlanned')}}</dt><dd>{{ money(summary.paid) }} f</dd><dt>{{i18n.text('intake.remainingAmount')}}</dt><dd>{{ money(summary.balance) }} f</dd></dl>
+        <p>{{i18n.text('intake.nonBindingPreviewBasedOnTheLoadedCatalogueThe')}}</p>
         <div class="submission-actions">
           @if (submissionState().phase === 'uncertain') {
-            <button type="button" class="retry-intake" (click)="retryIntake()">Dieselbe Anfrage erneut prüfen</button>
-            <p>Inhalt und Übermittlungsschlüssel bleiben unverändert. Nach Neuladen oder Abmelden ist die Wiederaufnahme nicht garantiert; dann gespeicherte Aufträge prüfen.</p>
+            <button type="button" class="retry-intake" (click)="retryIntake()">{{i18n.text('intake.inspectTheSameRequestAgain')}}</button>
+            <p>{{i18n.text('intake.contentAndSubmissionKeyRemainUnchangedAfterReloadOr')}}</p>
           } @else {
-            <button type="button" class="save-intake" [disabled]="saving()" (click)="saveIntake()">{{ saving() ? 'Wird gespeichert …' : 'Auftrag annehmen und Rechnung erstellen' }}</button>
+            <button type="button" class="save-intake" [disabled]="saving()" (click)="saveIntake()">{{ saving() ? i18n.text('management.saving') : i18n.text('intake.acceptOrderAndCreateInvoice') }}</button>
           }
-          <button type="button" class="back-to-edit" [disabled]="saving() || submissionState().phase === 'uncertain'" (click)="backToEditing()">Zurück zur Bearbeitung</button>
+          <button type="button" class="back-to-edit" [disabled]="saving() || submissionState().phase === 'uncertain'" (click)="backToEditing()">{{i18n.text('intake.backToEditing')}}</button>
         </div>
       </section>
     } @else {
-      @if (restorationNotice(); as message) {<p role="status">{{ message }}</p>}
+      @if (restorationNotice(); as message) {<p role="status">{{i18n.message(message)}}</p>}
       @if (attemptedReview() && validationErrors().length) {
-        <div id="validation-summary" class="validation-summary" role="alert"><h2>Bitte Angaben prüfen</h2><ul>@for (error of validationErrors(); track $index) {<li>{{ error }}</li>}</ul></div>
+        <div id="validation-summary" class="validation-summary" role="alert"><h2>{{i18n.text('intake.pleaseReviewDetails')}}</h2><ul>@for (error of validationErrors(); track $index) {<li>{{i18n.message(error)}}</li>}</ul></div>
       }
+    <div class="intake-layout"><div class="intake-main">
     <form [formGroup]="customerForm" (submit)="$event.preventDefault()" class="panel">
-      <h2>1. Kunde</h2>
-      <fieldset class="mode-picker"><legend>Kundentyp</legend>
-        <label><input type="radio" name="customerMode" [checked]="customerMode() === 'new'" (change)="setCustomerMode('new')" /> Neuer Kunde</label>
-        <label><input type="radio" name="customerMode" [checked]="customerMode() === 'existing'" (change)="setCustomerMode('existing')" /> Bestehender Kunde</label>
+      <h2>{{i18n.text('intake.1Customer')}}</h2>
+      <fieldset class="mode-picker"><legend>{{i18n.text('intake.customerType')}}</legend>
+        <label><input type="radio" name="customerMode" [checked]="customerMode() === 'new'" (change)="setCustomerMode('new')" />{{i18n.text('intake.newCustomer')}}</label>
+        <label><input type="radio" name="customerMode" [checked]="customerMode() === 'existing'" (change)="setCustomerMode('existing')" />{{i18n.text('intake.existingCustomer')}}</label>
       </fieldset>
       @if (customerMode() === 'new') {
         <div class="field-grid">
-          <label for="firstName">Vorname *<input id="firstName" formControlName="firstName" [attr.aria-invalid]="customerForm.controls.firstName.touched && customerForm.controls.firstName.invalid" autocomplete="given-name" maxlength="255" /></label>
-          <label for="lastName">Nachname *<input id="lastName" formControlName="lastName" [attr.aria-invalid]="customerForm.controls.lastName.touched && customerForm.controls.lastName.invalid" autocomplete="family-name" maxlength="255" /></label>
-          <label for="customerPhone">Telefon *<span class="phone-input"><span>+221</span><input id="customerPhone" formControlName="phone" [attr.aria-invalid]="customerForm.controls.phone.touched && customerForm.controls.phone.invalid" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="771234567" maxlength="9" /></span></label>
-          <label for="customerEmail">E-Mail<input id="customerEmail" formControlName="email" [attr.aria-invalid]="customerForm.controls.email.touched && customerForm.controls.email.invalid" type="email" autocomplete="email" maxlength="255" /></label>
-          <label for="customerAddress" class="wide">Adresse<input id="customerAddress" formControlName="address" autocomplete="street-address" maxlength="255" /></label>
+          <label for="firstName">{{i18n.text('management.firstName')}}<input id="firstName" formControlName="firstName" [attr.aria-invalid]="customerForm.controls.firstName.touched && customerForm.controls.firstName.invalid" autocomplete="given-name" maxlength="255" /></label>
+          <label for="lastName">{{i18n.text('management.lastName')}}<input id="lastName" formControlName="lastName" [attr.aria-invalid]="customerForm.controls.lastName.touched && customerForm.controls.lastName.invalid" autocomplete="family-name" maxlength="255" /></label>
+          <label for="customerPhone">{{i18n.text('intake.phone')}}<span class="phone-input"><span>+221</span><input id="customerPhone" formControlName="phone" [attr.aria-invalid]="customerForm.controls.phone.touched && customerForm.controls.phone.invalid" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="771234567" maxlength="9" /></span></label>
+          <label for="customerEmail">{{i18n.text('management.email')}}<input id="customerEmail" formControlName="email" [attr.aria-invalid]="customerForm.controls.email.touched && customerForm.controls.email.invalid" type="email" autocomplete="email" maxlength="255" /></label>
+          <label for="customerAddress" class="wide">{{i18n.text('management.address')}}<input id="customerAddress" formControlName="address" autocomplete="street-address" maxlength="255" /></label>
         </div>
-        @if (customerForm.controls.firstName.touched && customerForm.controls.firstName.invalid) { <p class="field-error" role="alert">Vorname: 2–255 Zeichen erforderlich.</p> }
-        @if (customerForm.controls.lastName.touched && customerForm.controls.lastName.invalid) { <p class="field-error" role="alert">Nachname: 2–255 Zeichen erforderlich.</p> }
-        @if (customerForm.controls.phone.touched && customerForm.controls.phone.invalid) { <p class="field-error" role="alert">Telefon: neun Ziffern, beginnend mit 7, ohne +221 eingeben.</p> }
-        @if (customerForm.controls.email.touched && customerForm.controls.email.invalid) { <p class="field-error" role="alert">Bitte eine gültige E-Mail-Adresse eingeben.</p> }
-        @if (customerForm.controls.address.touched && customerForm.controls.address.invalid) { <p class="field-error" role="alert">Adresse darf höchstens 255 Zeichen enthalten.</p> }
+        @if (customerForm.controls.firstName.touched && customerForm.controls.firstName.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.firstName2255CharactersRequired')}}</p> }
+        @if (customerForm.controls.lastName.touched && customerForm.controls.lastName.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.lastName2255CharactersRequired')}}</p> }
+        @if (customerForm.controls.phone.touched && customerForm.controls.phone.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.phoneNineDigitsStartingWith7Without221')}}</p> }
+        @if (customerForm.controls.email.touched && customerForm.controls.email.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.pleaseEnterAValidEmailAddress')}}</p> }
+        @if (customerForm.controls.address.touched && customerForm.controls.address.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.addressMustNotExceed255Characters')}}</p> }
       } @else {
-        <label for="customerSearch">Kunde nach Name oder Telefon suchen</label>
+        <label for="customerSearch">{{i18n.text('intake.searchCustomerByNameOrPhone')}}</label>
         <input id="customerSearch" type="search" [value]="searchTerm()" (input)="searchCustomers($any($event.target).value)" autocomplete="off" />
-        @if (searchTerm().trim().length < 2) { <p>Mindestens zwei Zeichen eingeben.</p> }
-        @if (customerLoading()) { <p role="status">Kunden werden gesucht …</p> }
-        @if (customerError(); as message) { <div role="alert"><p>{{ message }}</p><button type="button" (click)="retryCustomers()">Kundensuche erneut versuchen</button></div> }
+        @if (searchTerm().trim().length < 2) { <p>{{i18n.text('intake.enterAtLeastTwoCharacters')}}</p> }
+        @if (customerLoading()) { <p role="status">{{i18n.text('intake.searchingCustomers')}}</p> }
+        @if (customerError(); as message) { <div role="alert"><p>{{i18n.message(message)}}</p><button type="button" (click)="retryCustomers()">{{i18n.text('intake.retryCustomerSearch')}}</button></div> }
         @if (customerPage(); as page) {
-          @if (page.content.length === 0) { <p role="status">Keine passenden Kunden gefunden.</p> }
+          @if (page.content.length === 0) { <p role="status">{{i18n.text('intake.noMatchingCustomersFound')}}</p> }
           <ul class="customer-results">
             @for (customer of page.content; track customer.id) {
               <li><button type="button" class="customer-option" [attr.aria-pressed]="selectedCustomer()?.id === customer.id" (click)="selectCustomer(customer)">
-                <strong>{{ customer.firstName }} {{ customer.lastname }}</strong><span>{{ customer.phone }}</span><span>Kunden-ID {{ customer.id }}</span>
+                <strong>{{ customer.firstName }} {{ customer.lastname }}</strong><span>{{ customer.phone }}</span><span>{{i18n.message('Kunden-ID {id}',{id:customer.id})}}</span>
               </button></li>
             }
           </ul>
           @if (page.totalPages > 1) {
-            <div class="paging"><button type="button" [disabled]="page.first || customerLoading()" (click)="customerPageMove(-1)">Zurück</button><span>Seite {{ page.number + 1 }} von {{ page.totalPages }} · {{ page.totalElements }} Kunden</span><button type="button" [disabled]="page.last || customerLoading()" (click)="customerPageMove(1)">Weiter</button></div>
+            <div class="paging"><button type="button" [disabled]="page.first || customerLoading()" (click)="customerPageMove(-1)">{{i18n.text('management.previous')}}</button><span>{{i18n.message('Seite {page} von {total}',{page:page.number + 1,total:page.totalPages})}} · {{i18n.message('{count} Kunden',{count:page.totalElements})}}</span><button type="button" [disabled]="page.last || customerLoading()" (click)="customerPageMove(1)">{{i18n.text('management.next')}}</button></div>
           }
         }
-        @if (selectedCustomer(); as customer) { <aside class="selection" role="status"><strong>Ausgewählt: {{ customer.firstName }} {{ customer.lastname }}</strong><p>{{ customer.phone }} · {{ customer.address || 'Keine Adresse hinterlegt' }}</p></aside> }
+        @if (selectedCustomer(); as customer) { <aside class="selection" role="status"><strong>{{i18n.message('Ausgewählt: {name}',{name:customer.firstName+' '+customer.lastname})}}</strong><p>{{ customer.phone }} · {{ customer.address || i18n.text('intake.noAddressRecorded') }}</p></aside> }
       }
     </form>
-    <form [formGroup]="orderForm" (submit)="$event.preventDefault()" class="panel">
-      <h2>2. Auftrag</h2>
-      <label for="orderTitle">Auftragstitel *<input id="orderTitle" formControlName="title" [attr.aria-invalid]="orderForm.controls.title.touched && orderForm.controls.title.invalid" maxlength="255" /></label>
-      <label for="orderDescription">Beschreibung<textarea id="orderDescription" formControlName="description" maxlength="2000" rows="3"></textarea></label>
-      @if (orderForm.controls.description.touched && orderForm.controls.description.invalid) { <p class="field-error" role="alert">Beschreibung darf höchstens 2.000 Zeichen enthalten.</p> }
-      @if (orderForm.controls.title.touched && orderForm.controls.title.invalid) { <p class="field-error" role="alert">Bitte einen Auftragstitel eingeben.</p> }
-    </form>
     <section class="panel" [attr.aria-busy]="jobsLoading()">
-      <div class="section-header"><div><h2>3. Leistungen auswählen</h2><p>Leistung am Bild erkennen und hinzufügen.</p></div><button type="button" [disabled]="jobsLoading()" (click)="loadJobs()">Leistungen aktualisieren</button></div>
-      @if (jobsLoading()) { <p role="status">Leistungen werden geladen …</p> }
-      @if (jobsError(); as message) { <div role="alert"><p>{{ message }}</p><button type="button" class="retry-button" (click)="loadJobs()">Leistungen erneut laden</button></div> }
-      @if (jobsLoaded() && jobs().length === 0) { <p role="status">Keine Leistungen vorhanden. Für die Annahme wird mindestens eine Katalogleistung benötigt.</p> }
+      <div class="section-header"><div><h2>{{i18n.text('intake.2Services')}}</h2><p>{{i18n.text('intake.recognizeTheServiceByItsImageAndAddIt')}}</p></div><button type="button" [disabled]="jobsLoading()" (click)="loadJobs()">{{i18n.text('intake.refreshServices')}}</button></div>
+      @if (jobsLoading()) { <p role="status">{{i18n.text('intake.loadingServices')}}</p> }
+      @if (jobsError(); as message) { <div role="alert"><p>{{i18n.message(message)}}</p><button type="button" class="retry-button" (click)="loadJobs()">{{i18n.text('intake.reloadServices')}}</button></div> }
+      @if (jobsLoaded() && jobs().length === 0) { <p role="status">{{i18n.text('intake.noServicesAvailableAtLeastOneCatalogueServiceIs')}}</p> }
+      <div class="catalogue-search"><label class="sr-only" for="jobSearch">{{i18n.text('intake.searchServices')}}</label><input id="jobSearch" type="search" [placeholder]="i18n.text('intake.searchServicesLabel92')" [value]="jobQuery()" (input)="jobQuery.set($any($event.target).value)" maxlength="100"/><span aria-hidden="true">⌕</span></div>
+      @if(jobsLoaded() && jobs().length && !filteredJobs().length){<p>{{i18n.text('intake.noMatchingServicesFound')}}</p>}
       <div class="job-grid">
-        @for (job of jobs(); track job.id) {
+        @for (job of filteredJobs(); track job.id) {
           <article class="job-card" [class.selected]="isSelected(job.id)">
-            <button type="button" class="job-choice" [disabled]="isSelected(job.id)" [attr.aria-label]="job.name + ' hinzufügen'" (click)="addJob(job)">
+            <button type="button" class="job-choice" [disabled]="isSelected(job.id)" [attr.aria-label]="i18n.message('{name} hinzufügen',{name:job.name})" (click)="addJob(job)">
               <app-job-illustration [illustrationKey]="job.illustrationKey" /><strong>{{ job.name }}</strong>
-              <span>{{ job.description }}</span><span class="price">{{ formatPrice(job.unitPrice) }} {{ job.currency }} / {{ unitLabel(job.unit) }}</span>
-              <span class="add-label">{{ isSelected(job.id) ? 'Hinzugefügt' : '+ Hinzufügen' }}</span>
+              <span>{{ job.description }}</span><span class="price">{{ formatPrice(job.unitPrice) }} f / {{ unitLabel(job.unit) }}</span>
+              <span class="add-label">{{ isSelected(job.id) ? i18n.text('intake.added') : i18n.text('intake.add') }}</span>
             </button>
           </article>
         }
       </div>
     </section>
     <section class="panel">
-      <h2>Ausgewählte Positionen</h2>
-      @if (lines().length === 0) { <p>Noch keine Leistung ausgewählt.</p> }
-      @for (line of lines(); track line.controls.job.value.id; let index = $index) {
-        <div class="position" [formGroup]="line">
-          <app-job-illustration [illustrationKey]="line.controls.job.value.illustrationKey" />
-          <div><strong>{{ line.controls.job.value.name }}</strong><p>{{ formatPrice(line.controls.job.value.unitPrice) }} {{ line.controls.job.value.currency }} / {{ unitLabel(line.controls.job.value.unit) }}</p></div>
-          <label [for]="'quantity-' + line.controls.job.value.id">Menge ({{ unitLabel(line.controls.job.value.unit) }})<input [id]="'quantity-' + line.controls.job.value.id" formControlName="quantity" [attr.aria-invalid]="line.controls.quantity.invalid" type="number" [step]="line.controls.job.value.unit === 'piece' ? '1' : '0.001'" [min]="line.controls.job.value.unit === 'piece' ? '1' : '0.001'" max="999999999.999" /></label>
-          <button type="button" [attr.aria-label]="line.controls.job.value.name + ' entfernen'" (click)="removeJob(index)">Entfernen</button>
-          @if (line.controls.quantity.invalid) { <p class="field-error" role="alert">Positive Menge eingeben: Stück ganzzahlig, kg mit höchstens drei Nachkommastellen.</p> }
-        </div>
+      <h2>{{i18n.text('intake.selectedLines')}}</h2>
+      @if (lines().length === 0) { <p>{{i18n.text('intake.noServiceSelectedYet')}}</p> }
+      @if(lines().length){<div class="review-table"><table class="selected-table"><thead><tr><th scope="col">{{i18n.text('intake.service')}}</th><th scope="col">{{i18n.text('intake.quantity')}}</th><th scope="col" class="money">{{i18n.text('intake.amount')}}</th><th scope="col"><span class="sr-only">{{i18n.text('intake.remove')}}</span></th></tr></thead><tbody>
+      @for(line of lines();track line.controls.job.value.id;let index=$index){
+        <tr class="position" [formGroup]="line">
+          <td><strong>{{line.controls.job.value.name}}</strong><p>{{formatPrice(line.controls.job.value.unitPrice)}} f / {{unitLabel(line.controls.job.value.unit)}}</p></td>
+          <td><label class="sr-only" [for]="'quantity-'+line.controls.job.value.id">{{i18n.message('Menge ({unit})',{unit:unitLabel(line.controls.job.value.unit)})}}</label><div class="quantity-control">
+          @if(line.controls.job.value.unit==='piece'){<button type="button" [attr.aria-label]="i18n.message('{name} Menge verringern',{name:line.controls.job.value.name})" (click)="adjustQuantity(index,-1)">−</button>}
+          <input [id]="'quantity-'+line.controls.job.value.id" formControlName="quantity" [attr.aria-invalid]="line.controls.quantity.invalid" type="number" [step]="line.controls.job.value.unit==='piece'?'1':'0.001'" [min]="line.controls.job.value.unit==='piece'?'1':'0.001'" max="999999999.999"/>
+          @if(line.controls.job.value.unit==='piece'){<button type="button" [attr.aria-label]="i18n.message('{name} Menge erhöhen',{name:line.controls.job.value.name})" (click)="adjustQuantity(index,1)">+</button>}
+          </div>@if(line.controls.quantity.invalid){<p class="field-error" role="alert">{{i18n.text('intake.positiveQuantityWholePiecesKgWithAtMostThree')}}</p>}</td>
+          <td class="money">@if(preview();as calc){@if(calc.ok){@if(calc.lines[index];as item){<strong>{{money(item.totalCents)}} f</strong>}}@else{—}}@else{—}</td>
+          <td><button type="button" class="remove-position" [attr.aria-label]="i18n.message('{name} entfernen',{name:line.controls.job.value.name})" (click)="removeJob(index)">×</button></td>
+        </tr>
       }
+      </tbody></table></div>}
     </section>
-    <form [formGroup]="optionsForm" (submit)="$event.preventDefault()" class="panel">
-      <h2>4. Priorität und Zahlung</h2>
-      <label for="intakePriority">Priorität</label>
-      <select id="intakePriority" formControlName="priority"><option value="NORMAL">NORMAL – drei Werktage (Mo–Sa)</option><option value="EXPRESS">EXPRESS – heute, 50 % Aufschlag</option></select>
-      <p>Voraussichtlicher Termin: {{ dueDate() }}. Der endgültige Termin wird beim Speichern festgelegt.</p>
-      <label class="payment-choice" for="intakePaid"><input id="intakePaid" type="checkbox" formControlName="paid" /> Bereits vollständig bezahlt</label>
-      <p>Die Zahlungswahl ist Teil des Entwurfs. Es wird noch keine Zahlung erfasst. Teilzahlungen sind hier nicht vorgesehen.</p>
+    <section class="panel completion-panel"><h2>{{i18n.text('intake.3Completion')}}</h2>    <form [formGroup]="orderForm" (submit)="$event.preventDefault()" class="completion-form">
+      <h3>{{i18n.text('intake.order')}}</h3>
+      <label for="orderTitle">{{i18n.text('intake.orderTitle')}}<input id="orderTitle" formControlName="title" [attr.aria-invalid]="orderForm.controls.title.touched && orderForm.controls.title.invalid" maxlength="255" /></label>
+      <label for="orderDescription">{{i18n.text('intake.description')}}<textarea id="orderDescription" formControlName="description" maxlength="2000" rows="3"></textarea></label>
+      @if (orderForm.controls.description.touched && orderForm.controls.description.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.descriptionMustNotExceed2000Characters')}}</p> }
+      @if (orderForm.controls.title.touched && orderForm.controls.title.invalid) { <p class="field-error" role="alert">{{i18n.text('intake.pleaseEnterAnOrderTitle')}}</p> }
     </form>
+    <form [formGroup]="optionsForm" (submit)="$event.preventDefault()" class="completion-form">
+      <h3>{{i18n.text('intake.priorityAndPayment')}}</h3>
+      <label for="intakePriority">{{i18n.text('intake.priority')}}</label>
+      <select id="intakePriority" formControlName="priority"><option value="NORMAL">{{i18n.text('intake.nORMALThreeWorkingDaysMonSat')}}</option><option value="EXPRESS">{{i18n.text('intake.eXPRESSToday50Surcharge')}}</option></select>
+      <p>{{i18n.message('Voraussichtlicher Termin: {date}. Der endgültige Termin wird beim Speichern festgelegt.',{date:dueDate()})}}</p>
+      <label class="payment-choice" for="intakePaid"><input id="intakePaid" type="checkbox" formControlName="paid" />{{i18n.text('intake.alreadyPaidInFull')}}</label>
+      <p>{{i18n.text('intake.paymentSelectionIsPartOfTheDraftNoPayment')}}</p>
+    </form>
+</section>
+    </div><aside class="intake-summary">
     <section class="panel price-preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">Preisvorschau</h2>
+      <h2 id="preview-title">{{i18n.text('intake.summary')}}</h2><p class="preview-label">{{i18n.text('intake.provisionalPricePreview')}}</p><h3>{{i18n.text('intake.customer')}}</h3><p class="summary-customer">{{draftCustomerName()}}</p><h3>{{i18n.text('nav.services')}}</h3>
       @if (preview(); as calculation) {
         @if (calculation.ok) {
-          <ul class="line-totals">@for (line of calculation.lines; track line.job.id) {<li>{{ line.job.name }} · {{ quantityLabel(line.quantity) }} {{ unitLabel(line.job.unit) }} <strong>{{ money(line.totalCents) }} FCFA</strong></li>}</ul>
-          <dl class="totals"><dt>Zwischensumme</dt><dd>{{ money(calculation.subtotal) }} FCFA</dd><dt>{{ priority() === 'EXPRESS' ? 'EXPRESS-Zuschlag (50 %)' : 'Zuschlag' }}</dt><dd>{{ money(calculation.surcharge) }} FCFA</dd><dt><strong>Gesamtbetrag</strong></dt><dd><strong>{{ money(calculation.total) }} FCFA</strong></dd><dt>Als Zahlung vorgemerkt</dt><dd>{{ money(calculation.paid) }} FCFA</dd><dt>Verbleibender Betrag</dt><dd>{{ money(calculation.balance) }} FCFA</dd></dl>
-        } @else {<p>{{ calculation.message }}</p>}
-      } @else {<p>Für eine Vorschau müssen die Leistungen geladen sein.</p>}
-      <p>Vorschau anhand des geladenen Katalogs. Die gespeicherten Serverbeträge sind später maßgeblich.</p>
+          <ul class="line-totals">@for (line of calculation.lines; track line.job.id) {<li>{{ line.job.name }} · {{ quantityLabel(line.quantity) }} {{ unitLabel(line.job.unit) }} <strong>{{ money(line.totalCents) }} f</strong></li>}</ul>
+          <dl class="totals"><dt>{{i18n.text('intake.subtotal')}}</dt><dd>{{ money(calculation.subtotal) }} f</dd><dt>{{ priority() ==='EXPRESS' ? i18n.text('intake.eXPRESSSurcharge50') : i18n.text('intake.surcharge') }}</dt><dd>{{ money(calculation.surcharge) }} f</dd><dt><strong>{{i18n.text('intake.totalAmount')}}</strong></dt><dd><strong>{{ money(calculation.total) }} f</strong></dd><dt>{{i18n.text('intake.paymentPlanned')}}</dt><dd>{{ money(calculation.paid) }} f</dd><dt>{{i18n.text('intake.remainingAmount')}}</dt><dd>{{ money(calculation.balance) }} f</dd></dl>
+        } @else {<p>{{i18n.message(calculation.message)}}</p>}
+      } @else {<p>{{i18n.text('intake.servicesMustBeLoadedForAPreview')}}</p>}
+      <p>{{i18n.text('intake.previewBasedOnTheLoadedCatalogueSavedServerAmounts')}}</p>
     </section>
-    <button type="button" class="review-button" [disabled]="!canEdit() || jobsLoading()" (click)="openReview()">Angaben prüfen</button>
-    <p class="draft-notice">Deine Eingaben sind ein Entwurf und werden noch nicht gespeichert.</p>
+    <p class="summary-options">{{i18n.message('Priorität:')}} {{priority()==='EXPRESS'?i18n.text('intake.express50'):i18n.text('intake.normal')}}<br/>{{i18n.message('Zahlung:')}} {{paymentSelected()?i18n.text('intake.paidInFullDraft'):i18n.text('status.OPEN')}}</p>
+    </aside><footer class="intake-footer">
+    <button type="button" class="review-button" [disabled]="!canEdit() || jobsLoading()" (click)="openReview()">{{i18n.text('intake.reviewOrder')}}</button>
+    <p class="draft-notice">{{i18n.text('intake.yourInputIsADraftAndIsNotSaved')}}</p>
+    </footer></div>
     }
   }
 </section>

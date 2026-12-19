@@ -2,7 +2,7 @@ import { amountCents, MAX_AMOUNT_CENTS } from '../assignments/intake-preview';
 import { PageResponse } from '../../shared/models/page-response';
 import { InvoiceDetail } from './invoice.models';
 import { validInvoice } from './invoice.service';
-import { PaymentAttempt,PaymentCommand,PaymentEntry,PaymentMethod,PaymentReceipt } from './payment.models';
+import { PaymentAttempt,PaymentCommand,PaymentEntry,PaymentInspection,PaymentMethod,PaymentReceipt } from './payment.models';
 const record=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const id=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0;
 const version=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
@@ -47,14 +47,34 @@ export function validPaymentPage(value:unknown,invoiceId:number,page:number,size
  value['empty']!==(value['content'].length===0)||value['first']!==(page===0)||value['last']!==(page+1>=value['totalPages']))return false;
  let last=0;for(const entry of value['content']){if(!validPaymentEntry(entry,invoiceId)||entry.id<=last)return false;last=entry.id;}return true;
 }
+export function validPaymentInspection(value:unknown,invoiceId:number,paymentId:number):value is PaymentInspection {
+ if(!record(value)||!validPaymentEntry(value['payment'],invoiceId)||value['payment'].id!==paymentId||
+  !['PAYMENT','OPENING_BALANCE'].includes(value['payment'].kind)||!validInvoice(value['invoice'],invoiceId)||
+  !version(value['invoice'].paymentVersion)||typeof value['reversible']!=='boolean')return false;
+ const available=amountCents(value['availableAmount']),original=amountCents(value['payment'].amount)!,paid=amountCents(value['invoice'].amountPaid)!;
+ return available!==null&&available<=original&&available<=paid&&value['reversible']===(value['payment'].kind==='PAYMENT'&&available===original);
+}
+export function counterCommand(inspection:PaymentInspection,operation:'REVERSAL'|'REFUND',amount:string,method:string,reason:string,reference:string):PaymentCommand|null {
+ const bill=inspection.invoice,cents=paymentInputCents(amount),available=amountCents(inspection.availableAmount);
+ if(!validPaymentInspection(inspection,bill.id,inspection.payment.id)||cents===null||available===null||cents>available||
+ !reason.trim()||reason.trim().length>500||reference.trim().length>120||bill.revision<1)return null;
+ if(operation==='REVERSAL'){
+  if(!inspection.reversible||cents!==amountCents(inspection.payment.amount)||method!==inspection.payment.method)return null;
+ }else if(!['CASH','ORANGE_MONEY','WAVE'].includes(method))return null;
+ return {amount:Number(cents)/100,method:method as PaymentCommand['method'],reason:reason.trim(),reference:reference.trim()||null,
+  expected:{total:bill.amountTotal,paid:bill.amountPaid,revision:bill.revision,paymentVersion:bill.paymentVersion!}};
+}
 export function validPaymentReceipt(value:unknown,attempt:PaymentAttempt):value is PaymentReceipt {
  if(!record(value)||!validPaymentEntry(value['entry'],attempt.invoiceId)||!validInvoice(value['invoice'],attempt.invoiceId))return false;
  const entry=value['entry'],bill=value['invoice'],command=JSON.parse(attempt.body) as PaymentCommand;
- const amount=amountCents(command.amount)!,paid=amountCents(command.expected.paid)!;
- return entry.kind==='PAYMENT'&&entry.source==='MANUAL'&&entry.method===command.method&&
- entry.actorAccountId===attempt.session.user.accountId&&amountCents(entry.amount)===amount&&entry.reason===null&&entry.reference===command.reference&&
- entry.invoiceRevisionBefore===null&&entry.invoiceRevisionAfter===null&&bill.invoiceNumber===attempt.invoiceNumber&&bill.assignmentId===attempt.assignmentId&&
- !bill.cancelled&&bill.revision===command.expected.revision&&bill.paymentVersion===command.expected.paymentVersion+1&&
- amountCents(bill.amountTotal)===amountCents(command.expected.total)&&amountCents(bill.amountPaid)===paid+amount&&
- amountCents(bill.amountReduction??0)===amountCents(attempt.amountReduction);
+ const amount=amountCents(command.amount)!,paid=amountCents(command.expected.paid)!,total=amountCents(command.expected.total)!;
+ const operation=attempt.operation??'PAYMENT',credit=operation==='PAYMENT',reduce=operation==='REFUND'&&!attempt.cancelled;
+ return entry.kind===operation&&entry.source==='MANUAL'&&entry.method===command.method&&entry.actorAccountId===attempt.session.user.accountId&&
+  amountCents(entry.amount)===amount&&entry.reason===command.reason&&entry.reference===command.reference&&
+  entry.originalEntryId===(credit?null:attempt.originalPaymentId)&&
+  entry.invoiceRevisionBefore===(reduce?command.expected.revision:null)&&entry.invoiceRevisionAfter===(reduce?command.expected.revision+1:null)&&
+  bill.invoiceNumber===attempt.invoiceNumber&&bill.assignmentId===attempt.assignmentId&&bill.cancelled===(attempt.cancelled??false)&&
+  bill.revision===command.expected.revision+(reduce?1:0)&&bill.paymentVersion===command.expected.paymentVersion+1&&
+  amountCents(bill.amountTotal)===total-(reduce?amount:0n)&&amountCents(bill.amountPaid)===paid+(credit?amount:-amount)&&
+  amountCents(bill.amountReduction??0)===amountCents(attempt.amountReduction)!+(reduce?amount:0n);
 }

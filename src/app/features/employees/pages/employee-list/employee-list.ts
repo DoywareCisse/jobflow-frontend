@@ -1,3 +1,4 @@
+import { I18nService } from '../../../../core/i18n/i18n.service';
 
 import {
   ChangeDetectionStrategy,
@@ -81,6 +82,7 @@ type EmployeeListState =
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EmployeeList implements OnInit {
+  readonly i18n=inject(I18nService);
 
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

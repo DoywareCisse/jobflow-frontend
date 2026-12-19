@@ -139,12 +139,13 @@ describe('Application Session Integration', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     const logoutButton = element.querySelector(
-      'header button'
+      'header .logout-button'
     ) as HTMLButtonElement;
 
     expect(logoutButton).not.toBeNull();
 
     logoutButton.click();
+    httpTesting.expectOne('/api/auth/logout').flush(null);
 
     await stabilize();
 

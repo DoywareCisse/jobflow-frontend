@@ -1,0 +1,21 @@
+<section class="permissions-page">
+ <header class="page-heading"><div class="page-links"><a routerLink="/accounts">{{i18n.text('management.backToAccounts')}}</a></div><h1>{{i18n.text('management.manageAccountPermissions')}}</h1></header>
+ @if(!allowed()){<p role="alert">{{i18n.text('error.denied')}}</p>}
+ @else{
+ @if(resource.loading()){<p role="status">{{i18n.text('management.loadingAccount')}}</p>}
+ @if(resource.state()?.status==='error'){<p role="alert">{{i18n.message(resource.state()?.message)}}</p><button type="button" (click)="resource.refresh()">{{i18n.text('management.refresh')}}</button>}
+ @if(resource.data();as account){
+ <section class="card account-overview" aria-labelledby="account-overview-title"><h2 id="account-overview-title">{{i18n.text('management.accountOverview')}}</h2><dl><dt>{{i18n.text('management.accountID')}}</dt><dd>{{account.id}}</dd><dt>{{i18n.text('management.loginPhone')}}</dt><dd class="login-phone">{{account.loginPhone}}</dd><dt>{{i18n.text('management.role')}}</dt><dd>{{i18n.message(roleLabel(account.role))}}</dd></dl></section>
+ <section class="card permission-card" aria-labelledby="phone-permission-title"><header class="permission-heading"><h2 id="phone-permission-title">{{i18n.text('management.approveCustomerPhoneNumbers')}}</h2><span class="permission-state" [class.granted]="account.customerPhoneChangeAllowed&&account.role!=='EMPLOYEE'">{{account.role==='EMPLOYEE'?i18n.message('Nur lesen'):account.customerPhoneChangeAllowed?i18n.text('management.granted'):i18n.text('management.notGranted')}}</span></header><p>{{i18n.text('management.allowsApprovalOrRejectionOfCustomerPhoneChangeRequests')}}</p>
+ @if(account.role==='ADMIN'){<p class="admin-notice">{{i18n.text('management.administratorsCanAlreadyApprovePhoneChangesThroughTheirRole')}}</p>}
+ @if(account.role==='EMPLOYEE'){<p class="read-only-notice">{{i18n.message('Mitarbeiter dürfen ausschließlich lesen. Ein gespeichertes Zusatzrecht erlaubt keine Änderungen.')}}</p>}
+ @if(account.role!=='EMPLOYEE'||account.customerPhoneChangeAllowed){<div class="permission-actions"><button type="button" class="toggle-permission" [disabled]="mutation.blocked()" (click)="toggle()">{{account.customerPhoneChangeAllowed?i18n.text('management.revokePermission'):i18n.text('management.grantPermission')}}</button></div>}
+ @if(actionScope()==='permission'){ @if(mutation.state();as state){<div class="operation-feedback"><p role="status">{{i18n.message(state.message)}}</p>@if(state.phase==='uncertain'||state.phase==='rejected'){<button type="button" (click)="mutation.verify()">{{i18n.text('management.inspectSavedState')}}</button>}</div>} }
+ </section>
+ <details class="card more-actions" [open]="actionScope()==='archive'&&mutation.blocked()"><summary>{{i18n.text('management.moreActions')}}</summary><div class="archive-tools"><a class="archive-link" routerLink="/archive" [queryParams]="{type:'accounts'}">{{i18n.text('management.openAccountArchive')}}</a>
+ @if(account.id===ownAccount()){<p class="self-archive-notice">{{i18n.text('management.youCannotArchiveYourOwnAccount')}}</p>}@else{<p>{{i18n.text('management.anArchivedAccountLosesAccessAndItsSessionsEnd')}}</p><button type="button" class="archive-account" [disabled]="mutation.blocked()" (click)="archive()">{{i18n.text('management.archiveAccount')}}</button>}
+ @if(actionScope()==='archive'){ @if(mutation.state();as state){<div class="operation-feedback"><p role="status">{{i18n.message(state.message)}}</p>@if(state.phase==='uncertain'||state.phase==='rejected'){<button type="button" (click)="mutation.verify()">{{i18n.text('management.inspectSavedState')}}</button>}</div>} }
+ </div></details>
+ }
+ }
+</section>

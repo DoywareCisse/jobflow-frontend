@@ -428,7 +428,7 @@ describe('Employee workflow integration', () => {
           expect(root().querySelector<HTMLSelectElement>('#employee-page-size')!.value).toBe('5');
         }
         const currentUrl = router.url;
-        click('.page-actions .button-secondary');
+        click('.refresh-employees');
         const refresh = api('GET', url);
         expect(refresh.request.params.get('q')).toBe('Diop');
         expect(refresh.request.params.get('page')).toBe('1');
@@ -438,8 +438,8 @@ describe('Employee workflow integration', () => {
         expect(root().querySelector('.edit-link') !== null).toBe(role === 'ADMIN');
         const headers = Array.from(root().querySelectorAll('th'), th => th.textContent!.trim());
         expect(headers).toEqual(role === 'ADMIN'
-          ? ['ID', 'Name', 'Tel.', 'E-Mail', 'Pos.', 'Status', 'Aktion']
-          : ['ID', 'Name', 'Tel.']);
+          ? ['ID', 'Mitarbeiter', 'Kontakt', 'Status', 'Aktion']
+          : ['ID', 'Mitarbeiter', 'Kontakt']);
         if (role !== 'ADMIN') http.expectNone(req => req.url.startsWith('/api/admin/'));
       } finally { vi.useRealTimers(); }
     }

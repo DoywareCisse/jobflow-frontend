@@ -1,4 +1,10 @@
-/* You can add global styles to this file, and also import other style files */
+@use './styles/links';
+@use './styles/application-shell';
+@use './styles/intake';
+@use './styles/account-list';
+@use './styles/employee-list';
+@use './styles/customer-portal';
+@use './app/shared/styles/list-table';
 * {
   box-sizing: border-box;
 }
@@ -14,3 +20,35 @@ input {
   font: inherit;
 }
 @media print{@page{margin:14mm}body{color:black;background:white}}
+
+/* All application tables follow the accepted service catalogue reference. */
+.content table { width: 100%; border-collapse: collapse; text-align: left; }
+.content table th, .content table td { padding: 1rem !important; border-bottom: 1px solid #e7edf4 !important; }
+.content table th { background: #f3f6fa !important; color: #475569; font-size: .8rem; font-weight: 700; line-height: 1.4; }
+.content table td { vertical-align: middle !important; line-height: 1.5; }
+.content table tbody tr:nth-child(even) { background: #fafcfe; }
+.content table tbody tr:hover { background: #f0f5fc !important; }
+.content table tbody tr:last-child td { border-bottom: 0 !important; }
+.content table :is(.price,.money,.entry-amount,.action-column,.job-actions) { text-align: right; }
+.content table .status-column { text-align: center; }
+.content table a.edit-link {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 30px;
+  padding: .25rem .45rem; border: 1px solid #d7e3f4; border-radius: .4rem;
+  background: #f6f9ff; color: #24529b; font-size: .8rem; font-weight: 600;
+  line-height: 1.4; text-decoration: underline; text-decoration-color: #8faee0;
+  text-underline-offset: .2em;
+}
+.content table a.edit-link:hover { background: #e8f0ff; border-color: #91b1df; color: #173e7c; }
+.content table a.edit-link:focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
+@media(max-width:640px) { .content table th, .content table td { padding: .75rem .6rem !important; } }
+
+/* Original user-supplied logo, shared across public and authenticated routes. */
+.site-logo { display: block; width: 180px; max-width: 100%; height: auto; object-fit: contain; background: #fff; border-radius: 50%; }
+.header .brand { display: flex; align-items: center; gap: .85rem; flex-shrink: 0; }
+.header .site-logo { width: 108px; }
+.login-container > .site-logo { margin: 0 auto 1rem; }
+.public-brand { margin-bottom: 1.25rem; }
+.rest .site-logo { width: 270px; max-width: 75vw; }
+@media(max-width:640px) { .header .site-logo { width: 78px; } }
+
+.catalogue-search{display:flex;justify-content:flex-end;margin:1rem 0}.catalogue-search input{width:min(100%,24rem);min-height:44px;padding:.65rem .8rem;border:1px solid #bdcbdc;border-radius:6px;font:inherit;color:#062e50}.catalogue-search input:focus-visible{outline:3px solid #0f766e;outline-offset:3px}

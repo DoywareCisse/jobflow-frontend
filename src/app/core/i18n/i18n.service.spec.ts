@@ -1,0 +1,27 @@
+import { customerMoney } from '../../features/invoices/invoice-customer-copy';
+import { invoiceFixture } from '../../features/invoices/invoice.fixtures';
+import { validInvoice } from '../../features/invoices/invoice.service';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nService, LANGUAGE_STORAGE_KEY } from './i18n.service';
+import { DE } from './de';
+import { FR } from './fr';
+import { EN } from './en';
+describe('Runtime language preference',()=>{
+ beforeEach(()=>{localStorage.removeItem(LANGUAGE_STORAGE_KEY);});
+ afterEach(()=>{vi.restoreAllMocks();TestBed.resetTestingModule();localStorage.setItem(LANGUAGE_STORAGE_KEY,'de');document.documentElement.lang='de';});
+ it('defaults to French and marks the document with its actual language',()=>{const service=TestBed.inject(I18nService);TestBed.tick();expect(service.language()).toBe('fr');expect(service.text('nav.orders')).toBe('Commandes');expect(document.documentElement.lang).toBe('fr');});
+ it('restores a supported saved language and rejects invalid preferences',()=>{localStorage.setItem(LANGUAGE_STORAGE_KEY,'en');const service=TestBed.inject(I18nService);expect(service.text('session.logout')).toBe('Sign out');service.setLanguage('invalid');expect(service.language()).toBe('en');expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en');});
+ it('ignores unsupported stored language values',()=>{localStorage.setItem(LANGUAGE_STORAGE_KEY,'<script>');expect(TestBed.inject(I18nService).language()).toBe('fr');});
+ it('works without readable or writable browser storage',()=>{vi.spyOn(Storage.prototype,'getItem').mockImplementation(()=>{throw Error('blocked');});vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw Error('blocked');});const service=TestBed.inject(I18nService);expect(service.language()).toBe('fr');expect(()=>service.setLanguage('en')).not.toThrow();expect(service.language()).toBe('en');});
+ it('uses explicit French fallback for unconfirmed Wolof instead of invented terms',()=>{const service=TestBed.inject(I18nService);service.setLanguage('wo');TestBed.tick();expect(service.wolofPending()).toBe(true);expect(service.text('nav.orders')).toBe('Commandes');expect(service.language()).toBe('wo');expect(document.documentElement.lang).toBe('fr');expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('wo');});
+ it('keeps placeholders consistent and inserts names as literal text',()=>{const service=TestBed.inject(I18nService);service.setLanguage('en');expect(service.text('session.warning',{seconds:30})).toBe('The session will lock in 30 seconds.');expect(service.text('auth.welcome',{name:'$& <b>Name</b>'})).toBe('Welcome, $& <b>Name</b>!');service.setLanguage('fr');expect(service.message('Keine Verbindung zum Server.')).toBe('Impossible de joindre le serveur.');expect(service.message('Synthetic catalogue name')).toBe('Synthetic catalogue name');});
+ it('formats money from exact cents without changing preview arithmetic',()=>{const service=TestBed.inject(I18nService);service.setLanguage('en');expect(service.money(123450n)).toBe('1,234.50');expect(service.money(1n)).toBe('0.01');service.setLanguage('fr');expect(service.money(123450n).replace(/[\u00a0\u202f]/g,' ')).toBe('1 234,50');service.setLanguage('de');expect(service.money(123450n)).toBe('1.234,50');expect(service.money(-1n)).toBe('-0,01');});
+ it('shows the short currency symbol while preserving the canonical invoice currency',()=>{const invoice=invoiceFixture();expect(customerMoney(1234.5)).toBe('1.234,50 f');expect(invoice.currency).toBe('FCFA');expect(validInvoice(invoice,invoice.id)).toBe(true);});
+ it('loads document wording once and captures stable receipt language with aligned placeholders',async()=>{
+  const service=TestBed.inject(I18nService);const first=service.loadDocuments();expect(service.loadDocuments()).toBe(first);await first;service.setLanguage('fr');const translate=service.translator();expect(translate('Rechnung: {number}',{number:'SYNTHETIC'})).toBe('Facture : SYNTHETIC');service.setLanguage('en');expect(service.message('Rechnung: {number}',{number:'SYNTHETIC'})).toBe('Invoice: SYNTHETIC');expect(translate('Rechnung: {number}',{number:'SYNTHETIC'})).toBe('Facture : SYNTHETIC');service.setLanguage('wo');expect(service.message('Zahlungsjournal')).toBe('Journal des paiements');
+  const catalogs=await import('./document-catalogs');for(const key of Object.keys(catalogs.DE) as Array<keyof typeof catalogs.DE>)for(const catalog of [catalogs.FR,catalogs.EN])expect(catalog[key].match(/\{\w+\}/g)??[]).toEqual(catalogs.DE[key].match(/\{\w+\}/g)??[]);
+ });
+ it('keeps all initial French and English keys and placeholders aligned with German',()=>{for(const catalogue of [FR,EN]){expect(Object.keys(catalogue).sort()).toEqual(Object.keys(DE).sort());for(const key of Object.keys(DE) as Array<keyof typeof DE>){expect(catalogue[key].match(/\{\w+\}/g)??[]).toEqual(DE[key].match(/\{\w+\}/g)??[]);}}});
+ it('localizes numbers while preserving the accepted business-date format without timezone shifts',()=>{const service=TestBed.inject(I18nService);service.setLanguage('de');expect(service.number(1234.5)).toBe('1.234,5');expect(service.date('2026-12-31')).toBe('31.12.2026');service.setLanguage('en');expect(service.number(1234.5)).toBe('1,234.5');expect(service.date('2026-12-31')).toBe('31.12.2026');expect(service.date('2026-02-30')).toBe('—');});
+});

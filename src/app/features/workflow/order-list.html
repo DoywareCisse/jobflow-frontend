@@ -1,0 +1,43 @@
+<section class="orders-page">
+  <header class="page-heading">
+    <div><h1>{{i18n.message('Aufträge')}}</h1><p>{{i18n.message('Aufträge finden und ihren Fortschritt verfolgen.')}}</p></div>
+    @if(allowed()){
+      <div class="heading-actions">
+        <form class="order-search" role="search" (submit)="$event.preventDefault(); search()">
+          <label class="sr-only" for="order-search">{{i18n.message('Aufträge suchen')}}</label>
+          <input id="order-search" [formControl]="query" maxlength="100" [attr.placeholder]="i18n.message('Aufträge suchen …')"/>
+          <button type="submit" class="icon-button" [attr.aria-label]="i18n.message('Suchen')" [title]="i18n.message('Suchen')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+        </form>
+        @if(canManage()){<a class="new-order" routerLink="/assignments/create"><span aria-hidden="true">＋</span>  {{i18n.message('Neuer Auftrag')}}</a>}
+      </div>
+    }
+  </header>
+  @if(!allowed()){<p role="alert">{{i18n.message('Keine Berechtigung.')}}</p>}@else{
+    <section class="orders-card" aria-labelledby="order-list-title" [attr.aria-busy]="resource.loading()">
+      <div class="table-heading">
+        <div><h2 id="order-list-title">{{i18n.message('Auftragsübersicht')}}</h2>@if(resource.data();as result){<span class="count">{{i18n.message('{count} Aufträge',{count:result.totalElements})}}</span>}</div>
+        <div class="table-controls">
+          <label for="order-status">{{i18n.message('Status')}}</label><select id="order-status" [formControl]="status" (change)="search()"><option value="">{{i18n.message('Alle')}}</option>@for(s of statuses;track s){<option [value]="s">{{label(s)}}</option>}</select>
+          <button class="icon-button refresh-orders" type="button" [disabled]="resource.loading()" (click)="resource.refresh()" [attr.aria-label]="i18n.message('Aufträge aktualisieren')" [title]="i18n.message('Aufträge aktualisieren')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
+        </div>
+      </div>
+      @if(resource.loading()){<p class="state" role="status">{{i18n.message('Aufträge werden geladen …')}}</p>}
+      @if(resource.state()?.status==='error'){<p class="state" role="alert">{{i18n.message(resource.state()?.message)}}</p>}
+      @if(resource.data();as result){
+        @if(!result.content.length){<p class="state">{{i18n.message('Keine passenden Aufträge vorhanden.')}}</p>}@else{
+          <div class="table-wrap" role="region" [attr.aria-label]="i18n.message('Auftragsübersicht')" tabindex="0"><table>
+            <caption class="sr-only">{{i18n.message('Aufträge mit Kunde, Status, Abholtermin und Rechnung')}}</caption>
+            <thead><tr><th scope="col">{{i18n.message('Auftrag')}}</th><th scope="col">{{i18n.message('Kunde')}}</th><th scope="col">{{i18n.message('Status / Termin')}}</th><th scope="col">{{i18n.message('Rechnung')}}</th></tr></thead>
+            <tbody>@for(order of result.content;track order.id){<tr>
+              <td><a class="record-link" [routerLink]="['/assignments',order.id]">{{order.title}}<span aria-hidden="true"> ↗</span></a></td>
+              <td><span class="customer-name">{{order.invoice.customerFirstName}} {{order.invoice.customerLastName}}</span><br/><small class="phone">{{order.invoice.customerPhone}}</small></td>
+              <td><span class="status-badge" [attr.data-status]="order.status">{{label(order.status)}}</span><small class="due-date">{{date(order.dueDate)}}</small></td>
+              <td><a class="invoice-action" [routerLink]="['/invoices',order.invoice.id]" [attr.aria-label]="i18n.message('Rechnung {number} öffnen',{number:order.invoice.invoiceNumber})">{{i18n.message('Rechnung öffnen')}} <span aria-hidden="true">↗</span></a><small class="invoice-number">{{order.invoice.invoiceNumber}}</small></td>
+            </tr>}</tbody>
+          </table></div>
+        }
+        <nav class="paging" [attr.aria-label]="i18n.message('Auftragsseiten')"><span>{{i18n.message('Seite {page} von {pages}',{page:result.number+1,pages:result.totalPages||1})}}</span><div><button type="button" [disabled]="result.first" (click)="move(-1)">{{i18n.message('Zurück')}}</button><button type="button" [disabled]="result.last" (click)="move(1)">{{i18n.message('Weiter')}}</button></div></nav>
+      }
+    </section>
+  }
+</section>

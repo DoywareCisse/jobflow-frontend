@@ -1,31 +1,17 @@
 <section class="dashboard">
-
-  <h1>Dashboard</h1>
-
-  <p>Willkommen bei JobFlow.</p>
-
-  <div class="statistics">
-
-    <article class="stat-card">
-      <h2>Offene Aufträge</h2>
-      <strong>—</strong>
-    </article>
-
-    <article class="stat-card">
-      <h2>In Bearbeitung</h2>
-      <strong>—</strong>
-    </article>
-
-    <article class="stat-card">
-      <h2>Abgeschlossen</h2>
-      <strong>—</strong>
-    </article>
-
-    <article class="stat-card">
-      <h2>Abgeholt</h2>
-      <strong>—</strong>
-    </article>
-
-  </div>
-
+ <header class="dashboard-heading"><h1>{{i18n.text('nav.home')}}</h1><p>{{i18n.text('dashboard.prompt')}}</p></header>
+ @if(customer()){<nav class="customer-shortcuts" [attr.aria-label]="i18n.text('dashboard.customerArea')"><a class="shortcut" routerLink="/portal"><span><strong>{{i18n.text('nav.myOrders')}}</strong><small>{{i18n.text('dashboard.customerOrders')}}</small></span><span aria-hidden="true">→</span></a><a class="shortcut" routerLink="/portal/profile"><span><strong>{{i18n.text('nav.myProfile')}}</strong><small>{{i18n.text('dashboard.profile')}}</small></span><span aria-hidden="true">→</span></a></nav>}
+ @if(internal()){
+ @if(intake()){<a class="new-order" routerLink="/assignments/create"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span><strong>{{i18n.text('dashboard.newOrder')}}</strong><small>{{i18n.text('dashboard.intake')}}</small></span><span class="arrow" aria-hidden="true">→</span></a>}
+ <nav class="shortcuts" [attr.aria-label]="i18n.text('nav.workspace')">
+ <a class="shortcut" routerLink="/assignments"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h4"/></svg><span><strong>{{i18n.text('nav.orders')}}</strong><small>{{i18n.text('dashboard.orders')}}</small></span><span class="arrow" aria-hidden="true">→</span></a>
+ <a class="shortcut" routerLink="/invoices"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 7h6M9 11h6M9 15h4"/></svg><span><strong>{{i18n.text('nav.invoices')}}</strong><small>{{i18n.text('dashboard.invoices')}}</small></span><span class="arrow" aria-hidden="true">→</span></a>
+ <a class="shortcut" routerLink="/jobs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span><strong>{{i18n.text('nav.services')}}</strong><small>{{i18n.text('dashboard.catalogue')}}</small></span><span class="arrow" aria-hidden="true">→</span></a>
+ </nav>
+ <section class="order-overview" aria-labelledby="dashboard-orders-title"><header class="section-heading"><h2 id="dashboard-orders-title">{{i18n.text('dashboard.orderOverview')}}</h2><button class="refresh-stats" type="button" [disabled]="stats.loading()" [attr.aria-label]="i18n.text(requested()?'dashboard.refresh':'dashboard.load')" [title]="i18n.text(requested()?'dashboard.refresh':'dashboard.load')" (click)="load()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12-5L4 10m16 4-3 3A7 7 0 0 1 5 12"/></svg></button></header>
+ @if(stats.loading()){<p role="status">{{i18n.text('dashboard.loading')}}</p>}@else if(stats.state()?.status==='error'){<p role="alert">{{i18n.message(stats.state()?.message)}}</p>}@else if(!requested()){<p class="count-hint">{{i18n.text('dashboard.hint')}}</p>}
+ <div class="statistics">@for(status of statuses;track status){<a class="stat-card" [attr.data-status]="status" routerLink="/assignments" [queryParams]="{status:status}" [attr.aria-label]="i18n.text(labels[status])+': '+(count(status)===null?i18n.text('dashboard.unknown'):i18n.number(count(status)!))+' – '+i18n.text('dashboard.showOrders')"><h3>{{i18n.text(labels[status])}}</h3><strong>{{count(status)===null?'—':i18n.number(count(status)!)}}</strong><span>{{i18n.text('dashboard.show')}} <span aria-hidden="true">→</span></span></a>}</div>
+ <a class="cancelled-orders" routerLink="/assignments" [queryParams]="{status:'CANCELLED'}">{{i18n.text('dashboard.cancelled')}} <span aria-hidden="true">→</span></a>
+ </section>
+ }
 </section>

@@ -1,0 +1,19 @@
+// Opt-in table styles shared once by the three internal directory views.
+.directory-table-wrapper { max-width: 100%; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: .6rem; }
+.directory-table {
+  width: 100%; border-collapse: collapse; text-align: left;
+  th, td { padding: 1rem; border-bottom: 1px solid #e7edf4; }
+  th { background: #f3f6fa; color: #475569; font-size: .8rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+  td { vertical-align: middle; line-height: 1.5; }
+  tbody tr:nth-child(even) { background: #fafcfe; }
+  tbody tr:hover { background: #f0f5fc; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .id-column { width: 1%; white-space: nowrap; }
+  td.id-column { color: #64748b; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .phone-column { white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+  .status-column { text-align: center; white-space: nowrap; }
+  .action-column { width: 1%; text-align: right; white-space: nowrap; }
+  .person-column, .text-column, .email-column { white-space: normal; overflow-wrap: anywhere; }
+  td.text-column, td.email-column { color: #526176; line-height: 1.6; }
+  @media (max-width: 640px) { th, td { padding: .75rem .6rem; } }
+}

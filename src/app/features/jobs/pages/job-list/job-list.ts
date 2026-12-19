@@ -1,3 +1,7 @@
+import { ConfirmationService, LeaveDecision } from '../../../../shared/ui/confirmation.service';
+import { DestroyRef as ConfirmationScope, inject as injectConfirmation } from '@angular/core';
+import { amountCents } from '../../../assignments/intake-preview';
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -6,6 +10,7 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { ACCESS_POLICY, hasAllowedRole } from '../../../../core/auth/access-policy';
 import { CurrentUser, UserRole } from '../../../../core/auth/auth.models';
 import { JOB_ILLUSTRATIONS } from '../../models/job-illustrations';
+import { RouterLink } from '@angular/router';
 import { JobResponse } from '../../models/job.models';
 import { JobIllustration } from '../../components/job-illustration';
 import { JobService } from '../../services/job.service';
@@ -21,12 +26,16 @@ type ImageEditor = { session: JobSession; job: JobResponse; key: string; phase: 
 
 @Component({
   selector: 'app-job-list',
-  imports: [JobIllustration],
+  imports: [JobIllustration,RouterLink],
   templateUrl: './job-list.html',
   styleUrl: './job-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class JobList implements OnInit {
+ private readonly confirmations=injectConfirmation(ConfirmationService);
+ private readonly confirmationScope=injectConfirmation(ConfirmationScope);
+
+ readonly i18n=inject(I18nService);
   private readonly service = inject(JobService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -50,12 +59,12 @@ export class JobList implements OnInit {
     const state = this.visibleState();
     return state.status === 'success' ? state.jobs : [];
   });
+  readonly query=signal('');
+  readonly filteredJobs=computed(()=>{const term=this.query().trim().toLocaleLowerCase();return this.jobs().filter(job=>!term||[job.name,job.description].some(value=>value.toLocaleLowerCase().includes(term)));});
   readonly loaded = computed(() => this.visibleState().status === 'success');
   readonly empty = computed(() => this.loaded() && this.jobs().length === 0);
-  private readonly priceFormatter = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  formatPrice(value: number): string { return this.priceFormatter.format(value); }
-  unitLabel(unit: string): string { return unit === 'piece' ? 'Stück' : unit; }
+formatPrice(value: number): string { const cents=amountCents(value);return cents===null?'—':this.i18n.money(cents); }
+  unitLabel(unit: string): string { return unit === 'piece' ? this.i18n.message('Stück') : unit; }
   readonly errorMessage = computed(() => {
     const state = this.visibleState();
     return state.status === 'error' ? state.message : null;
@@ -144,16 +153,20 @@ export class JobList implements OnInit {
 
   loadJobs(): void {
     if (!this.canViewJobs() || this.loading() || this.imageSaving()) return;
-    if (this.imageEditor() && !window.confirm('Bildauswahl schließen und gespeicherte Zuordnung neu laden?')) return;
-    this.refresh.next();
-  }
 
-  canLeave(): boolean {
+const proceed=()=>{
+    this.refresh.next();
+
+};
+if(this.imageEditor())this.confirmations.run(this.i18n.message('Bildauswahl schließen und gespeicherte Zuordnung neu laden?'),proceed,this.confirmationScope);else proceed();
+}
+
+  canLeave(): LeaveDecision {
     const editor = this.imageEditor();
     if (!editor) return true;
     if (editor.phase === 'saving' || editor.phase === 'uncertain')
-      return window.confirm('Die Speicherung ist noch nicht geklärt und kann trotzdem wirksam werden. Seite verlassen und die gespeicherte Zuordnung später prüfen?');
-    return editor.key === (editor.job.illustrationKey ?? 'GENERAL') || window.confirm('Ungespeicherte Bildauswahl verwerfen?');
+      return this.confirmations.confirm(this.i18n.message('Die Speicherung ist noch nicht geklärt und kann trotzdem wirksam werden. Seite verlassen und die gespeicherte Zuordnung später prüfen?'));
+    return editor.key === (editor.job.illustrationKey ?? 'GENERAL') || this.confirmations.confirm(this.i18n.message('Ungespeicherte Bildauswahl verwerfen?'));
   }
 
   private belongsToSession(session: JobSession): boolean {

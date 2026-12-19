@@ -15,6 +15,128 @@
 
 ## Current development priority
 
+- Current finance milestone:10.2 user-accepted;10.3 manual expenses implemented, manual/design acceptance pending. New V25 migration, ADMIN-only expense HTTP/service/routes, immutable ledger/audit, versioned cost edits/payouts/reversals/supplier refunds/cancel. Shared idempotency stripes before one expense row, atomic request receipt/ledger/audit, no backdating. Expense reversal restates original period; genuine refund uses own date. Finance now includes recorded operating payouts/refunds (expensesIncluded=true) without asserting complete salary/historical cost coverage. Recurring templates/payroll remain10.4/10.5. Never change applied migration checksums. See backend docs/finance-10.3-api.md and frontend docs/finance-10.3-acceptance.md.
+
+- Confirmed10.1 rules: reversal restates original reporting period while retaining later audit entry; new expense payouts and genuine refunds use server recording day in Dakar, no user backdating/future date. A replacement booking is new and dated today. Separate document/salary period from cash-report date; do not pretend late recording proves actual earlier cash date. 10.1 UML/data model approved;10.2 explicitly authorized and implemented, later steps remain separate.
+
+- Current finance decision supersedes earlier option3: user wants result/profit updated with every actual customer payment. Use clearly labelled cash-basis result (Gewinn auf Zahlungsbasis): effective customer inflows minus genuine customer refunds minus genuine operating payouts plus genuine expense refunds. Do not treat income alone, planned costs, salary obligations, private deposits or internal transfers as full operating profit. No completion/collection-based attribution. Keep confirmed Dakar/Monday–Sunday/calendar-month periods.10.1 contract in backend docs/finance-10.1-contract.md is a proposal; reversal restates original period and backdating is prohibited, 10.2 income-only implementation now exists; later expense/salary steps remain unimplemented.
+
+- Finance planning is now authorized and drafted in backend docs/finance-requirements.md (frontend docs/finance-plan.md). 10.1 model approved;10.2 implemented with manual acceptance pending, later scope still planned. Confirmed finance choices: ADMIN-only including salary; monthly salary with advances/partial payouts; manual expenses and recurring-cost suggestions only (no automatic posting/payment). Existing MANAGER invoice payment rights unchanged. Correction-period/no-backdating policy chosen; 10.1 model approved; review each subsequent milestone; business calendar and cash-based timing are already chosen. Reuse immutable payment sources; distinguish cash movement from profit, planned cost from payout, refund from reversal, and internal transfer from expense. Preserve existing role boundaries and prevent duplicate salary/expense counting. Proposed steps10.1–10.8 require incremental review.
+
+- Current acceptance status: user passed manual Blocks1–9, including B9-04. App functional acceptance is complete; earlier pending acceptance notes below are historical. Physical printing remains explicitly untested, full Wolof wording unapproved, and the last uncertain test command has not been proven resolved. Never create a new command/key to bypass an unresolved intake; inspect/replay the identical existing command deliberately once online.
+- Historical planning scope (current milestone above takes priority): payment-ledger cash flow versus earned income/profit, expenses, payroll, recurring/unexpected costs and day/week/month reports. Finance remains unimplemented; Wolof wording still awaits user input.
+
+- Authoritative order rule: MANAGER may intake/create and read orders, but only ADMIN may edit/save existing order content, change status, cancel or archive. Keep intake and assignment-management policies separate in UI/handlers/HTTP/service guards; do not remove security annotations to accommodate old manager tests. ADMIN may edit an OPEN order accepted by a different employee while preserving original customer/acceptor and all immutable-price/financial/status safeguards. Existing independent payment/customer/document rules remain unless separately changed.
+- User reported the role discrepancy under B2-02, with an OPEN ADMIN order. User has now accepted Block2 and confirmed ADMIN OPEN-order editing/saving and MANAGER create/read. Proceed with Block3; do not infer separate R-A-04 status/cancel/archive acceptance. Blocks1 and2 are accepted; overall acceptance, finance and Wolof are not complete. Refresh/restart application versions before user retesting.
+
+- Authoritative sequence: manual functional acceptance is now user-complete (Blocks1–9). Use frontend docs/manual-app-acceptance.md for scope and exclusions. Specify finance next; do not claim finance, physical printing or full Wolof translation complete. Keep user observations distinct from automated results.
+- EMPLOYEE may read and deliberately inform customers through text drafts/copy/device channels, with ready messages only for completed noncancelled orders. No PDF creation/download/file sharing/printing or business mutations. Enforce component and PDF-service entry points, session changes and customer ownership, not just hidden controls. Retain existing ADMIN/MANAGER/ACCOUNTING document rights and CUSTOMER-owned PDF access. Notifications do not grant server write permission or trigger automatic sends.
+
+- User manually accepted portal/archive localization and normal-employee read-only behavior. Next proposed work is a joint FR/EN/DE consistency/accessibility/responsive review, then user-approved Wolof wording. No new implementation authorized by the next-step question; preserve all financial/ownership/session and read-only-role boundaries.
+
+- Authoritative role correction: ordinary EMPLOYEE is read-only. Customer GET remains allowed, but profile writes, phone requests and decisions must be blocked in UI/handlers, HTTP security and relevant service methods even with legacy phone permissions. Never grant a new phone-write permission to EMPLOYEE; stale flags may be explicitly revoked. ADMIN/MANAGER customer writes and CUSTOMER-owned self-service remain as specified; session/logout/lock commands are allowed. Preserve method-level authorization; trusted fixture writes must establish test authentication, including worker threads, rather than weaken production guards.
+- Latest slice: order/invoice translations accepted; customer portal/own invoice and archive/history/restore now FR/EN/DE with correct content-language tags. Preserve ownership, read-only staff scope, area/page/selected history and uncertain-write blocks across language changes. Native archive option selection follows the actual URL area. Shared typed key ordering covers base/management/intake/document catalogs; keep stable IDs/row order across languages. Wolof remains French fallback pending the936-key review. New slice/manual read-only-role acceptance pending.
+
+- Latest slice: catalogue/intake accepted; order/invoice lists/details, payment/journal/reversal/refund and receipt sharing/PDF now localized FR/EN/DE. Lazy document catalogs load through guarded-route resolvers; append new documents keys without renumbering existing ones. Preserve canonical financial/controller state, raw enums, drafts and frozen body/key across language changes. Capture one language for explicit async PDF generation; revoke old-language outputs and ignore late results without automatic regeneration/sending. Shared receipt host tags its own language; remaining portal/archive wording is not claimed translated. Catalogue refresh uses an accessible icon and compact component-scoped styling. Manual new-slice acceptance pending; Wolof review remains open.
+
+- Latest slice: management translations accepted; catalogue list/editor/illustrations and intake/review/submission now FR/EN/DE. Preserve exact arithmetic, raw API enums, drafts, frozen writes and idempotency across language switches. Shared intake key order is tuple-checked across catalogs; do not reorder one language independently. Login flag remains compact; header picker matches lock/logout dimensions (42px, mobile38px). Wolof remains French fallback with pending review CSV. Manual catalogue/intake acceptance pending; remaining screens are not claimed translated.
+
+- User accepted initial language switching and authorized management translations. Employee/account/customer lists/forms/permissions and self-profile now use FR/EN/DE; preserve canonical state, API enums, drafts and guarded writes. Display currency is lowercase f everywhere (including generated customer copy/PDF), while contract currency remains FCFA. Native flag picker uses local FR/UK/DE/SN symbols and readable option names, no visible language label. Wolof remains explicit French fallback pending user review; preserve existing suggestions in the expanded CSV. Manual second-slice acceptance pending.
+
+
+- User accepted shell/logo and authorized staged internationalization. French is the default; picker order FR/EN/DE/Wolof and only a validated language code persists. First slice translates shell/auth/kiosk/dashboard; other screens remain German with explicit content language. Preserve routes, drafts, auth/session/write semantics and accepted DD.MM.YYYY business dates. Wolof remains explicit French fallback until user-confirmed wording; consult frontend docs/wolof-review.md/.csv and docs/internationalization.md. Never claim full app/Wolof translation complete. Legacy German test setup is test-only; dedicated tests verify the real French default.
+
+
+- User authorized the shell design before four-language internationalization. Use local decorative SVG icons, clear role labels, separate labelled lock/logout controls and responsive disclosure navigation with Escape/route-close focus handling. Preserve auth/session/role/customer-kiosk contracts. Complete and review shell design before the subsequent French/English/German/Wolof translation phase; do not claim translations implemented yet.
+
+
+- User approved customer portal order cards with status-aware collection text, separate total/paid/balance and customer invoice links. No stale due-date predictions for completed/collected/cancelled orders; cancellation takes precedence. Preserve owner/session checks and read-only customer scope. Page-scoped stylesheet loads once; manual visual acceptance pending.
+
+
+- User approved employee-directory layout: top-right live search, persistent count/size/refresh header and grouped administrative columns. Basic view remains ID/name/phone only, without email/job/status/edit/create details. Preserve URL/server search/session guards and catalogue Edit styling; page-scoped stylesheet loads once. Manual visual acceptance pending.
+
+
+- User approved account-list redesign: top-right live search, five grouped columns, separate German account-status badge/login eligibility and compact status/rights actions. Keep URL/debounce/paging and all status-write/session/last-admin/self-account guards. Scoped account-list layout stylesheet loads once via styles.scss. Manual visual acceptance pending.
+
+
+- User approved employee-create styling aligned with employee edit: personal/contact/job groups, responsive fields, compact Cancel/Create, separate-account notice and existing success feedback. Preserve all form validation, role/session and submit guards. Manual visual acceptance pending.
+
+
+- User approved account-permissions layout: account overview, distinct additional-permission badge/card, explicit ADMIN role-right explanation and collapsible archive actions/self-archive notice. Scope feedback to its UI operation while preserving existing confirmation, verification, uncertainty, session and leave guards. Manual visual acceptance pending.
+
+
+- User approved employee-account creation design: two cards for candidates/access, accessible refresh icon, German role labels, side-by-side passwords, collapsible extended rules and compact Cancel/Create. Preserve native association of separate candidate select with the same FormControl/form, password clearing, allowed roles and session/write guards. Manual visual acceptance pending.
+
+
+- User approved employee-edit design: grouped profile fields, separate employment-status card, collapsible archive actions outside profile form, compact Cancel/Save. Preserve validation, self-phone logout notice, self-archive prohibition, dirty/mutation/session guards and confirmation workflows. Manual visual acceptance pending.
+
+
+- User approved archive design: persistent area/refresh header, catalogue-style rows and compact actions, separate labelled history card with close/cancelled reads, DD.MM.YYYY HH:mm dates. Preserve ADMIN-only verified restoration and customer-archive read permissions, paired restore and uncertainty/leave/session guards. Manual visual acceptance pending.
+
+
+- User chose and approved customer-list redesign before archive work. Preserve existing server search/paging/role/session behavior; use top-right native search, permanent card header actions, four grouped ID/customer/contact/action columns and catalogue-style Edit link. Customer creation remains in intake. Manual visual acceptance pending.
+
+
+- User approved dashboard layout: role-gated intake entry, native full-card shortcuts, four filtered status cards, accessible refresh icon, unknown counts shown as —. Keep explicit count loading and session-scoped existing server totals; customer dashboard has only portal/profile links. Manual visual acceptance pending.
+
+
+- User approved customer-detail design: separate profile/phone cards, catalogue-style phone-request table with German statuses and DD.MM.YYYY, right-aligned decisions for authorized staff, collapsible ADMIN archive controls. Preserve self-profile ownership, confirmations, verification and dirty/session guards. Manual visual acceptance pending.
+
+
+- User approved assignment-detail redesign. Preserve existing correction/archive guards and stored prices; progress is orientation, status action links to verified invoice workflow rather than adding another writer. Native collapsible correction/admin actions and catalogue-style tables. Manual visual acceptance pending.
+
+
+- User accepted invoice detail and approved invoice-list redesign. Search/payment filtering must run server-side before pagination/count; preserve ownership and archived exclusion. CANCELLED takes precedence;0/0 active invoices count as PAID. Preserve URL state across pages/detail return and cancel stale reads. No payment mutation or migration in this slice; visual acceptance pending.
+
+
+- User accepted intake styling and approved invoice detail redesign: distinct payment/order status, customer/details vs financial summary, catalogue-style lines, separate progress/payments/customer copy, rare actions in native details. Preserve all guards, confirmations, immutable payment commands, verification, PDF invalidation and digital-first paper fallback. Summary payment action only scrolls/focuses and must never book. Visual acceptance pending.
+
+
+- User approved intake layout implementation: customer/services/completion, compact visual catalogue with local search, selected-line table, sticky provisional summary (stacked before Review on small screens). Preserve existing review/atomic submit/payment/ownership/uncertain-write contracts. Piece +/- is guarded and bounded, kg retains decimal input. Header shows logo without JobFlow text as requested. Manual visual acceptance pending.
+
+
+- User accepted login styling and explicitly approved employee-only kiosk: logo after5-minute inactivity; whole-screen native link wakes employee login. Remove customer entry from kiosk AND employee login; keep /customer/login independently accessible with existing ownership guards. Idle employee login returns to kiosk, wake resets its timer, customer login is excluded. No public domain/QR invented.
+
+
+- User approved login typography/layout: inherited application font,24px semibold centered Login under logo,14px semibold left-aligned field labels, equal-width fields and full-width dark-blue submit. Preserve native label associations, focus, validation/loading and authentication behavior. Visual implementation acceptance pending; kiosk customer-link decision remains separate.
+
+
+- Order overview design follows catalogue reference: search top-right with embedded submit icon and accessible hidden label; New order primary action; status filter/refresh in table header; compact row links, fully readable invoice reference, separate pagination. Preserve URL filtering, role/session constraints and keyboard search. Visual acceptance pending.
+
+
+- User-supplied Ma Foote Ci logo must appear on every web route: shared authenticated header plus employee/customer login and kiosk. Use public/images/brand/ma-foote-ci-conservative.jpeg on regular web pages and ma-foote-ci-complet.jpeg only on the kiosk (both square1254px); retain older assets, preserve aspect ratio and accessible alt text. Do not infer merchant/tax details or alter PDF contracts incidentally.
+
+
+- User approved the catalogue form layout proposal: separate service fields and illustration, bounded120px preview, price/unit together, bottom Cancel/Save, stacked on mobile. Preserve form/session/write guards and edit-only historical-price hint. Template/styles are separate files; implementation awaits manual visual acceptance.
+
+
+- User requires ALL application tables to follow the accepted service catalogue reference, including compact right-hand Edit actions. Central table styling now covers workflow, invoice, archive and journal tables as well. Visual acceptance pending.
+
+
+- User accepted catalogue table spacing/alignment on2026-12-15 and requested the same treatment for employee, account and customer lists. Use the shared opt-in directory-table CSS classes (loaded once via src/styles.scss), matching header/cell alignment and role-dependent columns. Keep phones unbroken, wrap longer person/contact text and preserve existing actions/permissions. These three adapted tables await visual acceptance; catalogue approval remains valid.
+
+
+- User accepted the Edit link appearance on2026-12-15 and authorized table spacing/alignment next. Current design slice starts with the catalogue: matching header/cell alignment, compact ID/actions, centered units, right-aligned prices, readable wrapping and row spacing. Preserve accepted Edit/illustration controls, native table semantics and existing mobile minimum width. Review this catalogue slice before automatically restyling other tables.
+
+
+- User accepted the Edit action's right-hand column placement on2026-12-15. Current design refinement makes that link visibly interactive through underlined text, a decorative pencil, subtle surface/border, hover and keyboard focus. Preserve native RouterLink semantics and accepted placement; new appearance awaits visual acceptance.
+
+
+- User accepted the compact illustration-assignment placement on2026-12-15. Current catalogue design step moves Edit out of the ID cell into a compact ADMIN-only action column at the table end. Keep ID cells limited to IDs and preserve accepted image/name/button placement. Review this design step before broadening visual changes.
+
+
+- Current user request2026-12-15: review design one area at a time, starting with links/navigation. Keep the current change scoped to link presentation, grouping and responsive navigation; wait for this visual acceptance before moving on to other design areas. Reuse central src/styles/links.scss, keep real anchors, visible focus, compact table links and permission-based menus. Existing functional acceptance is separate from design approval.
+
+
+- Full known app scope is implemented and automatically verified on2026-12-15; manual overall acceptance is pending. Read the newest context summary, frontend docs/app-completion.md and backend docs/app-completion-api.md before continuing. Preserve the integrated workflows, customer ownership, read-only internal invoice policy, financial role boundaries, session-specific idempotency/revocation and immutable migrations V21–V24. Do not interpret older slice-only next-step statements as current restrictions or new acceptance requests. Do not commit without the user's requested acceptance/commit workflow.
+
+
+- User confirmed a 5-minute idle lock with warning on 2026-12-15. Keep warning 30 seconds before expiry, explicit Continue/Lock now, neutral kiosk, and independent server enforcement. Ready messages remain explicit device drafts; no provider integration. Overall app implementation remains authorized and in progress, including updated read-only internal invoice access. Earlier slice-only restrictions below are historical and superseded for this scope.
+
+
+- On2026-12-15 the user explicitly broadened authorization to complete the entire app against known requirements, not only payment09.5. Remaining agreed modules may be implemented together without repeated per-lesson approval. See frontend docs/app-completion.md. Preserve accepted business rules, ownership/role restrictions, migrations and scoped commit workflow. Ask only genuinely missing business/provider configuration while progressing independent work. Do not invent provider integrations, password/role-reset policy, offline/native features or claim unimplemented modules complete.
+
+
 - User authorized09.5.3 on2026-12-15. Frontend invoice detail now supports ADMIN/MANAGER payment entry (partial/full balance, explicit CASH/ORANGE_MONEY/WAVE, reference, confirmation) and explicitly opened paged journal. One session-owned immutable payment body/key survives routes in memory, never logout/reload/storage. Preserve explicit same-command replay only for unresolved writes; acknowledged writes retry verification GET only. Validate actor account separately from invoice creator, original receipt versus fresh invoice, and monotonic paymentVersion/revision. Block payment/status/customer output while relevant mutations remain unresolved; regenerate PDF from verified current data. Cancel older overlapping detail reads and retain already observed newer financial versions. Legacy reads without version remain display-only. Backend09.5.2 acceptance persists; user explicitly accepted09.5.3 on2026-12-15. Do not re-request acceptance. Propose09.5.4 reversal/refund controls as the next separately authorized slice. No reversal/refund write UI in this slice; existing backend methods remain.
 
 
@@ -104,6 +226,324 @@
 
 ## Documentation review
 
+Invoice-list review: both context/AGENTS, README/HELP and invoice/API guides synchronized. Server payment predicates, ownership and UI search/pagination/return flows verified by new tests; actual results in context.md, manual design acceptance pending. No application DB writes or commit.
+
+
+Invoice detail design review: both contexts/AGENTS and README/HELP plus invoice guides updated. Existing financial/security tests retained, focus/navigation integration check added. Actual results in context.md, manual design approval pending, backend unchanged, no commit.
+
+
+Intake layout review: both contexts/AGENTS and README/HELP plus intake guide updated; guarded search/quantity behavior covered. Current checks in context.md, visual approval pending, backend unchanged and no commit.
+
+
+Logo selection review: conservative original for regular web views, complet original only for kiosk; dimensions verified, both context/AGENTS and README/HELP synchronized. Validation in context.md, visual acceptance pending, no backend/PDF change or commit.
+
+
+Employee kiosk separation review: both contexts/AGENTS, README/HELP and completion guide updated; functional wake/idle/customer-separation tests added. Actual checks in context.md, manual acceptance pending, backend unchanged, no commit.
+
+
+Login layout review: confirmed typography/spacing implemented; both contexts/AGENTS and README/HELP maintained. Actual checks in context.md, visual acceptance pending, no backend change or commit.
+
+
+Login title review: single dark-blue Login heading replaces JobFlow/Mitarbeiter-Login; logo and authentication unchanged. Kiosk customer-entry removal is only a recommendation, not implemented. Both contexts/AGENTS and README/HELP updated, checks in context.md, visual approval pending, no commit.
+
+
+Order overview review: both context/AGENTS plus README/HELP updated; dedicated template/styles and search/refresh integration verification. Current checks in context.md, visual approval pending, no backend change or commit.
+
+
+Round-logo review: shared site-logo uses50% border radius for the current square v1 asset. Both contexts/AGENTS and README/HELP updated; validation in context.md, visual approval pending. Original asset unchanged, no backend change or commit.
+
+
+Logo variant review: v1 activated on all web shells with verified square dimensions; previous file retained. Both contexts/AGENTS and README/HELP updated; current checks in context.md, visual selection pending, no backend/PDF change or commit.
+
+
+Logo review: original asset copied unchanged; all web-route shells covered. Both contexts/AGENTS and README/HELP updated; validation in context.md, manual visual acceptance pending, backend/PDF unchanged, no commit.
+
+
+Catalogue form review: both contexts/AGENTS and README/HELP updated for approved layout implementation. Actual validation in context.md; no backend change or commit.
+
+
+Image-editor alignment review: image above select, common constrained width, equal two-column Save/Cancel grid. Keep all outer edges aligned, including narrow screens. Both contexts/AGENTS and README/HELP updated, validation in context.md; visual approval pending, no backend change or commit.
+
+
+Image-selection refinement: hide visible Motiv label while retaining accessible naming; compact blue native select and equal-size Save/Cancel with short German labels. Both contexts/AGENTS and README/HELP synchronized; actual checks in context.md, visual approval pending. No backend behavior change or commit.
+
+
+Image-editor design review: compact preview beside selection and small actions, stacked on narrow screens. Both contexts/AGENTS plus README/HELP updated. Preserve existing permissions and uncertain-write behavior; actual validation in context.md, visual acceptance pending, no commit.
+
+
+Review2026-12-15, directory tables: catalogue approval recorded; spacing/alignment transferred to employee/account/customer lists via shared opt-in CSS, with redundant local table rules removed. Both contexts/AGENTS and README/HELP synchronized. Actual checks in context.md; manual design approval pending, backend unchanged, no commit.
+
+
+Review2026-12-15, catalogue table: accepted Edit appearance recorded; both context/AGENTS and README/HELP updated for spacing/alignment. Test/build evidence in context.md, manual table design approval pending. Backend unchanged and not retested for styling; no staging/commit.
+
+
+Review2026-12-15, Edit link appearance: accepted column placement recorded and new decorative/underline/focus treatment documented in both context/AGENTS and README/HELP. Actual checks in context.md; manual appearance approval pending, backend unchanged, no commit.
+
+
+Review2026-12-15: recorded accepted illustration placement and separate edit-action column in both context/AGENTS plus README/HELP. Existing role-parametrized catalogue assertions updated; actual validation results in context.md. New placement awaits user visual approval; backend unchanged, no commit.
+
+
+Review2026-12-15, catalogue illustration action: keep the assignment button compact and secondary, below the name beside the image in normal flow. Both contexts/AGENTS and README/HELP updated; current validation in context.md, visual approval pending. No backend behavior change or commit.
+
+
+Design review2026-12-15: both contexts/AGENTS and README/HELP updated for link/navigation styling. Frontend check results belong in context.md; backend code remains unchanged and was not retested for this styling step. Visual approval pending; no commit.
+
+
+Latest completion review2026-12-15: both context/AGENTS, README/HELP, affected payment/invoice/intake/API/Postman guides and illustration notes synchronized. Actual complete test/build results are in context.md. Manual full-app acceptance is open; no normal DB writes, real provider/delivery/printer actions, staging or commits. Font documentation/license reviewed and unchanged.
+
+
+Review 2026-12-15: recorded confirmed timeout/manual communication, broad module work and intermediate verification in both contexts. Full regression and manual overall acceptance remain pending. No staging/commit.
+
+
 Latest review: 2026-12-15, user explicitly accepted09.5.3 after reporting correct behavior. Updated both contexts/AGENTS, README/HELP and affected invoice/payment documentation. Documentation-only acceptance update, no repeated tests; last actual results in context.md. Scoped English Git commands provided for user execution; no agent staging/commit. Preserve illustration assets/README and ignored HELP. Proposed next09.5.4 reversal/refund UI still requires its own instruction.
 
 Housekeeping (2026-12-12): removed only the user-identified accidental untracked file with a trailing dot from the frontend root; verified absence. No application changes, tests, staging or commit.
+
+Documentation review 2026-12-15: invoice-list implementation and final successful frontend/backend verification recorded in both contexts; README/HELP and invoice/API guides synchronized. Backend restart required for payment filter; manual visual acceptance pending. No staging or commit.
+
+Documentation review 2026-12-15: user accepted invoice-list appearance and behavior; both contexts updated. Latest acceptance supersedes historical pending notes. Proposed next design area is assignment detail, starting with a proposal; no implementation authorized yet. Documentation-only change, no repeated tests or commit.
+
+Assignment-detail documentation review: both contexts/AGENTS and README/HELP synchronized for approved design implementation. Actual checks belong in context; no backend behavior change, normal DB mutation or commit.
+
+Documentation review 2026-12-15: user accepted assignment-detail appearance and behavior; both contexts updated. This acceptance supersedes earlier pending notes. Next proposed design area is customer detail, starting with a concrete proposal, without implementation authorization yet. Documentation-only update; no repeated tests, staging or commit.
+
+Customer-detail documentation review: both contexts/AGENTS and README/HELP synchronized for approved design; final validation belongs in contexts. Existing customer phone workflow and self-profile restrictions preserved; backend unchanged, no normal DB mutation or commit.
+
+Documentation review 2026-12-15: user accepted customer-detail appearance and behavior; both contexts updated. This acceptance supersedes earlier pending notes. Next proposed design area is the internal dashboard, starting with a concrete proposal; no new implementation authorized. Documentation-only update without repeated tests, staging or commit.
+
+Dashboard documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized for approved layout. Actual validation in contexts; explicit totals loading and role/session boundaries preserved. No backend change, normal DB mutation or commit.
+
+Documentation review 2026-12-15: user accepted dashboard appearance and behavior; both contexts updated. This acceptance supersedes historical pending dashboard notes. Next proposed design area is the archive, starting with a concrete proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Customer-list design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. Existing list tests adapted and search/paging/refresh DOM coverage added; actual validation in contexts. Backend unchanged, no normal DB mutation or commit.
+
+Documentation review 2026-12-15: user accepted customer-directory appearance and behavior; both contexts updated. This acceptance supersedes historical pending customer-list design notes. Next proposed area is archive, starting with a concrete proposal; no new implementation authorized. Documentation-only update without repeated tests, staging or commit.
+
+Archive design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized; history-close cancellation/role tests added and verified-restoration regression retained. Actual results in contexts. Backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-15: user accepted archive appearance and behavior; both contexts updated. This acceptance supersedes historical pending archive-design notes. Next proposed area is employee/account forms, starting with an employee-edit design proposal; no new implementation authorized. Documentation-only update without repeated tests, staging or commit.
+
+Employee-edit design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. Existing employee regression retained; DOM check added for separate archive confirmation/cancel without profile submission. Actual results in contexts; backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-15: user accepted employee-edit appearance and behavior; both contexts updated. This acceptance supersedes historical pending employee-edit design notes. Next proposed area is employee-account creation, starting with a concrete design proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Account-create design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. DOM check added for separate candidate selection, manager command, password clearing and success navigation; existing security regression retained. Actual results in contexts. Backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-15: user accepted employee-account creation appearance and behavior; both contexts updated. This acceptance supersedes historical pending account-create design notes. Next proposed area is account permissions/administrative actions, starting with a concrete proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Account-permissions design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. Uncertain-write verification DOM coverage added; existing grant/archive regressions retained. Actual results in contexts. Backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-15: user accepted account-permissions appearance and behavior; both contexts updated. This acceptance supersedes historical pending account-permissions design notes. Next proposed area is employee creation, starting with a concrete design proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Employee-create design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. Template/style-only change; existing employee/workflow regression retained without new presentation-only tests. Actual validation in contexts. Backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-15: user accepted employee-create appearance and behavior; both contexts updated. This acceptance supersedes historical pending employee-create design notes. Next proposed area is account-list search/filter/status actions, starting with a concrete design proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Account-list design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. Existing directory/status/search workflow tests adapted to semantic badges and grouped columns, without changing command assertions. Actual validation in contexts; backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-15: user accepted account-directory appearance and behavior; both contexts updated. This acceptance supersedes historical pending account-list design notes. Next proposed area is employee directory presentation, starting with a concrete proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Employee-directory design documentation review: both contexts/AGENTS, README/HELP and completion guide synchronized. Existing role/search/paging workflow tests adapted, basic view explicitly checks absent private-detail selectors. Actual verification in contexts. Backend unchanged, no normal DB mutation, staging or commit.
+
+Final employee-directory review 2026-12-16: successful frontend regression/TypeScript/build results recorded in both contexts. Manual design acceptance remains pending; backend unchanged, no commit.
+
+Documentation review 2026-12-16: user accepted employee-directory appearance and behavior; both contexts updated. This acceptance supersedes historical pending employee-list design notes. Next proposed area is the separate customer portal order overview, starting with a concrete proposal; no new implementation authorized. Documentation-only update, no repeated tests, staging or commit.
+
+Customer-portal design documentation review 2026-12-16: both contexts/AGENTS, README/HELP and completion guide synchronized. Collection/invoice navigation and paging/refresh integration checks added; existing ownership regressions retained. Actual results in contexts. Backend unchanged, no normal DB mutation, staging or commit.
+
+Documentation review 2026-12-16: user accepted customer portal appearance. New priority is sidebar/header design with auth/role icons, followed by French/English/German/Wolof internationalization. Begin with concrete shell design proposal; implementation pending. Preserve role/session/customer-kiosk boundaries. Both contexts updated, no repeated tests or commit.
+
+Shell design documentation review 2026-12-16: both contexts/AGENTS, README/HELP and completion guide synchronized. Menu/focus/role/lock tests added; logout selectors made explicit across existing workflows. Actual results in contexts, visual review pending. No backend change, normal DB mutation, staging or commit.
+
+Logo-link review 2026-12-16: shared header logo links to internal dashboard or customer portal with accessible naming; preserve native RouterLink/leave guards. Both contexts and README/HELP updated, actual verification in contexts. No backend change or commit.
+
+Internationalization review 2026-12-16: both contexts/AGENTS, README/HELP, completion guide and migration/Wolof reports synchronized. Default French/user order recorded, first-slice keys and pending Wolof tracked. Actual verification in contexts; manual wording review pending. No backend/API/migration change, real DB mutation, staging or commit.
+
+Management i18n review 2026-12-16: both contexts/AGENTS, README/HELP, completion/migration guides and Wolof report/CSV synchronized. Actual successful tests/build recorded in contexts; first slice accepted, new management/flags/currency slice awaits manual review. No backend/API/migration change, real DB mutation, staging or commit.
+
+Catalogue/intake i18n review 2026-12-16: both contexts/AGENTS, README/HELP, completion/migration guides and Wolof report/CSV synchronized. Prior management slice accepted; new slice awaits manual review. Actual verification in contexts. No backend/API/migration change, real DB mutation, staging or commit.
+
+Order/invoice i18n review 2026-12-16: both contexts/AGENTS, README/HELP, completion/integration/payment/sharing/migration guides and Wolof report/CSV synchronized. Catalogue/intake accepted; new slice awaits manual review. Actual checks in contexts. Backend/API/DB unchanged; no staging or commit.
+
+Portal/archive and employee-read-only review 2026-12-16: both contexts/AGENTS, README/HELP, completion/API/role and Wolof/migration reports synchronized. Previous invoice/order slice accepted; new slice and security correction await manual review. Actual test results in contexts. No normal DB mutation, applied-migration edit, staging or commit.
+
+Acceptance review 2026-12-16: portal/archive and EMPLOYEE read-only correction manually accepted. Both contexts/AGENTS and affected README/HELP/completion/migration/API guides synchronized. Documentation-only change; no repeated application tests, staging or commit. Next review is proposed, not yet authorized.
+
+Wolof workbook documentation review: both contexts/AGENTS, README/HELP, migration guide and Wolof report synchronized for the requested30-term XLSX. Saved workbook reopened, inputs/counts/filters/freeze/no-protection and previews checked. No application tests repeated, app/API/DB change, staging or commit.
+
+Whole-app acceptance/PDF-permission review 2026-12-17: both contexts/AGENTS, README/HELP, receipt/integration/migration and acceptance guides synchronized. Wolof paused; manual Block1 pending and finance follows explicit whole-app acceptance. Actual frontend checks in contexts; backend unchanged. No real DB/provider/print operation, staging or commit.
+
+Manual acceptance review 2026-12-17: user explicitly passed Block1 (EMPLOYEE read/notify without PDF). Both contexts/AGENTS and README/HELP/protocol synchronized. Block2 underway, all its cases pending user feedback; overall acceptance remains open. Documentation-only, no repeated tests or commit.
+
+Order-role review 2026-12-17: both contexts/AGENTS, README/HELP, API/receipt/intake/acceptance/Postman guides synchronized for ADMIN-only existing-order management. R-A manual retest pending; actual automated results in contexts. No applied-migration edit, normal DB mutation, staging or commit.
+
+
+Documentation review 2026-12-17: Nutzer bestätigt Block 2 bestanden und die Rollen-Nachprüfung: ADMIN kann den offenen Auftrag ändern/speichern; MANAGER kann Aufträge nur erstellen/lesen. Block 3 (Mitarbeiter, Konten und Berechtigungen) ist der nächste manuelle Schritt und noch offen. Separater Kundenlogin lokal: http://localhost:4200/customer/login (vorher abmelden oder separates privates Browserfenster). Block 1 und 2 akzeptiert; Gesamtabnahme, Finanz und Wolof bleiben offen. Keine neuen Anwendungstests bei dieser reinen Dokumentationspflege; letzter Stand 1354 Frontend-Tests, TypeScript/Build und 513 Backend-Tests erfolgreich. Kein Staging/Commit.
+
+
+Documentation review 2026-12-17: preserve /customer/login during initial navigation; App global logout redirect must react only to loss of an existing session. Initial route authorization remains enforced by guards. User customer-login retest pending; both contexts updated. No backend change or commit.
+
+
+Documentation review 2026-12-17: user passed direct customer-login retest. Customer and staff login share shared/ui/login.scss; preserve separate customer credentials and exclude the staff-login link from the customer form per user request. Visual acceptance pending; both contexts updated; no backend change or commit.
+
+
+Documentation review 2026-12-17: user accepted customer-login appearance and functionality. Proceed with manual B3-01 employee then account creation as ADMIN; Block3 and overall acceptance remain pending. Both contexts/protocol and README/HELP synchronized; documentation only, no tests repeated or commit.
+
+
+Documentation review 2026-12-17: user passed B3-01 employee/account creation and read/notify-only login. B3-02 account-status/login retest is next and remains pending. Both contexts/protocol/README/HELP updated; documentation only, no repeated tests or commit.
+
+
+Documentation review 2026-12-17: B3-02 user-accepted (BLOCKED/DISABLED deny login, ACTIVE restores). B3-03 self-archive/last-enabled-admin protection pending; do not require disabling other administrators just to prepare the manual test. Both contexts/protocol/README/HELP updated; no repeated tests or commit.
+
+
+Documentation review 2026-12-17: user passed B3-03 self-archive and last-enabled-admin safeguards. Next B3-04 optional manager customer-phone decisions; EMPLOYEE remains read-only and cannot receive this permission. Both contexts/protocol/README/HELP updated; no repeated tests or commit.
+
+
+Documentation review 2026-12-17: user passed B3-04 manager phone-permission grant/revoke and employee read-only. B3-05 pending; full navigation clears in-memory auth, so login redirect alone is not evidence of role-guard enforcement. Both contexts/protocol/README/HELP updated; no repeated tests or commit.
+
+
+Documentation review 2026-12-17: user passed B3-05 and all Block3. Order intake remains allowed for ADMIN/MANAGER only; employee/accounting remain read-only as defined. Next B4-01 catalogue fixtures, pending; both contexts/protocol/README/HELP updated. Documentation only, no new tests or commit.
+
+
+Documentation review 2026-12-17: B4-01 user-accepted. Catalogue saves navigate to /jobs only after verified success; uncertain writes remain on editor. Integration regression updated, results in contexts. Next B4-02 illustration-only change pending; no backend change or commit.
+
+
+Documentation review 2026-12-17: B4-02 illustration-only change and post-save return to catalogue accepted by user. Next B4-03 search/pagination/refresh pending; insufficient rows mean pagination not checked. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review 2026-12-18: B4-03 user accepted existing functions, with absent catalogue search and submit-only customer search explicitly recorded as open UX improvements. Do not claim live/catalogue search implemented or accepted. B4-04 profile changes pending; both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: user explicitly passed B4-04 profile persistence, immutable invoice snapshots and employee read-only. Catalogue search absent and customer search submit-only remain unimplemented UX improvements. B4-05 phone-change lifecycle pending. Both contexts/protocol/README/HELP synchronized; documentation only, no new tests or commit.
+
+
+Documentation review 2026-12-18: automatic customer search (300ms, switchMap cancellation) and local full-catalogue name/description search implemented, manual acceptance pending. B4-05 remains open after user clarified both login attempts fail with HTTP429; do not weaken rate limiting or infer invalid credentials. Customer login now distinguishes429. Actual verification in both contexts; README/HELP/protocol synchronized; no commit.
+
+
+Documentation review: user accepted both search improvements and B4-05 new-phone login after rate-limit expiry. Block4 fully user-accepted; next B5-01 intake validation, pending. Historical pending search/login notes superseded. Both contexts/protocol/README/HELP synchronized; documentation only, no repeated tests or commit.
+
+
+Documentation review: user passed B5-01 validation with no created records and reconfirmed Block4 including customer sign-in. Next B5-02 NORMAL unpaid2500 f preview; retain draft, no final creation until B5-04. Both contexts/protocol/README/HELP updated; documentation only, no repeated tests or commit.
+
+
+Documentation review: user passed B5-02 amounts/customer/services/actor/due date with draft still open. Next B5-03 back/edit/preview and language switch without reload, restore2500 f fixture before B5-04. No final submission yet. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B5-03 user-accepted, restored2500 f draft remains open. B5-04 final intake confirmation and duplicate prevention next; uncertain result requires checking persisted state, not a fresh submission. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: user passed B5-04 exactly-once customer/account/order/invoice creation, amounts correct and unpaid. Next B5-05 reuse existing customer/account for another order; preserve original2500 f unpaid invoice for Block6. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B5-05 user-accepted existing customer/account reuse and new order/invoice, original unpaid invoice preserved. Next B5-06 separate EXPRESS preview3750 f with50% surcharge; Block5 pending. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: user passed B5-06 EXPRESS and all Block5, original2500 f invoice unpaid. Next B6-01 simulated600 f CASH payment on original NORMAL invoice; expect600 f paid/1900 f balance and one journal entry. Block6/overall pending; both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B6-01 user-accepted single600 f CASH payment with correct actor/time and1900 f balance. Next B6-02 additional400 f WAVE on same invoice, expect1000 f paid/1500 f balance; retain entry ID for B6-03. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B6-02 user-accepted400 f WAVE,1000 f paid/1500 f balance and separate payments. Next B6-03 full reversal of only400 f WAVE as test erroneous booking, preserving originals; expect600 f paid/1900 f balance. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B6-03 user reports disabled correction buttons. Verified payment results require explicit acknowledgement before next operation; Further payment preparation only acknowledges, does not book. Do not clear uncertain submissions. B6-03 pending, both contexts/protocol/README/HELP updated; no code/tests/commit.
+
+
+Documentation review: B6-03 user-accepted reversal and immutable journal; disabled-button retest resolved. Next B6-04 simulated100 f CASH refund against original600 f CASH payment on active invoice:2400 f total,100 f reduction,500 f net paid,1900 f balance. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B6-04 user-accepted100 f refund,2400 f total/500 f net paid/1900 f balance and retained journal. Next B6-05 simulated1900 f ORANGE_MONEY remainder payment:2400 f paid, zero balance, paid status and formatted paid timestamp. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B6-05 user-accepted paid invoice/timestamp/journal. B6-06 invalid input checks next on separate unpaid fixture; preserve paid invoice. User requests better journal button layout; concrete proposal pending, no UI implementation yet. Both contexts/protocol/README/HELP updated; no tests repeated or commit.
+
+
+Documentation review: B6-06 user-accepted. Approved journal layout implemented with separate icon actions and form footer; errors visibly highlighted and uncertain results distinguished. Result-close acknowledgement retains existing security/idempotency/uncertain-write guards.1358 frontend tests passed, final checks in contexts. Visual acceptance and B6-07 pending; both contexts/protocol/README/HELP updated, no backend change or commit.
+
+
+Documentation review: journal design/error presentation user-accepted. B6-07 pending: two independently authenticated views of same unpaid invoice, reject stale payment confirmation without automatic retries, then explicitly reload and verify journal. Preserve paid fixture. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: user passed B6-07 stale-payment rejection; Block6 complete. Next B7-01 ADMIN status workflow. User requests centered app-styled confirmation dialogs; design proposal pending implementation, preserve post-dialog session/current-state/idempotency guards. Both contexts/protocol/README/HELP updated; documentation only, no new tests or commit.
+
+
+Documentation review 2026-12-18: approved centered confirmation dialogs implemented across former window.confirm entry points. Use ConfirmationService and observable route decisions; never treat pending decisions as booleans, write before consent, or drop post-dialog session/current-resource guards. Preserve native beforeunload where required.1368 frontend tests passed; actual final checks in contexts. Dialog visual acceptance/B7-01 pending; no backend change, migration or commit. Both contexts/protocol/README/HELP/dialog guide synchronized.
+
+
+Documentation review: user accepted centered dialogs and B7-01 status workflow with unchanged2400 f paid/zero balance. Next B7-02 ADMIN cancellation of separate OPEN1000 f test order with600 f paid: remaining400 f waived, no automatic refund or paid-status inference. Both contexts/protocol/README/HELP/dialog guide synchronized; no new tests or commit.
+
+
+Documentation review: B7-02 user-accepted cancellation,600 f paid/zero balance/no automatic refund. Next B7-03 simulated full600 f CASH refund against original payment on cancelled invoice; expect zero net paid/zero balance and payments still prohibited. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B7-03 user-accepted600 f cancellation refund with zero net/balance and new payments blocked. Next B7-04 bon80/A6 PDFs on regular paid invoice, verify amounts/dates/actor/line readability; employee PDF restriction preserved. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B7-04 user-accepted both PDF formats/content. Next B7-05 invalidate prepared PDF after language or invoice changes; explicitly regenerate. Use separate500 f fixture for100 f extra simulated payment, expect200 f paid/300 f balance; preserve paid original. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B7-05 user-accepted PDF invalidation and fresh200 f paid/300 f balance. Next B7-06 separate text drafts/device sharing and PDF file sharing, verify cancel/no delivery claim. Device availability must be reported honestly; test recipients only. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B7-06 user-accepted separate text/PDF sharing and no delivery claim after cancellation. Next B7-07 deliberate paper fallback and small-format PDF print preview at100%; actual print only if supported paper/device, otherwise untested. Employee restrictions retained. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: user passed B7-07 paper option/A6 preview and employee denial; physical print explicitly not tested. Block7 app checks accepted with hardware check outstanding. Next B8-01 own-customer portal login/data boundaries pending. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B8-01 user-accepted own-only portal. B8-02 pending: same CUSTOMER bearer reads own invoice, denies known second test customer invoice, own remains accessible. Browser reload login redirect is not ownership proof; use explicit authenticated API comparison. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B8-02 user-accepted own invoice access/foreign denial/own PDF. Next B8-03 customer self-profile persistence and pending phone request; no self-approval and no immediate phone change. Both contexts/protocol/README/HELP updated; documentation only, no new tests or commit.
+
+
+Documentation review: B8-03 user-accepted self profile and pending phone request without self-approval. B8-04 archive/history/restore next: reject unpaid active fixture, archive/restore cancelled-refunded pair together, preserve IDs/status/journal and available owners. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: user approved B8-04 archive/history/restore. Next B8-05 employee customer-archive read-only, no restore/other types. Empty archives do not prove row-history access; reload login redirect does not prove role denial, use authenticated comparison when needed. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B8-05 user-accepted after CUSTOMER/EMPLOYEE clarification; preserve customer no-archive and employee customer-archive read-only rules. Next B8-06 ADMIN jobs archive URL/selection/page/history preservation during language switch, pending. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B8-06 and Block8 user-accepted. Next B9-01 FR/EN/DE consistency and persisted language across reload, with expected reauthentication and no unsaved draft. Business data/date conventions/currency retained. Overall pending; physical print untested. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B9-01 user-accepted FR/EN/DE/persisted language/date/currency. Next B9-02 visible Wolof-pending notice and French fallback; no approved Wolof translations implied. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B9-02 user-accepted Wolof notice/French fallback/functionality, not completed Wolof translation. Next B9-03 narrow viewport/keyboard/focus/modal cancellation, no unnecessary writes. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review: B9-03 user-accepted responsive/keyboard/modal focus/Escape. Next B9-04 language switch preserves draft and uncertain-write state without automatic POST. Use separate controlled test fixture; unresolved commands require explicit inspect/replay of same command, never fresh writes. Both contexts/protocol/README/HELP updated; no new tests or commit.
+
+
+Documentation review 2026-12-18: user passed B9-04 and requested closure; functional app acceptance Blocks1–9 complete. Expected uncertainty messages are not a new defect; pending command resolution not inferred. Physical print remains untested and full Wolof/finance pending. Both contexts/AGENTS/README/HELP/protocol synchronized; no new tests, staging, commit or deployment.
+
+
+Documentation review 2026-12-18: finance requirements/sequence drafted on user request; linked plan and both contexts/AGENTS/README/HELP updated. Roles/payroll/recurring-cost questions pending; do not infer answers. No finance code, migration, new tests or commit; app acceptance/exclusions preserved.
+
+
+Documentation review: finance choice replies mapped2/1/1 as ADMIN-only, monthly salary with advances/partial payouts, manual expenses/fixed-cost suggestions. Plans and both contexts/AGENTS/README/HELP updated. Business-calendar/revenue-attribution questions pending. Planning only; no code, new tests or commit.
+
+
+Documentation review: user confirmed Dakar calendar and deferred profit in favor of initial payment surplus. Plans/10.6/both contexts/AGENTS/README/HELP updated. Existing ADMIN-only/monthly payroll/manual-cost choices retained. Planning only, no new tests/code/commit.
+
+
+Documentation review:10.1 model/date/reversal/history contract drafted; latest user correction requests immediate cash-basis profit display at each payment, superseding deferred-profit wording. Source journal retained, migration opening balances separately classified, salary paid once. Reversal-period and expense-backdating questions pending. Both plans/contexts/AGENTS/README/HELP synchronized; no code/migration/new tests/commit.
+
+
+Documentation review: user selected original-period reversal correction and no backdating for new payouts.10.1 contract and both plans/context/AGENTS/README/HELP updated; cash-based profit at each payment retained. Model review still pending; no code/tests/commit.
+
+
+Documentation review 2026-12-18:10.1 approved and10.2 read-only ADMIN income implemented.1387 frontend/524 backend tests passed; TypeScript/build passed, actual details in contexts. Both contexts/AGENTS/README/HELP/plans/API/manual protocol synchronized. Backend restart and manual10.2 acceptance required. No migrations/normal-DBwrites/staging/commit.
+
+
+Documentation review 2026-12-18:10.2 user-accepted,10.3 manual expenses plus compact invoice links implemented; supplier refund rule explicitly confirmed.543 backend/1412 frontend tests passed, TypeScript/build successful with pako only. New expense translations lazy-loaded; no budget increases. Both contexts/AGENTS/README/HELP/plans/API/I18n/manual docs synchronized. User backend restart appliesV25; agent touched only isolated testDB.10.3 manual acceptance pending; no staging/commit.
+
+Documentation review: Teilabnahme 10.3: Nutzer bestätigt Lieferantenerstattung bei stornierter Ausgabe: netto ausgezahlt und Rest 0 f, Status bleibt storniert, Finanzübersicht stimmt. Keine pauschale Freigabe aller übrigen Fälle. Nächster manueller Schritt: separater unberührter 200-f-Auszahlungseintrag auf neuer 500-f-Testausgabe als Fehlbuchung vollständig zurücknehmen; keine weiteren Tests ausgeführt.
+
+Documentation review: Teilabnahme 10.3: Nutzer bestätigt vollständige Fehlbuchungsrücknahme: netto ausgezahlt 0 f, Rest 500 f, Original und Rücknahme im Journal, zweite Rücknahme gesperrt, Finanzübersicht korrekt. Nächster manueller Schritt: ungültige Auszahlung/Erstattung und Pflichtgrund prüfen; übrige Abnahme bleibt offen. Dokumentationsänderung ohne erneuten Testlauf.
+
+Documentation review: Teilabnahme 10.3: Nutzer bestätigt ungültige Auszahlungen verhindert; netto 0 f, Rest 500 f, Journal und Finanzübersicht unverändert. Nutzer möchte aktuellen Gesamtimplementierungsstand versionieren; Git-Befehle für separaten Zwischenstand-Commit je Repository bereitgestellt, kein Commit durch Agenten. Beide Repositories stehen auf master und enthalten auch frühere App-/Design-/I18n-Änderungen; Snapshot umfasst diese, nicht nur 10.3. Nächster manueller Fall: veralteten Ausgabenstand in zwei Ansichten ablehnen. Gesamtabnahme 10.3 weiterhin offen; keine neuen Anwendungstests bei Dokumentationsänderung.

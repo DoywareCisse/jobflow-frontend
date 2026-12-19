@@ -1,3 +1,6 @@
+import { readLeave } from '../../shared/ui/confirmation-testing';
+import { ConfirmationService } from '../../shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -15,7 +18,7 @@ describe('InvoiceDetailPage',()=>{
  let fixture:ComponentFixture<InvoiceDetailPage>,http:HttpTestingController,params:BehaviorSubject<ReturnType<typeof convertToParamMap>>;
  let version=1;const user=signal<CurrentUser|null>(null);
  const auth={currentUser:user.asReadonly(),role:computed(()=>user()?.role??null),isAuthenticated:computed(()=>!!user()),getSessionVersion:()=>version};
- beforeEach(()=>{vi.spyOn(window,'confirm').mockReturnValue(true);version=1;user.set({...TEST_CURRENT_USER});params=new BehaviorSubject(convertToParamMap({id:'801'}));
+ beforeEach(()=>{vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));version=1;user.set({...TEST_CURRENT_USER});params=new BehaviorSubject(convertToParamMap({id:'801'}));
  TestBed.configureTestingModule({imports:[InvoiceDetailPage],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting(),{provide:AuthService,useValue:auth},{provide:ActivatedRoute,useValue:{paramMap:params,queryParamMap:new BehaviorSubject(convertToParamMap({}))}}]});
  http=TestBed.inject(HttpTestingController);fixture=TestBed.createComponent(InvoiceDetailPage);});
  afterEach(()=>{try{fixture.destroy();http.verify();}finally{vi.restoreAllMocks();TestBed.resetTestingModule();}});
@@ -35,7 +38,7 @@ describe('InvoiceDetailPage',()=>{
  });
  it('should show fresh invoice snapshots and allow a different accepting employee',()=>{
  load().flush({data:invoiceFixture()});render();expect(root().textContent).toContain('INV-SYNTHETIC-DETAIL');expect(root().textContent).toContain('Other Employee');
- expect(root().textContent).toContain('1.000,00 FCFA');expect(root().textContent).toContain('13.12.2026');expect(root().querySelector('a[href="/assignments/create"]')!.getAttribute('href')).toBe('/assignments/create');http.expectNone(()=>true);
+ expect(root().textContent).toContain('1.000,00 f');expect(root().textContent).toContain('13.12.2026');expect(root().querySelector('a[href="/assignments/create"]')!.getAttribute('href')).toBe('/assignments/create');http.expectNone(()=>true);
  });
  it.each(['paid','partial','cancelled','free'] as const)('should show the correct %s state',mode=>{
  const req=load(),bill=invoiceFixture();
@@ -63,13 +66,13 @@ describe('InvoiceDetailPage',()=>{
  load().flush({data:invoiceFixture()});render();version++;user.set({...TEST_CURRENT_USER,accountId:99});expect(fixture.componentInstance.invoice()).toBeNull();render();http.expectOne('/api/invoices/801').flush({data:invoiceFixture()});render();
  });
  it('should cancel and hide data after logout',()=>{const req=load();version++;user.set(null);expect(fixture.componentInstance.invoice()).toBeNull();render();expect(req.cancelled).toBe(true);http.expectNone(()=>true);});
- it.each<UserRole>(['EMPLOYEE','ACCOUNTING','CUSTOMER'])('should deny component reads for %s',role=>{user.set({...TEST_CURRENT_USER,role});render();expect(root().textContent).toContain('Keine Berechtigung');fixture.componentInstance.retry();http.expectNone(()=>true);});
+ it.each<UserRole>(['CUSTOMER'])('should deny component reads for %s',role=>{user.set({...TEST_CURRENT_USER,role});render();expect(root().textContent).toContain('Keine Berechtigung');fixture.componentInstance.retry();http.expectNone(()=>true);});
  it('should cancel on component destruction',()=>{const req=load();fixture.destroy();expect(req.cancelled).toBe(true);});
 
  it('should display due date and a German payment timestamp',()=>{const req=load(),bill=invoiceFixture();bill.paidAt='2026-12-14T08:09:37.123';req.flush({data:bill});render();expect(root().textContent).toContain('17.12.2026');expect(root().textContent).toContain('14.12.2026 08:09');expect(root().textContent).not.toContain('T08:09');});
  it('should require confirmation and send only the next workflow status once',()=>{
- load().flush({data:invoiceFixture()});render();vi.mocked(window.confirm).mockReturnValue(false);root().querySelector<HTMLButtonElement>('.change-status')!.click();http.expectNone(()=>true);
- vi.mocked(window.confirm).mockReturnValue(true);root().querySelector<HTMLButtonElement>('.change-status')!.click();render();
+ load().flush({data:invoiceFixture()});render();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));root().querySelector<HTMLButtonElement>('.change-status')!.click();http.expectNone(()=>true);
+ vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));root().querySelector<HTMLButtonElement>('.change-status')!.click();render();
  const patch=http.expectOne('/api/assignments/701/status');expect(patch.request.method).toBe('PATCH');expect(patch.request.body).toEqual({status:'IN_PROGRESS'});fixture.componentInstance.changeStatus();http.expectNone(()=>true);
  patch.flush({data:{id:701,status:'IN_PROGRESS'}});const bill=invoiceFixture();bill.assignmentStatus='IN_PROGRESS';http.expectOne('/api/invoices/801').flush({data:bill});render();expect(root().querySelector('.assignment-status')!.textContent).toBe('In Bearbeitung');
  });
@@ -90,7 +93,7 @@ describe('InvoiceDetailPage',()=>{
  load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();http.expectOne('/api/assignments/701/status').flush({}, {status:403,statusText:'Forbidden'});render();expect(root().textContent).toContain('abgelehnt');fixture.componentInstance.verifyStatus();http.expectOne('/api/invoices/801').flush({data:invoiceFixture()});render();expect(root().querySelector('.change-status')).not.toBeNull();http.expectNone(()=>true);
  });
  it('should hide and cancel pending status changes on logout without trapping navigation',()=>{
- load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();const patch=http.expectOne('/api/assignments/701/status');version++;user.set(null);expect(fixture.componentInstance.action()).toBeNull();expect(fixture.componentInstance.canLeave()).toBe(true);render();expect(patch.cancelled).toBe(true);
+ load().flush({data:invoiceFixture()});render();fixture.componentInstance.changeStatus();const patch=http.expectOne('/api/assignments/701/status');version++;user.set(null);expect(fixture.componentInstance.action()).toBeNull();expect(readLeave(fixture.componentInstance.canLeave())).toBe(true);render();expect(patch.cancelled).toBe(true);
  });
 
  it('should preserve a known rejection when its verification GET fails and recover on another read',()=>{

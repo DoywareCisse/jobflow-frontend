@@ -36,12 +36,14 @@ describe('AccountList', () => {
     request().flush({ data: createAccountPage([TEST_ACCOUNT]) }); render();
     expect(root().querySelector('tbody')!.textContent).toContain('Awa Fall');
     expect(root().querySelector('tbody')!.textContent).toContain(TEST_ACCOUNT.loginPhone);
-    expect(root().querySelector('tbody')!.textContent).toContain(TEST_ACCOUNT.role);
-    expect(root().querySelector('tbody')!.textContent).toContain(TEST_ACCOUNT.accountStatus);
-    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['Konto-ID', 'Mitarbeiter', 'Login-Tel.', 'Rolle', 'Konto', 'Beschäft.', 'MA archiv.', 'Login']);
+    expect(root().querySelector('tbody')!.textContent).toContain('Mitarbeiter');
+    expect(root().querySelector('tbody')!.textContent).toContain('Aktiv');
+    expect(Array.from(root().querySelectorAll('th'), th => th.textContent)).toEqual(['ID', 'Mitarbeiter', 'Rolle', 'Zugang', 'Aktionen']);
     expect(Array.from(root().querySelectorAll('th'), th => th.getAttribute('aria-label'))).toEqual([
-      'Konto-ID', 'Mitarbeitername', 'Login-Telefon', 'Rolle', 'Kontostatus', 'Beschäftigungsstatus', 'Mitarbeiter archiviert', 'Login möglich']);
+      'Konto-ID', 'Mitarbeiter und Login-Telefon', 'Rolle', 'Kontostatus und Login möglich', 'Aktionen']);
     expect(root().querySelector('form')).toBeNull();
+    expect(root().querySelector('.account-rights')?.getAttribute('href')).toBe('/accounts/'+TEST_ACCOUNT.id+'/permissions');
+    expect(root().querySelector('.change-status')?.textContent).toBe('Status ändern');
     expect(root().querySelector('.create-account-link')!.getAttribute('href')).toBe('/accounts/create');
     http.expectNone(req => req.url === '/api/accounts/employees');
   });
@@ -128,24 +130,23 @@ describe('AccountList', () => {
     http.expectNone(() => true);
   });
 
-  it.each(['ACTIVE', 'PENDING', 'BLOCKED', 'DISABLED'] as const)('should display account status %s separately from login eligibility', accountStatus => {
+  it.each([['ACTIVE','Aktiv'], ['PENDING','Ausstehend'], ['BLOCKED','Gesperrt'], ['DISABLED','Deaktiviert']] as const)('should display account status %s separately from login eligibility', (accountStatus,label) => {
     render(); request().flush({ data: createAccountPage([{
       ...TEST_ACCOUNT, accountStatus, employmentStatus: 'INACTIVE', loginEnabled: false
     }]) }); render();
     const cells = root().querySelectorAll('tbody td');
     expect(cells[0].textContent).toBe('101');
     expect(cells[1].getAttribute('title')).toBe('Mitarbeiter-ID: 81');
-    expect(cells[4].textContent).toBe(accountStatus);
-    expect(cells[5].textContent).toBe('Inaktiv');
-    expect(cells[7].textContent).toBe('Nein');
+    expect(root().querySelector('.account-status')?.textContent).toBe(label);
+    expect(root().querySelector('.employment-info')?.textContent).toContain('Inaktiv');
+    expect(root().querySelector('.login-eligibility')?.textContent).toBe('Login möglich: Nein');
   });
   it.each([true, false])('should display owner archive state %s without hiding the account', employeeArchived => {
     render(); request().flush({ data: createAccountPage([{
       ...TEST_ACCOUNT, employeeArchived, loginEnabled: !employeeArchived
     }]) }); render();
-    const cells = root().querySelectorAll('tbody td');
-    expect(cells[6].textContent).toBe(employeeArchived ? 'Ja' : 'Nein');
-    expect(cells[7].textContent).toBe(employeeArchived ? 'Nein' : 'Ja');
+    expect(root().querySelector('.archived-owner')?.textContent??null).toBe(employeeArchived ? 'Archiviert' : null);
+    expect(root().querySelector('.login-eligibility')?.textContent).toBe(employeeArchived ? 'Login möglich: Nein' : 'Login möglich: Ja');
   });
 
   it('should reject invalid paging actions without requests or navigation', () => {

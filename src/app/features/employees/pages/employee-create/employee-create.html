@@ -3,88 +3,40 @@
   class="employee-create-page"
   [attr.aria-busy]="submitting()"
 >
-
   <header class="page-header">
-
-    <nav aria-label="Brotkrumennavigation">
-
-      <a routerLink="/employees">
-        Mitarbeiter
-      </a>
-
-      <span aria-hidden="true"> / </span>
-
-      <span>Neuer Mitarbeiter</span>
-
-    </nav>
-
-    <h1>Mitarbeiter anlegen</h1>
-
-    <p>
-      Erfasse die persönlichen und beruflichen
-      Informationen des Mitarbeiters.
-    </p>
-
+    <div class="page-links"><a routerLink="/employees">{{i18n.text('management.backToEmployees')}}</a></div>
+    <h1>{{i18n.text('management.addEmployee24')}}</h1>
+    <p>{{i18n.text('management.enterTheEmployeeSPersonalAndProfessionalDetails')}}</p>
   </header>
-
-
   @if (!canCreateEmployee()) {
-
-    <div class="error-panel" role="alert">
-      Keine Berechtigung.
-    </div>
-
+    <div class="error-panel" role="alert">{{i18n.text('error.denied')}}</div>
   } @else if (createdEmployee(); as employee) {
-
     <div class="success-panel" role="status">
-
-      <h2>Mitarbeiter erfolgreich angelegt</h2>
-
+      <h2>{{i18n.text('management.employeeCreatedSuccessfully')}}</h2>
       <p>
-        {{ employee.firstName }}
-        {{ employee.lastName }}
-        wurde erfolgreich gespeichert.
+        {{i18n.message('{name} wurde erfolgreich gespeichert.',{name:employee.firstName+' '+employee.lastName})}}
       </p>
-
       <p>
-        Mitarbeiter-ID: {{ employee.id }}
+        {{i18n.message('Mitarbeiter-ID: {id}',{id:employee.id})}}
       </p>
-
-      <p>
-        Für diesen Mitarbeiter wurde noch
-        kein Benutzerkonto angelegt.
-      </p>
-
+      <p>{{i18n.text('management.noUserAccountHasBeenCreatedForThisEmployee')}}</p>
       <button
         type="button"
         class="button button-primary back-button"
         (click)="backToList()"
-      >
-        Zur Mitarbeiterliste
-      </button>
-
+      >{{i18n.text('management.backToEmployees28')}}</button>
     </div>
-
   } @else {
-
     <form
       class="form-card"
       [formGroup]="employeeForm"
       (ngSubmit)="onSubmit()"
       novalidate
     >
-
-      <h2>Persönliche Informationen</h2>
-
-
+      <section class="field-group" aria-labelledby="personal-heading"><h2 id="personal-heading">{{i18n.text('management.personalDetails')}}</h2>
       <div class="form-grid">
-
         <div class="form-field">
-
-          <label for="firstName">
-            Vorname *
-          </label>
-
+          <label for="firstName">{{i18n.text('management.firstName')}}</label>
           <input
             id="firstName"
             type="text"
@@ -97,31 +49,17 @@
             "
             aria-describedby="firstName-error"
           >
-
           <div id="firstName-error">
-
             @if (
               employeeForm.controls.firstName.touched &&
               employeeForm.controls.firstName.invalid
             ) {
-
-              <p class="field-error">
-                Bitte 2 bis 255 Zeichen eingeben.
-              </p>
-
+              <p class="field-error">{{i18n.text('management.pleaseEnter2To255Characters')}}</p>
             }
-
           </div>
-
         </div>
-
-
         <div class="form-field">
-
-          <label for="lastName">
-            Nachname *
-          </label>
-
+          <label for="lastName">{{i18n.text('management.lastName')}}</label>
           <input
             id="lastName"
             type="text"
@@ -134,31 +72,20 @@
             "
             aria-describedby="lastName-error"
           >
-
           <div id="lastName-error">
-
             @if (
               employeeForm.controls.lastName.touched &&
               employeeForm.controls.lastName.invalid
             ) {
-
-              <p class="field-error">
-                Bitte 2 bis 255 Zeichen eingeben.
-              </p>
-
+              <p class="field-error">{{i18n.text('management.pleaseEnter2To255Characters')}}</p>
             }
-
           </div>
-
         </div>
-
-
+      </div></section>
+      <section class="field-group" aria-labelledby="contact-heading"><h2 id="contact-heading">{{i18n.text('management.contactDetails')}}</h2>
+      <div class="form-grid">
         <div class="form-field">
-
-          <label for="phone">
-            Telefonnummer *
-          </label>
-
+          <label for="phone">{{i18n.text('management.phoneNumber')}}</label>
           <input
             id="phone"
             type="tel"
@@ -173,37 +100,18 @@
             "
             aria-describedby="phone-hint phone-error"
           >
-
-          <p id="phone-hint" class="field-hint">
-            9 Ziffern, beginnend mit 7,
-            ohne +221.
-          </p>
-
+          <p id="phone-hint" class="field-hint">{{i18n.text('management.9DigitsStartingWith7Without221')}}</p>
           <div id="phone-error">
-
             @if (
               employeeForm.controls.phone.touched &&
               employeeForm.controls.phone.invalid
             ) {
-
-              <p class="field-error">
-                Bitte eine gültige lokale
-                Telefonnummer eingeben.
-              </p>
-
+              <p class="field-error">{{i18n.text('management.pleaseEnterAValidLocalPhoneNumber')}}</p>
             }
-
           </div>
-
         </div>
-
-
         <div class="form-field">
-
-          <label for="email">
-            E-Mail-Adresse (optional)
-          </label>
-
+          <label for="email">{{i18n.text('management.emailAddressOptional')}}</label>
           <input
             id="email"
             type="email"
@@ -215,37 +123,20 @@
             "
             aria-describedby="email-error"
           >
-
           <div id="email-error">
-
             @if (
               employeeForm.controls.email.touched &&
               employeeForm.controls.email.invalid
             ) {
-
-              <p class="field-error">
-                Bitte eine gültige E-Mail-Adresse
-                mit maximal 255 Zeichen eingeben.
-              </p>
-
+              <p class="field-error">{{i18n.text('management.pleaseEnterAValidEmailAddressOfAtMost')}}</p>
             }
-
           </div>
-
         </div>
-
       </div>
-
-
-      <h2>Berufliche Informationen</h2>
-
-
+      </section>
+      <section class="field-group" aria-labelledby="job-heading"><h2 id="job-heading">{{i18n.text('management.occupation')}}</h2>
       <div class="form-field">
-
-        <label for="jobTitle">
-          Berufsbezeichnung (optional)
-        </label>
-
+        <label for="jobTitle">{{i18n.text('management.jobTitleOptional')}}</label>
         <input
           id="jobTitle"
           type="text"
@@ -257,68 +148,42 @@
           "
           aria-describedby="jobTitle-error"
         >
-
         <div id="jobTitle-error">
-
           @if (
             employeeForm.controls.jobTitle.touched &&
             employeeForm.controls.jobTitle.invalid
           ) {
-
-            <p class="field-error">
-              Maximal 255 Zeichen erlaubt.
-            </p>
-
+            <p class="field-error">{{i18n.text('management.atMost255Characters')}}</p>
           }
-
         </div>
-
       </div>
-
-
-      <p class="field-hint">
-        * Pflichtfelder
-      </p>
-
-
+      </section>
+      <p class="field-hint">{{i18n.text('management.requiredFields')}}</p>
       @if (errorMessage(); as message) {
-
         <div class="error-panel" role="alert">
-          {{ message }}
+          {{i18n.message(message)}}
         </div>
-
       }
-
-
       <footer class="form-actions">
-
         <button
           type="button"
           class="button button-secondary cancel-button"
           [disabled]="submitting()"
           (click)="backToList()"
-        >
-          Abbrechen
-        </button>
-
+        >{{i18n.text('management.cancel')}}</button>
         <button
           type="submit"
           class="button button-primary submit-button"
           [disabled]="submitting()"
         >
-
           @if (submitting()) {
-            Mitarbeiter wird gespeichert …
+            {{i18n.message('Mitarbeiter wird gespeichert …')}}
           } @else {
-            Mitarbeiter anlegen
+            {{i18n.message('Mitarbeiter anlegen')}}
           }
-
         </button>
-
       </footer>
-
     </form>
-
+    <p class="account-notice">{{i18n.text('management.aUserAccountIsCreatedSeparatelyAfterwards')}}</p>
   }
-
 </section>

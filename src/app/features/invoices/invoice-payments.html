@@ -1,45 +1,76 @@
 @if(allowed()){
 <section class="payments" aria-labelledby="payments-title">
- <h2 id="payments-title">Zahlungen</h2>
- @if(ownCommand();as operation){
-  <p role="status" class="payment-message">{{ operation.message }}</p>
-  @if(operation.phase==='sending'||operation.phase==='checking'){<p>Bitte warten. Keine weitere Zahlung erfassen.</p>}
-  @if(operation.phase==='uncertain'&&!operation.receipt){<button type="button" class="replay-payment" (click)="submission.replay()">Denselben Zahlungsauftrag erneut prüfen</button>}
-  @if(operation.phase==='rejected'||operation.phase==='uncertain'&&operation.receipt){<button type="button" class="verify-payment" (click)="submission.refresh()">Aktuelle Rechnung laden</button>}
-  @if(operation.phase==='verified'){<button type="button" class="new-payment" [disabled]="blocked()" (click)="newPayment()">{{ invoice().balance>0&&!invoice().cancelled?'Weitere Zahlung vorbereiten':'Ergebnis schließen' }}</button>}
- } @else if(otherCommand();as operation){
-  <p role="status">{{ operation.phase==='verified'?'Vorheriger Zahlungsvorgang abgeschlossen.':'Eine Zahlung auf einer anderen Rechnung ist noch nicht abschließend geklärt.' }}</p>
-  <a class="pending-invoice" [routerLink]="['/invoices',operation.attempt.invoiceId]">Zur betroffenen Rechnung {{ operation.attempt.invoiceNumber }}</a>
-  @if(operation.phase==='verified'){<button type="button" class="new-payment" [disabled]="blocked()" (click)="newPayment()">Neue Zahlung vorbereiten</button>}
- } @else if(canEnter()){
-  <p>Offener Rest: <strong>{{ money(invoice().balance) }} FCFA</strong>. Die App erfasst erhaltenes Geld und führt keine Überweisung aus.</p>
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-   <label for="payment-amount">Erhaltener Betrag (FCFA)</label>
-   <div class="amount-input"><input id="payment-amount" formControlName="amount" inputmode="decimal" autocomplete="off" placeholder="z. B. 600,00" aria-describedby="payment-hint"/><button type="button" class="full-balance" (click)="fullBalance()">Gesamten Rest übernehmen</button></div>
-   <p id="payment-hint">Teilbetrag oder vollständiger Restbetrag. Komma oder Punkt, höchstens zwei Nachkommastellen. Ohne Tausendertrennzeichen.</p>
-   <label for="payment-method">Zahlungsart</label><select id="payment-method" formControlName="method"><option value="">Bitte wählen</option><option value="CASH">Bargeld</option><option value="ORANGE_MONEY">Orange Money</option><option value="WAVE">Wave</option></select>
-   <label for="payment-reference">Transaktionsreferenz (optional)</label><input id="payment-reference" formControlName="reference" maxlength="120" autocomplete="off"/>
-   @if(error()){<p role="alert">{{ error() }}</p>}
-   <button class="record-payment" type="submit">Zahlung erfassen</button>
-  </form>
- } @else if(invoice().cancelled){<p>Die Rechnung ist storniert. Neue Zahlungen sind gesperrt.</p>}
- @else if(invoice().balance===0){<p>Kein offener Restbetrag. Keine weitere Zahlung erforderlich.</p>}
- @else if(blocked()){<p>Zuerst die laufende Auftragsstatusänderung abschließen.</p>}
- @else {<p>Für eine Zahlung wird ein aktueller Rechnungsstand mit Zahlungsversion benötigt. Rechnung neu öffnen.</p>}
- <h3>Zahlungsjournal</h3>
- @if(!journalOpen()){<button type="button" class="open-journal" (click)="openJournal()">Zahlungsjournal anzeigen</button>}
+ <h2 id="payments-title">{{i18n.message('Zahlungen')}}</h2>
+ <header class="journal-header"><h3>{{i18n.message('Zahlungsjournal')}}</h3>@if(journalOpen()){<button type="button" class="refresh-journal icon-button" [disabled]="journal()?.status==='loading'" (click)="refreshJournal()" [attr.aria-label]="i18n.message('Journal neu laden')" [title]="i18n.message('Journal neu laden')"><app-icon name="refresh"/></button>}</header>
+ @if(!journalOpen()){<button type="button" class="open-journal" (click)="openJournal()">{{i18n.message('Zahlungsjournal anzeigen')}}</button>}
  @else {
-  <button type="button" class="refresh-journal" [disabled]="journal()?.status==='loading'" (click)="refreshJournal()">Journal neu laden</button>
+
   @if(journal()?.status==='success'){
    @if(journal()?.page;as result){
-    @if(result.content.length){<div class="journal-wrap" role="region" aria-label="Zahlungsbuchungen" tabindex="0"><table><caption>Einzelbuchungen · Zeitangaben in Gerätezeit</caption><thead><tr><th scope="col">Zeit / Erfasser</th><th scope="col">Vorgang</th><th scope="col">Zahlungsart</th><th scope="col">Betrag</th></tr></thead><tbody>
-     @for(entry of result.content;track entry.id){<tr><td>{{ timestamp(entry.recordedAt) }}<br/>{{ entry.source==='MIGRATION'?'Historischer Erfasser unbekannt':entry.actorName }}</td><td>{{ kindLabel(entry.kind) }}<br/><small>Buchung {{ entry.id }}@if(entry.originalEntryId){ · Bezug {{ entry.originalEntryId }}}</small>@if(entry.reason){<p>{{ entry.reason }}</p>}@if(entry.reference){<p>Referenz: {{ entry.reference }}</p>}@if(entry.kind==='OPENING_BALANCE'){<p>Übernommener Saldo; Zeitpunkt dieser Übernahme.</p>}</td><td>{{ methodLabel(entry.method) }}</td><td class="entry-amount">{{ entryAmount(entry) }} FCFA</td></tr>}
+    @if(result.content.length){<div class="journal-wrap" role="region" [attr.aria-label]="i18n.message('Zahlungsbuchungen')" tabindex="0"><table><caption>{{i18n.message('Einzelbuchungen · Zeitangaben in Gerätezeit')}}</caption><thead><tr><th scope="col">{{i18n.message('Zeit / Erfasser')}}</th><th scope="col">{{i18n.message('Vorgang')}}</th><th scope="col">{{i18n.message('Zahlungsart')}}</th><th scope="col">{{i18n.text('intake.price')}}</th><th scope="col">{{i18n.text('management.action')}}</th></tr></thead><tbody>
+     @for(entry of result.content;track entry.id){<tr><td>{{ timestamp(entry.recordedAt) }}<br/>{{ entry.source==='MIGRATION'?i18n.message('Historischer Erfasser unbekannt'):entry.actorName }}</td><td>{{ kindLabel(entry.kind) }}<br/><small>{{i18n.message('Buchung {id}',{id:entry.id})}}@if(entry.originalEntryId){{{i18n.message(' · Bezug {id}',{id:entry.originalEntryId})}}}</small>@if(entry.reason){<p>{{ entry.reason }}</p>}@if(entry.reference){<p>{{i18n.message('Referenz: {reference}',{reference:entry.reference})}}</p>}@if(entry.kind==='OPENING_BALANCE'){<p>{{i18n.message('Übernommener Saldo; Zeitpunkt dieser Übernahme.')}}</p>}</td><td>{{ methodLabel(entry.method) }}</td><td class="entry-amount">{{ entryAmount(entry) }} f</td><td class="journal-actions">
+      @if(entry.kind==='PAYMENT'||entry.kind==='OPENING_BALANCE'){<div class="entry-actions">@if(entry.kind==='PAYMENT'){<button type="button" class="inspect-reversal" [disabled]="blocked()||submission.state().phase!=='idle'" (click)="inspect(entry,'REVERSAL')"><app-icon name="undo"/>{{i18n.message('Fehlbuchung zurücknehmen')}}</button>}<button type="button" class="inspect-refund" [disabled]="blocked()||submission.state().phase!=='idle'" (click)="inspect(entry,'REFUND')"><app-icon name="refund"/>{{i18n.message('Erstattung prüfen')}}</button></div>}
+     </td></tr>}
     </tbody></table></div>}
-    @else {<p class="empty-journal">{{ result.totalElements===0?'Noch keine Zahlungsbuchungen.':'Auf dieser Seite sind keine Buchungen mehr. Bitte neu laden.' }}</p>}
-    @if(result.totalPages>1||result.number>0){<nav aria-label="Seiten des Zahlungsjournals"><button type="button" class="journal-previous" [disabled]="result.first" (click)="page(-1)">Zurück</button><span>Seite {{ result.number+1 }} von {{ result.totalPages }}</span><button type="button" class="journal-next" [disabled]="result.last" (click)="page(1)">Weiter</button></nav>}
+    @else {<p class="empty-journal">{{ result.totalElements===0?i18n.message('Noch keine Zahlungsbuchungen.'):i18n.message('Auf dieser Seite sind keine Buchungen mehr. Bitte neu laden.') }}</p>}
+    @if(result.totalPages>1||result.number>0){<nav [attr.aria-label]="i18n.message('Seiten des Zahlungsjournals')"><button type="button" class="journal-previous" [disabled]="result.first" (click)="page(-1)">{{i18n.message('Zurück')}}</button><span>{{i18n.message('Seite {page} von {pages}',{page:result.number+1,pages:result.totalPages})}}</span><button type="button" class="journal-next" [disabled]="result.last" (click)="page(1)">{{i18n.message('Weiter')}}</button></nav>}
    }
-  } @else if(journal()?.status==='error'){<p role="alert">Das Zahlungsjournal konnte nicht sicher geladen werden. Bitte erneut laden.</p>}
-  @else {<p role="status">Zahlungsjournal wird geladen …</p>}
+  } @else if(journal()?.status==='error'){<p role="alert">{{i18n.message('Das Zahlungsjournal konnte nicht sicher geladen werden. Bitte erneut laden.')}}</p>}
+  @else {<p role="status">{{i18n.message('Zahlungsjournal wird geladen …')}}</p>}
  }
+ <div class="payment-workspace">
+ @if(ownCommand();as operation){
+  <p [attr.role]="operation.phase==='rejected'||operation.phase==='uncertain'?'alert':'status'" class="payment-message" [class.is-error]="operation.phase==='rejected'" [class.is-warning]="operation.phase==='uncertain'" [class.is-success]="operation.phase==='verified'">{{i18n.message(operation.message)}}</p>
+  @if(operation.phase==='sending'||operation.phase==='checking'){<p>{{i18n.message('Bitte warten. Keine weitere Zahlung erfassen.')}}</p>}
+  @if(operation.phase==='uncertain'&&!operation.receipt){<button type="button" class="replay-payment" (click)="submission.replay()">{{i18n.message('Denselben Zahlungsauftrag erneut prüfen')}}</button>}
+  @if(operation.phase==='rejected'||operation.phase==='uncertain'&&operation.receipt){<button type="button" class="verify-payment" (click)="submission.refresh()">{{i18n.message('Aktuelle Rechnung laden')}}</button>}
+  @if(operation.phase==='verified'){<button type="button" class="new-payment" [disabled]="blocked()" (click)="newPayment()">{{i18n.message('Ergebnis schließen')}}</button>}
+ } @else if(otherCommand();as operation){
+  <p role="status">{{ operation.phase==='verified'?i18n.message('Vorheriger Zahlungsvorgang abgeschlossen.'):i18n.message('Eine Zahlung auf einer anderen Rechnung ist noch nicht abschließend geklärt.') }}</p>
+  <a class="pending-invoice" [routerLink]="['/invoices',operation.attempt.invoiceId]">{{i18n.message('Zur betroffenen Rechnung {number}',{number:operation.attempt.invoiceNumber})}}</a>
+  @if(operation.phase==='verified'){<button type="button" class="new-payment" [disabled]="blocked()" (click)="newPayment()">{{i18n.message('Ergebnis schließen')}}</button>}
+ } @else if(counter();as editor){
+  <section class="counter-editor"><h3>{{ editor.operation==='REVERSAL'?i18n.message('Fehlbuchung zurücknehmen'):i18n.message('Erstattung erfassen') }}</h3>
+   @if(editor.status==='loading'){<p role="status">{{i18n.message('Verfügbarkeit wird serverseitig geprüft …')}}</p>}
+   @if(editor.message){<p role="alert">{{i18n.message(editor.message)}}</p>}
+   @if(editor.inspection;as check){
+    <p>{{i18n.message('Ursprungsbuchung {id}: {amount} f. Noch verfügbar: {available} f.',{id:check.payment.id,amount:money(check.payment.amount),available:money(check.availableAmount)})}}</p>
+    @if(editor.operation==='REFUND'){<p>{{ check.invoice.cancelled?i18n.message('Stornierter Auftrag: Rückzahlung senkt Nettobezahlt, Rest bleibt null.'):i18n.message('Preisreduzierung und Rückzahlung: Rechnungssumme und Nettobezahlt sinken gleich stark. Ein zuvor offener Rest bleibt bestehen.') }}</p>}
+    @if(editor.operation==='REVERSAL'&&!check.reversible){<p role="alert">{{i18n.message('Diese Ursprungszahlung wurde bereits ausgeglichen oder stammt aus einer Bestandsübernahme. Keine Fehlbuchungsrücknahme möglich.')}}</p>}
+    @else if(check.availableAmount===0){<p>{{i18n.message('Kein erstattbarer Betrag mehr vorhanden.')}}</p>}
+    @else {
+     <form [formGroup]="counterForm" (ngSubmit)="submitCounter()" novalidate>
+      <label for="counter-amount">{{ editor.operation==='REVERSAL'?i18n.message('Vollständiger Fehlbuchungsbetrag'):i18n.message('Tatsächlich zurückgezahlter Betrag') }} (f)</label><input id="counter-amount" formControlName="amount" inputmode="decimal" [readOnly]="editor.operation==='REVERSAL'"/>
+      @if(editor.operation==='REFUND'){<label for="counter-method">{{i18n.message('Art der Rückzahlung')}}</label><select id="counter-method" formControlName="method"><option value="">{{i18n.message('Bitte wählen')}}</option><option value="CASH">{{i18n.message('Bargeld')}}</option><option value="ORANGE_MONEY">{{i18n.message('Orange Money')}}</option><option value="WAVE">{{i18n.message('Wave')}}</option></select>}
+      @else {<p>{{i18n.message('Zahlungsart des Originals: {method}. Kein tatsächlicher Geldrückfluss.',{method:methodLabel(check.payment.method)})}}</p>}
+      <label for="counter-reason">{{i18n.message('Grund (Pflichtfeld)')}}</label><textarea id="counter-reason" formControlName="reason" maxlength="500"></textarea>
+      <label for="counter-reference">{{i18n.message('Transaktionsreferenz (optional)')}}</label><input id="counter-reference" formControlName="reference" maxlength="120"/>
+      @if(error()){<p role="alert">{{i18n.message(error())}}</p>}
+      @if(!counterReady()){<p>{{i18n.message('Rechnungsstand geändert. Journal neu laden und Ursprungsbuchung erneut prüfen.')}}</p>}
+      <div class="form-actions"><button type="button" class="close-counter" (click)="closeCounter()">{{i18n.text('management.cancel')}}</button><button type="submit" class="record-counter" [disabled]="!counterReady()">{{ editor.operation==='REVERSAL'?i18n.message('Rücknahme bestätigen'):i18n.message('Erstattung bestätigen') }}</button></div>
+     </form>
+    }
+   }
+   @if(!editor.inspection||!counterReady()||editor.inspection.availableAmount===0||editor.operation==='REVERSAL'&&!editor.inspection.reversible){<button type="button" class="close-counter" (click)="closeCounter()">{{i18n.text('management.cancel')}}</button>}
+  </section>
+ } @else if(canEnter()){
+  <p>{{i18n.message('Offener Rest:')}} <strong>{{ money(invoice().balance) }} f</strong>. {{i18n.message('Die App erfasst erhaltenes Geld und führt keine Überweisung aus.')}}</p>
+  <form class="payment-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+   <div class="payment-grid"><div class="payment-field">
+   <label for="payment-amount">{{i18n.message('Erhaltener Betrag (f)')}}</label>
+   <div class="amount-input"><input id="payment-amount" formControlName="amount" inputmode="decimal" autocomplete="off" [attr.placeholder]="i18n.message('z. B. 600,00')" aria-describedby="payment-hint"/><button type="button" class="full-balance" (click)="fullBalance()">{{i18n.message('Gesamten Rest übernehmen')}}</button></div>
+   </div><div class="payment-field">
+   <label for="payment-method">{{i18n.message('Zahlungsart')}}</label><select id="payment-method" formControlName="method"><option value="">{{i18n.message('Bitte wählen')}}</option><option value="CASH">{{i18n.message('Bargeld')}}</option><option value="ORANGE_MONEY">{{i18n.message('Orange Money')}}</option><option value="WAVE">{{i18n.message('Wave')}}</option></select>
+   </div><div class="payment-field"><label for="payment-reference">{{i18n.message('Transaktionsreferenz (optional)')}}</label><input id="payment-reference" formControlName="reference" maxlength="120" autocomplete="off"/>
+   </div></div><p id="payment-hint">{{i18n.message('Teilbetrag oder vollständiger Restbetrag. Komma oder Punkt, höchstens zwei Nachkommastellen. Ohne Tausendertrennzeichen.')}}</p>
+   @if(error()){<p role="alert">{{i18n.message(error())}}</p>}
+   <button class="record-payment" type="submit">{{i18n.message('Zahlung erfassen')}}</button>
+  </form>
+ } @else if(invoice().cancelled){<p>{{i18n.message('Die Rechnung ist storniert. Neue Zahlungen sind gesperrt.')}}</p>}
+ @else if(invoice().balance===0){<p>{{i18n.message('Kein offener Restbetrag. Keine weitere Zahlung erforderlich.')}}</p>}
+ @else if(blocked()){<p>{{i18n.message('Zuerst die laufende Auftragsstatusänderung abschließen.')}}</p>}
+ @else {<p>{{i18n.message('Für eine Zahlung wird ein aktueller Rechnungsstand mit Zahlungsversion benötigt. Rechnung neu öffnen.')}}</p>}
+
+ </div>
 </section>
 }

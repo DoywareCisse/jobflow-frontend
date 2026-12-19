@@ -1,0 +1,48 @@
+:host { display:block; }
+.orders-page { max-width:76rem; margin:auto; }
+.page-heading,.heading-actions,.table-heading,.table-controls,.paging,.paging>div { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
+.page-heading,.table-heading,.paging { justify-content:space-between; }
+.page-heading { margin-bottom:1.5rem; }
+h1 { margin:0 0 .4rem; font-size:1.75rem; }
+h2 { margin:0; font-size:1.05rem; }
+.page-heading p { margin:0; color:#64748b; font-size:.9rem; }
+.heading-actions { margin-left:auto; }
+.order-search { display:flex; align-items:center; width:17rem; max-width:100%; border:1px solid #bacbe2; border-radius:.5rem; background:#fff; overflow:hidden; }
+.order-search input { width:100%; min-width:0; padding:.65rem .75rem; border:0; background:transparent; font:inherit; font-size:.875rem; }
+button,select,.new-order,.invoice-action { font:inherit; font-size:.85rem; border:1px solid #cbd5e1; border-radius:.4rem; background:#fff; padding:.5rem .75rem; color:#334155; }
+button { cursor:pointer; }
+button:disabled { opacity:.5; cursor:default; }
+.icon-button { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:.4rem; flex-shrink:0; }
+.icon-button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.order-search .icon-button { border:0; border-radius:0; color:#24529b; }
+.new-order { display:inline-flex; align-items:center; gap:.4rem; min-height:39px; background:#214a91; border-color:#214a91; color:#fff; text-decoration:none; font-weight:600; }
+.new-order:visited { color:#fff; }
+.new-order:hover { background:#173e7c; }
+.orders-card { border:1px solid #dbe3ee; border-radius:.65rem; background:#fff; overflow:hidden; }
+.table-heading { padding:1.2rem; }
+.count { display:block; margin-top:.3rem; font-size:.8rem; color:#64748b; }
+.table-controls label { font-size:.8rem; font-weight:600; color:#475569; }
+.table-controls select { min-width:9rem; }
+.table-wrap { overflow:auto; }
+table { width:100%; border-collapse:collapse; text-align:left; }
+th { background:#f3f6fa; }
+th,td { padding:1rem; border-bottom:1px solid #e7edf4; vertical-align:middle; }
+td:first-child { width:29%; }
+.record-link { display:inline-block; padding:.3rem .45rem; border:1px solid #d7e3f4; border-radius:.4rem; background:#f6f9ff; color:#24529b; font-size:.875rem; font-weight:600; line-height:1.5; }
+.record-link:hover,.invoice-action:hover,.icon-button:hover:not(:disabled) { background:#e8f0ff; color:#173e7c; }
+.invoice-action { display:inline-flex; gap:.4rem; align-items:center; color:#24529b; background:#f6f9ff; border-color:#d7e3f4; text-underline-offset:.2em; white-space:nowrap; }
+.invoice-number { display:block; max-width:15rem; overflow-wrap:anywhere; margin-top:.45rem; color:#64748b; font-size:.72rem; line-height:1.5; }
+.customer-name { font-weight:500; }
+.phone { color:#64748b; white-space:nowrap; }
+.status-badge { display:inline-block; padding:.2rem .5rem; border-radius:1rem; background:#eef2f7; color:#475569; font-size:.75rem; font-weight:600; white-space:nowrap; }
+.status-badge[data-status="COMPLETED"] { background:#dcfce7; color:#166534; }
+.status-badge[data-status="IN_PROGRESS"] { background:#e0efff; color:#1e4f8c; }
+.status-badge[data-status="CANCELLED"] { background:#fff1f2; color:#9f1239; }
+.due-date { display:block; margin-top:.4rem; font-size:.8rem; color:#64748b; white-space:nowrap; }
+.paging { padding:1rem 1.2rem; font-size:.8rem; color:#64748b; }
+.state { padding:1.5rem; margin:0; color:#64748b; }
+[role="alert"] { color:#991b1b; }
+:is(a,button,input,select,.table-wrap):focus-visible { outline:3px solid #0f766e; outline-offset:3px; }
+.order-search:focus-within { outline:3px solid #0f766e; outline-offset:2px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:640px) { .heading-actions { width:100%; } .order-search { flex:1 1 12rem; } .table-heading { padding:1rem; } table { min-width:600px; } }

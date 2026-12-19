@@ -434,21 +434,7 @@ describe('EmployeeList', () => {
 
     render();
 
-    expect(headers()).toEqual([
-
-      'ID',
-
-      'Name',
-
-      'Tel.',
-
-      'E-Mail',
-
-      'Pos.',
-
-      'Status',
-      'Aktion'
-    ]);
+    expect(headers()).toEqual(['ID', 'Mitarbeiter', 'Kontakt', 'Status', 'Aktion']);
   });
 
 
@@ -458,11 +444,10 @@ describe('EmployeeList', () => {
 
     render();
 
-    expect(headers()).toEqual([
-      'ID',
-      'Name',
-      'Tel.'
-    ]);
+    expect(headers()).toEqual(['ID', 'Mitarbeiter', 'Kontakt']);
+    expect(element().querySelector('.job-title')).toBeNull();
+    expect(element().querySelector('.employee-email')).toBeNull();
+    expect(element().querySelector('.status-badge')).toBeNull();
   });
 
 
@@ -472,11 +457,10 @@ describe('EmployeeList', () => {
 
     render();
 
-    expect(headers()).toEqual([
-      'ID',
-      'Name',
-      'Tel.'
-    ]);
+    expect(headers()).toEqual(['ID', 'Mitarbeiter', 'Kontakt']);
+    expect(element().querySelector('.job-title')).toBeNull();
+    expect(element().querySelector('.employee-email')).toBeNull();
+    expect(element().querySelector('.status-badge')).toBeNull();
   });
 
 
@@ -519,15 +503,8 @@ describe('EmployeeList', () => {
 
     render();
 
-    const cells = element().querySelectorAll(
-      'tbody tr td'
-    );
-
-    expect(cells[3].textContent?.trim())
-      .toBe('—');
-
-    expect(cells[4].textContent?.trim())
-      .toBe('—');
+    expect(element().querySelector('.employee-email')?.textContent?.trim()).toBe('—');
+    expect(element().querySelector('.job-title')?.textContent?.trim()).toBe('—');
   });
 
 
@@ -591,7 +568,7 @@ describe('EmployeeList', () => {
     expect(
       element().querySelector('.employee-count')
         ?.textContent
-    ).toContain('45 Mitarbeiter');
+    ).toContain('· 45');
   });
 
 

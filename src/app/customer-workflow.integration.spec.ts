@@ -56,8 +56,10 @@ describe('Customer list workflow integration', () => {
     expect(request.request.params.get('size')).toBe('20');
     request.flush({ data: createCustomerPage([TEST_CUSTOMER]) }); render();
     expect(root().querySelector('app-customer-list tbody')!.textContent).toContain('Awa Fall');
-    expect(root().querySelector('app-customer-list form')).toBeNull();
-    expect(root().querySelector('app-customer-list a')).toBeNull();
+    expect(root().querySelectorAll('app-customer-list form')).toHaveLength(1);
+    expect(root().querySelector('app-customer-list form')?.getAttribute('role')).toBe('search');
+    expect(root().querySelector('app-customer-list input[formControlName="firstName"]')).toBeNull();
+    expect(root().querySelector('app-customer-list a[href="/archive?type=customers"]')).not.toBeNull();
     expect(root().querySelector('nav a[href="/customers"]')!.getAttribute('aria-current')).toBe('page');
     http.expectNone(req => req.url.includes('/customers'));
   });
@@ -87,7 +89,7 @@ describe('Customer list workflow integration', () => {
   });
   it('should cancel a pending list after logout and protect subsequent navigation', async () => {
     await login('ADMIN'); await open('/customers'); const pending = api('/api/customers');
-    root().querySelector<HTMLButtonElement>('header button')!.click(); await settle();
+    root().querySelector<HTMLButtonElement>('header .logout-button')!.click(); http.expectOne('/api/auth/logout').flush(null); await settle();
     expect(pending.cancelled).toBe(true); expect(router.url).toBe('/login');
     await open('/customers'); expect(router.url).toBe('/login'); http.expectNone(() => true);
   });

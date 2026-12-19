@@ -21,7 +21,7 @@ describe('App', () => {
   const authenticated = signal(false);
 
   const authServiceMock = {
-    isAuthenticated: authenticated.asReadonly()
+    isAuthenticated: authenticated.asReadonly(), currentUser: signal(null), getSessionVersion:()=>1
   };
 
   const routerMock = {
@@ -123,6 +123,18 @@ describe('App', () => {
 
     expect(routerMock.navigate).not.toHaveBeenCalled();
 
+  });
+
+  it('should leave initial navigation to route guards before the customer URL is resolved', () => {
+    routerMock.url = '/';
+    createApp();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should preserve the separate customer login for unauthenticated visitors', () => {
+    routerMock.url = '/customer/login';
+    createApp();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
   });
 
 });

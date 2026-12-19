@@ -36,6 +36,29 @@ describe('AccountCreate', () => {
     render(); expect(fixture.componentInstance.form.disabled).toBe(true); candidates().flush({ data: createTestPage([candidate]) }); render();
     expect(fixture.componentInstance.form.enabled).toBe(true); expect(root().querySelector('#employeeId')!.textContent).toContain('Awa Fall'); expect(root().querySelectorAll('#role option').length).toBe(2);
   });
+  it('submits the selected employee from the separate card with the displayed manager role', () => {
+    ready();
+    const employee=root().querySelector<HTMLSelectElement>('#employeeId')!;
+    expect(employee.form?.id).toBe('account-create-form');
+    employee.value=employee.options[1].value; employee.dispatchEvent(new Event('change',{bubbles:true}));
+    const roleSelect=root().querySelector<HTMLSelectElement>('#role')!;
+    expect([...roleSelect.options].map(option=>option.textContent)).toEqual(['Mitarbeiter','Manager']);
+    roleSelect.value='MANAGER'; roleSelect.dispatchEvent(new Event('change',{bubbles:true}));
+    for(const id of ['password','confirmation']){const input=root().querySelector<HTMLInputElement>('#'+id)!;input.value='SyntheticPass123!';input.dispatchEvent(new Event('input',{bubbles:true}));}
+    render();
+    expect(root().querySelector<HTMLDetailsElement>('.password-rules details')?.open).toBe(false);
+    root().querySelector<HTMLButtonElement>('.submit-account')!.click(); render();
+    const post=http.expectOne('/api/accounts/employees');
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({employeeId:81,role:'MANAGER',password:'SyntheticPass123!'});
+    expect(root().querySelector('.cancel-create')).toBeNull();
+    expect(root().querySelector<HTMLInputElement>('#password')?.value).toBe('');
+    post.flush({data:{...created,role:'MANAGER'}}); render();
+    expect(root().querySelector('.success-panel')?.textContent).toContain('Manager');
+    expect(root().querySelector('.success-panel')?.textContent).toContain(candidate.phone);
+    expect(root().querySelector('.return-to-accounts')?.getAttribute('href')).toBe('/accounts');
+    expect(root().querySelector('form')).toBeNull();
+  });
   it('should show an empty list without an actionable form', () => {
     render(); candidates().flush({ data: createTestPage([]) }); render(); expect(root().querySelector('.empty-state')).not.toBeNull(); expect(root().querySelector('form')).toBeNull();
   });

@@ -1,3 +1,4 @@
+import { I18nService } from '../../../../core/i18n/i18n.service';
 
 import {
   ChangeDetectionStrategy,
@@ -74,6 +75,7 @@ type SubmissionState =
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EmployeeCreate {
+  readonly i18n=inject(I18nService);
 
   private readonly fb =
     inject(NonNullableFormBuilder);

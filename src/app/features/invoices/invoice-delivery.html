@@ -1,28 +1,29 @@
 @if(usable()){
 <section class="delivery-controls" aria-labelledby="delivery-title">
- <h2 id="delivery-title">Kundenbeleg weitergeben</h2>
- <div class="pdf-tools"><label for="receipt-format">PDF- und Druckformat</label>
- <select id="receipt-format" [value]="format()" [disabled]="busy()" (change)="changeFormat($any($event.target).value)"><option value="bon80">80-mm-Kassenbon</option><option value="a6">A6 (105 × 148 mm)</option></select>
- <button type="button" class="prepare-pdf" [disabled]="busy()" (click)="preparePdf()">{{ busy()?'Bitte warten …':'PDF erstellen' }}</button>
- @if(pdf();as output){<a class="download-pdf" [href]="output.url" [download]="output.file.name">PDF herunterladen</a><button type="button" class="share-pdf" [disabled]="busy()" (click)="sharePdf()">PDF als Datei teilen</button><p>Die PDF enthält den vollständigen Kundenbeleg. Falls Dateiteilen nicht unterstützt wird: herunterladen und in E-Mail, WhatsApp oder Telegram selbst anhängen.</p>}
+ <h2 id="delivery-title">{{i18n.message(canUsePdf()?'Kundenbeleg':'Kunden informieren')}}</h2>@if(canUsePdf()){<p class="delivery-intro">{{i18n.message('Beleg digital weitergeben. Papier nur bei Bedarf.')}}</p><section class="delivery-block" aria-labelledby="pdf-block-title"><h3 id="pdf-block-title">{{i18n.message('PDF erstellen und teilen')}}</h3>
+ <div class="pdf-tools"><label for="receipt-format">{{i18n.message('PDF- und Druckformat')}}</label>
+ <select id="receipt-format" [value]="format()" [disabled]="busy()" (change)="changeFormat($any($event.target).value)"><option value="bon80">{{i18n.message('80-mm-Kassenbon')}}</option><option value="a6">{{i18n.message('A6 (105 × 148 mm)')}}</option></select>
+ <button type="button" class="prepare-pdf" [disabled]="busy()" (click)="preparePdf()">{{ busy()?i18n.message('Bitte warten …'):i18n.message('PDF erstellen') }}</button>
+ @if(pdf();as output){<a class="download-pdf" [href]="output.url" [download]="output.file.name">{{i18n.message('PDF herunterladen')}}</a><button type="button" class="share-pdf" [disabled]="busy()" (click)="sharePdf()">{{i18n.message('PDF als Datei teilen')}}</button><p>{{i18n.message('Die PDF enthält den vollständigen Kundenbeleg. Falls Dateiteilen nicht unterstützt wird: herunterladen und in E-Mail, WhatsApp oder Telegram selbst anhängen.')}}</p>}
  </div>
- <p class="text-channel-note">Die folgenden Direktlinks öffnen Nachrichtentext. Für einen PDF-Anhang bitte die PDF-Funktionen oben verwenden.</p>
- <div class="message-kind"><button type="button" (click)="choose('invoice')" [attr.aria-pressed]="kind()==='invoice'" [disabled]="busy()">Rechnungsdaten</button>
- @if(canNotify()){<button type="button" class="ready-message" (click)="choose('ready')" [attr.aria-pressed]="kind()==='ready'" [disabled]="busy()">Fertigmeldung vorbereiten</button>}</div>
- <label for="customer-message">{{ kind()==='ready'?'Fertigmeldung an den Kunden':'Nachricht an den Kunden' }}</label>
+ </section>}<section class="delivery-block" aria-labelledby="digital-block-title"><h3 id="digital-block-title">{{i18n.message('Digital weitergeben')}}</h3>
+ @if(canUsePdf()){<p class="text-channel-note">{{i18n.message('Die folgenden Direktlinks öffnen Nachrichtentext. Für einen PDF-Anhang bitte die PDF-Funktionen oben verwenden.')}}</p>}
+ <div class="message-kind"><button type="button" (click)="choose('invoice')" [attr.aria-pressed]="kind()==='invoice'" [disabled]="busy()">{{i18n.message('Rechnungsdaten')}}</button>
+ @if(canNotify()){<button type="button" class="ready-message" (click)="choose('ready')" [attr.aria-pressed]="kind()==='ready'" [disabled]="busy()">{{i18n.message('Fertigmeldung vorbereiten')}}</button>}</div>
+ <label for="customer-message">{{ kind()==='ready'?i18n.message('Fertigmeldung an den Kunden'):i18n.message('Nachricht an den Kunden') }}</label>
  <textarea id="customer-message" readonly rows="10" [value]="text()"></textarea>
- <p>Empfänger: {{ invoice().customerFirstName }} {{ invoice().customerLastName }} · {{ invoice().customerPhone || 'keine Telefonnummer' }} · {{ invoice().customerEmail || 'keine E-Mail-Adresse' }}</p>
- <p>Empfänger und Inhalt prüfen. Die App öffnet einen Entwurf; du bestätigst den Versand dort selbst.</p>
+ <p>{{i18n.message('Empfänger: {name} · {phone} · {email}',{name:(invoice().customerFirstName||'')+' '+(invoice().customerLastName||''),phone:invoice().customerPhone||i18n.message('keine Telefonnummer'),email:invoice().customerEmail||i18n.message('keine E-Mail-Adresse')})}}</p>
+ <p>{{i18n.message('Empfänger und Inhalt prüfen. Die App öffnet einen Entwurf; du bestätigst den Versand dort selbst.')}}</p>
  <div class="delivery-actions">
- @if(links().email;as link){<a class="email-draft" [href]="link">E-Mail öffnen</a>}
- @if(links().whatsapp;as link){<a class="whatsapp-draft" [href]="link" target="_blank" rel="noopener noreferrer">WhatsApp öffnen</a>}
- @if(links().sms;as link){<a class="sms-draft" [href]="link">SMS öffnen</a>}
- <button class="device-share" type="button" [disabled]="busy()" (click)="share()">Telegram / Weitere Apps</button>
- <button class="copy-message" type="button" [disabled]="busy()" (click)="copy()">Text kopieren</button>
+ @if(links().email;as link){<a class="email-draft" [href]="link">{{i18n.message('E-Mail öffnen')}}</a>}
+ @if(links().whatsapp;as link){<a class="whatsapp-draft" [href]="link" target="_blank" rel="noopener noreferrer">{{i18n.message('WhatsApp öffnen')}}</a>}
+ @if(links().sms;as link){<a class="sms-draft" [href]="link">{{i18n.message('SMS öffnen')}}</a>}
+ <button class="device-share" type="button" [disabled]="busy()" (click)="share()">{{i18n.message('Telegram / Weitere Apps')}}</button>
+ <button class="copy-message" type="button" [disabled]="busy()" (click)="copy()">{{i18n.message('Text kopieren')}}</button>
  </div>
- <p>Die verfügbaren Apps hängen vom Gerät ab. Ohne passendes Programm kannst du den Text kopieren.</p>
- @if(notice();as message){<p role="status">{{ message }}</p>}
- <div class="paper-option"><button type="button" class="paper-fallback" [disabled]="busy()" (click)="showPaper()">Digital nicht möglich – Papierbeleg</button>
- @if(paperFallback()){<p>Der Kunde kann keinen digitalen Beleg erhalten. PDF im gewählten kleinen Format erstellen und im PDF-Programm drucken. Druckerpapier und tatsächliche Größe (100 %) passend einstellen; kein A4-Beleg.</p>@if(pdf()){<button type="button" class="print-invoice" [disabled]="busy()" (click)="print()">PDF zum Drucken öffnen</button>}@else{<p>Bitte zuerst oben „PDF erstellen“ wählen.</p>}}</div>
+ <p>{{i18n.message('Die verfügbaren Apps hängen vom Gerät ab. Ohne passendes Programm kannst du den Text kopieren.')}}</p>
+ @if(notice();as message){<p role="status">{{i18n.message(message)}}</p>}
+ </section>@if(canUsePdf()){<div class="paper-option"><h3>{{i18n.message('Papierbeleg')}}</h3><button type="button" class="paper-fallback" [disabled]="busy()" (click)="showPaper()">{{i18n.message('Digital nicht möglich – Papierbeleg')}}</button>
+ @if(paperFallback()){<p>{{i18n.message('Der Kunde kann keinen digitalen Beleg erhalten. PDF im gewählten kleinen Format erstellen und im PDF-Programm drucken. Druckerpapier und tatsächliche Größe (100 %) passend einstellen; kein A4-Beleg.')}}</p>@if(pdf()){<button type="button" class="print-invoice" [disabled]="busy()" (click)="print()">{{i18n.message('PDF zum Drucken öffnen')}}</button>}@else{<p>{{i18n.message('Bitte zuerst oben „PDF erstellen“ wählen.')}}</p>}}</div>}
 </section>
 }

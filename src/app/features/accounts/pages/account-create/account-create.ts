@@ -1,3 +1,4 @@
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
@@ -20,6 +21,7 @@ const roleValidator: ValidatorFn = control => ['EMPLOYEE', 'MANAGER'].includes(c
 @Component({ selector: 'app-account-create', imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './account-create.html', styleUrl: './account-create.scss', changeDetection: ChangeDetectionStrategy.OnPush })
 export class AccountCreate implements OnInit {
+  readonly i18n=inject(I18nService);
   private readonly service = inject(AccountService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);

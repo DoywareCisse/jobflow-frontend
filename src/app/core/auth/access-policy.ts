@@ -1,6 +1,7 @@
 import { UserRole } from './auth.models';
 
 export const ACCESS_POLICY = {
+  finance: ['ADMIN'],
 
   employees: [
     'ADMIN',
@@ -8,13 +9,21 @@ export const ACCESS_POLICY = {
     'EMPLOYEE'
   ],
 
+  workflowRead: ['ADMIN','MANAGER','EMPLOYEE','ACCOUNTING'],
+  customerPortal: ['CUSTOMER'],
+  archiveManagement: ['ADMIN'],
+
   customers: ['ADMIN', 'MANAGER', 'EMPLOYEE'],
+  customerManagement: ['ADMIN', 'MANAGER'],
 
   jobs: ['ADMIN', 'MANAGER', 'EMPLOYEE', 'ACCOUNTING'],
 
   invoices: ['ADMIN', 'MANAGER'],
+  invoiceDocuments: ['ADMIN', 'MANAGER', 'ACCOUNTING'],
+  customerNotifications: ['ADMIN', 'MANAGER', 'EMPLOYEE'],
 
   assignmentIntake: ['ADMIN', 'MANAGER'],
+  assignmentManagement: ['ADMIN'],
 
   jobManagement: ['ADMIN'],
 

@@ -1,94 +1,69 @@
-<div class="application-layout">
+<div class="application-layout" (keydown.escape)="closeMenu(true)">
+  <a class="skip-navigation" href="#main-content">{{i18n.text('nav.skip')}}</a>
 
   <header class="header">
-
-    <strong class="brand">
-      JobFlow
-    </strong>
-
+    <div class="brand-area"><button class="menu-toggle icon-action" type="button" (click)="toggleMenu()" aria-controls="main-sidebar" [attr.aria-expanded]="menuOpen()" [attr.aria-label]="i18n.text(menuOpen()?'nav.close':'nav.open')" [title]="i18n.text(menuOpen()?'nav.close':'nav.open')"><app-icon [name]="menuOpen()?'close':'menu'"/></button><a class="brand" [routerLink]="customer()?'/portal':'/dashboard'" [attr.aria-label]="i18n.text('nav.homeLink')" [title]="i18n.text('nav.homeLink')"><img class="site-logo" src="/images/brand/ma-foote-ci-conservative.jpeg" alt="Ma Foote Ci" width="1254" height="1254"/></a></div>
     <div class="session">
-
-      @if (currentUser()) {
-
-        <div class="user-info">
-
-          <strong>{{ fullName() }}</strong>
-
-          <span class="user-role">
-            {{ role() }}
-          </span>
-
-        </div>
-
-      }
-
-      <button
-        type="button"
-        (click)="logout()">
-        Abmelden
-      </button>
-
+      @if(currentUser()){<div class="user-info"><span class="role-icon" aria-hidden="true"><app-icon [name]="roleIcon()"/></span><div><strong>{{fullName()}}</strong><span class="user-role">{{roleLabel()}}</span></div></div>}
+      <app-language-picker/><div class="session-actions"><button type="button" class="lock-session icon-action" [attr.aria-label]="i18n.text('session.lock')" [title]="i18n.text('session.lock')" (click)="session.lock()"><app-icon name="lock"/></button><button type="button" class="logout-button icon-action" [attr.aria-label]="i18n.text('session.logout')" [title]="i18n.text('session.logout')" (click)="logout()"><app-icon name="logout"/></button></div>
     </div>
-
   </header>
+
+  @if (session.warning()) {
+    <section class="session-warning" role="alert" aria-live="assertive">{{i18n.text('session.warning',{seconds:session.remaining()??0})}} <button type="button" (click)="session.continueSession()">{{i18n.text('session.continue')}}</button></section>
+  }
 
   <div class="application-body">
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="main-sidebar" [class.menu-open]="menuOpen()">
 
-      <nav aria-label="Hauptnavigation">
-
-        <a
-          routerLink="/dashboard"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page">
-          Dashboard
-        </a>
-
-        @if (canViewEmployees()) {
-
-          <a
-            routerLink="/employees"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page">
-            Mitarbeiter
-          </a>
-
+      <nav [attr.aria-label]="i18n.text('nav.main')">
+        <div class="nav-group">
+          <p class="nav-label">{{i18n.text('nav.workspace')}}</p>
+          <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"><app-icon name="overview"/><span>{{i18n.text('nav.home')}}</span></a>
+          @if(customer()){
+            <a routerLink="/portal" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"><app-icon name="orders"/><span>{{i18n.text('nav.myOrders')}}</span></a>
+            <a routerLink="/portal/profile" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="person"/><span>{{i18n.text('nav.myProfile')}}</span></a>
+          }
+          @if(canAcceptAssignments()){
+            <a routerLink="/assignments/create" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="intake"/><span>{{i18n.text('nav.intake')}}</span></a>
+          }
+          @if(canViewInvoices()){
+            <a routerLink="/assignments" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" ariaCurrentWhenActive="page"><app-icon name="orders"/><span>{{i18n.text('nav.orders')}}</span></a>
+            <a routerLink="/invoices" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="invoice"/><span>{{i18n.text('nav.invoices')}}</span></a>
+          }
+        </div>
+        @if(canViewJobs() || canViewCustomers()){
+          <div class="nav-group">
+            <p class="nav-label">{{i18n.text('nav.masterData')}}</p>
+            @if(canViewJobs()){
+              <a routerLink="/jobs" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="services"/><span>{{i18n.text('nav.services')}}</span></a>
+            }
+            @if(canViewCustomers()){
+              <a routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="people"/><span>{{i18n.text('nav.customers')}}</span></a>
+            }
+          </div>
         }
-
-        @if (canAcceptAssignments()) {
-          <a routerLink="/assignments/create" routerLinkActive="active" ariaCurrentWhenActive="page">Auftragsannahme</a>
+        @if(canViewEmployees() || canViewAccounts() || canViewArchive() || canViewFinance()){
+          <div class="nav-group">
+            <p class="nav-label">{{i18n.text('nav.admin')}}</p>
+            @if(canViewEmployees()){
+              <a routerLink="/employees" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="people"/><span>{{i18n.text('nav.employees')}}</span></a>
+            }
+            @if(canViewFinance()){<a routerLink="/finance" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="finance"/><span>{{i18n.text('finance.title')}}</span></a>}
+            @if(canViewAccounts()){
+              <a routerLink="/accounts" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="accounts"/><span>{{i18n.text('nav.accounts')}}</span></a>
+            }
+            @if(canViewArchive()){
+              <a routerLink="/archive" routerLinkActive="active" ariaCurrentWhenActive="page"><app-icon name="archive"/><span>{{i18n.text('nav.archive')}}</span></a>
+            }
+          </div>
         }
-
-        @if (canViewInvoices()) {
-          <a routerLink="/invoices" routerLinkActive="active" ariaCurrentWhenActive="page">Rechnungen</a>
-        }
-
-        @if (canViewJobs()) {
-          <a routerLink="/jobs" routerLinkActive="active" ariaCurrentWhenActive="page">Leistungen</a>
-        }
-
-        @if (canViewCustomers()) {
-          <a routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Kunden</a>
-        }
-
-        @if (canViewAccounts()) {
-
-          <a
-            routerLink="/accounts"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page">
-            Konten
-          </a>
-
-        }
-
       </nav>
 
     </aside>
 
-    <main class="content">
+    <main class="content" id="main-content" tabindex="-1" [attr.lang]="contentLanguage()">
 
       <router-outlet />
 

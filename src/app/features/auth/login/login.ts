@@ -1,8 +1,12 @@
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { LanguagePicker } from '../../../core/i18n/language-picker';
+import { AppIcon } from '../../../shared/ui/app-icon';
 
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
+import { SessionLifecycleService } from '../../../core/auth/session-lifecycle.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   FormControl,
@@ -14,11 +18,14 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AppIcon, LanguagePicker],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
+ readonly i18n=inject(I18nService);
+
+  constructor() { inject(SessionLifecycleService).beginLoginIdle(); }
 
   private readonly authService = inject(AuthService);
   readonly loading = signal(false);

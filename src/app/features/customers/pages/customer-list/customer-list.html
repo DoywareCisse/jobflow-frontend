@@ -1,37 +1,19 @@
 <section class="customer-page" [attr.aria-busy]="loading()">
-  <header class="page-header">
-    <div><h1>Kundenverwaltung</h1><p>Übersicht der Kunden</p></div>
-    @if (canViewCustomers()) {
-      <button type="button" class="refresh-button" [disabled]="loading()" (click)="loadCustomers()">Aktualisieren</button>
-    }
-  </header>
-  @if (!canViewCustomers()) {
-    <div class="state-panel error-state" role="alert">Keine Berechtigung zum Anzeigen der Kunden.</div>
-  } @else if (loading()) {
-    <div class="state-panel loading-state" role="status">Kunden werden geladen …</div>
-  } @else if (errorMessage(); as message) {
-    <div class="state-panel error-state" role="alert">
-      <h2>Fehler beim Laden</h2><p>{{ message }}</p>
-      <button type="button" class="retry-button" (click)="loadCustomers()">Erneut versuchen</button>
-    </div>
-  } @else if (empty()) {
-    <div class="state-panel empty-state" role="status"><h2>Keine Kunden vorhanden</h2><p>Es wurden keine Kunden gefunden.</p></div>
-  } @else if (page(); as currentPage) {
-    <div class="customer-card">
-      <div class="table-header"><h2>Kunden</h2><span class="customer-count">{{ currentPage.totalElements }} Kunden</span></div>
-      <div class="table-wrapper" role="region" aria-label="Kundenübersicht" tabindex="0">
-        <table>
-          <caption class="sr-only">Kundenübersicht</caption>
-          <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Telefon</th><th scope="col">E-Mail</th><th scope="col">Adresse</th></tr></thead>
-          <tbody>
-            @for (customer of customers(); track customer.id) {
-              <tr><td>{{ customer.id }}</td><td>{{ customer.firstName }} {{ customer.lastname }}</td>
-                <td>{{ customer.phone }}</td><td>{{ customer.email ?? '—' }}</td><td>{{ customer.address ?? '—' }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <footer>{{ currentPage.numberOfElements }} von {{ currentPage.totalElements }} Kunden · Erste Seite (maximal 20)</footer>
-    </div>
-  }
+ <header class="page-header"><div><h1>{{i18n.text('management.customerManagement')}}</h1><p>{{i18n.text('management.customerOverview')}}</p></div>
+ @if(canViewCustomers()){<form class="customer-search" role="search" (submit)="$event.preventDefault();search()"><label class="sr-only" for="customer-search">{{i18n.text('management.searchCustomers')}}</label><input id="customer-search" [formControl]="query" maxlength="100" [placeholder]="i18n.text('management.searchCustomers154')" type="search"/><button type="submit" [disabled]="loading()" [attr.aria-label]="i18n.text('management.searchCustomers')" [title]="i18n.text('management.searchCustomers')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></form>}
+ </header>
+ @if(!canViewCustomers()){<div class="state-panel error-state" role="alert">{{i18n.text('management.youCannotViewCustomers')}}</div>}
+ @else{
+ <div class="customer-card"><div class="table-header"><h2>{{i18n.text('management.customers')}}<span class="customer-count">· {{page()?.totalElements??'—'}}</span></h2><div class="table-actions"><a class="archive-link" routerLink="/archive" [queryParams]="{type:'customers'}">{{i18n.text('management.customerArchive')}}</a><button type="button" class="refresh-button" [disabled]="loading()" (click)="loadCustomers()" [attr.aria-label]="i18n.text('management.refreshCustomers')" [title]="i18n.text('management.refreshCustomers')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5M19 12a7 7 0 0 0-12-5L4 10m16 4-3 3A7 7 0 0 1 5 12"/></svg></button></div></div>
+ @if(loading()){<div class="state-panel loading-state" role="status">{{i18n.text('management.loadingCustomers')}}</div>}
+ @else if(errorMessage();as message){<div class="state-panel error-state" role="alert"><h2>{{i18n.text('management.loadingFailed')}}</h2><p>{{i18n.message(message)}}</p><button type="button" class="retry-button" (click)="loadCustomers()">{{i18n.text('management.tryAgain')}}</button></div>}
+ @else if(empty()){<div class="state-panel empty-state" role="status"><h2>{{term()?i18n.text('management.noMatchingCustomers'):i18n.text('management.noCustomersYet')}}</h2><p>{{i18n.text('management.noCustomersFound')}}</p></div>}
+ @else if(page();as currentPage){
+ <div class="table-wrapper directory-table-wrapper" role="region" [attr.aria-label]="i18n.text('management.customerDirectory')" tabindex="0"><table class="directory-table"><caption class="sr-only">{{i18n.text('management.customerDirectory')}}</caption><thead><tr><th class="id-column" scope="col">ID</th><th scope="col">{{i18n.text('role.CUSTOMER')}}</th><th scope="col">{{i18n.text('management.contact')}}</th><th class="action-column" scope="col">{{i18n.text('management.action')}}</th></tr></thead><tbody>
+ @for(customer of customers();track customer.id){<tr><td class="id-column">{{customer.id}}</td><td class="person-column"><strong class="customer-name">{{customer.firstName}} {{customer.lastname}}</strong><span class="customer-address">{{customer.address??'—'}}</span></td><td class="contact-column"><span class="customer-phone">{{customer.phone}}</span><span class="customer-email">{{customer.email??'—'}}</span></td><td class="action-column"><a class="edit-customer" [routerLink]="['/customers',customer.id]" [attr.aria-label]="i18n.message(canManageCustomers()?'Kundenprofil von {name} bearbeiten':'Kundenprofil von {name} öffnen',{name:customer.firstName+' '+customer.lastname})"><svg class="edit-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">@if(canManageCustomers()){<path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 6Z"/>}@else{<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>}</svg><span>{{i18n.message(canManageCustomers()?'Bearbeiten':'Öffnen')}}</span></a></td></tr>}
+ </tbody></table></div>
+ <footer><span>{{i18n.message('{count} von {total} Kunden',{count:currentPage.numberOfElements,total:currentPage.totalElements})}}</span><nav class="paging" [attr.aria-label]="i18n.text('management.customerListPages')"><button type="button" class="previous-page" [disabled]="loading()||currentPage.first" (click)="changePage(currentPage.number-1)">{{i18n.text('management.previous')}}</button><span>{{i18n.message('Seite {page} von {total}',{page:currentPage.number+1,total:currentPage.totalPages||1})}}</span><button type="button" class="next-page" [disabled]="loading()||currentPage.last" (click)="changePage(currentPage.number+1)">{{i18n.text('management.next')}}</button></nav></footer>
+ }
+ </div>
+ }
 </section>

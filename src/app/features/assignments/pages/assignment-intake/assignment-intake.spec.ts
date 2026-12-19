@@ -1,3 +1,6 @@
+import { readLeave } from '../../../../shared/ui/confirmation-testing';
+import { ConfirmationService } from '../../../../shared/ui/confirmation.service';
+import { of as confirmationResult } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
@@ -21,7 +24,7 @@ describe('AssignmentIntake draft', () => {
     isAuthenticated: computed(() => user() !== null), getSessionVersion: () => version};
   beforeEach(() => {
     vi.useFakeTimers(); version = 1; user.set({...TEST_CURRENT_USER});
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(ConfirmationService.prototype, 'confirm').mockReturnValue(confirmationResult(true));
     TestBed.configureTestingModule({imports: [AssignmentIntake], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), {provide: AuthService, useValue: auth}]});
     http = TestBed.inject(HttpTestingController); fixture = TestBed.createComponent(AssignmentIntake);
   });
@@ -33,6 +36,10 @@ describe('AssignmentIntake draft', () => {
   function input(id: string, value: string) {const field=root().querySelector<HTMLInputElement>('#'+id)!; field.value=value; field.dispatchEvent(new Event('input',{bubbles:true}));render();}
   function search(term='Awa') {component().setCustomerMode('existing'); render(); input('customerSearch',term);vi.advanceTimersByTime(300);render();return http.expectOne('/api/customers/search?q='+encodeURIComponent(term)+'&page=0&size=10');}
 
+  it('filters the visual catalogue without dropping already selected positions',()=>{load();const selected=component().jobs()[0];component().addJob(selected);component().jobQuery.set(component().jobs()[1].name);render();expect(root().querySelectorAll('.job-card')).toHaveLength(1);expect(component().positions.length).toBe(1);expect(root().querySelector('.selected-table')!.textContent).toContain(selected.name);http.expectNone(()=>true);});
+  it('increments whole pieces and never goes below one or accepts unsafe indices',()=>{load();component().addJob(component().jobs()[0]);component().adjustQuantity(0,1);expect(component().positions.at(0).controls.quantity.value).toBe('2');component().adjustQuantity(0,-1);component().adjustQuantity(0,-1);component().adjustQuantity(-1,1);component().adjustQuantity(99,1);expect(component().positions.at(0).controls.quantity.value).toBe('1');expect(component().positions.dirty).toBe(true);http.expectNone(()=>true);});
+  it('leaves kg decimal entry unchanged by piece-only controls',()=>{load();component().addJob(component().jobs()[1]);component().positions.at(0).controls.quantity.setValue('1.125');component().adjustQuantity(0,1);expect(component().positions.at(0).controls.quantity.value).toBe('1.125');http.expectNone(()=>true);});
+  it('does not alter quantities after session loss',()=>{load();component().addJob(component().jobs()[0]);user.set(null);component().adjustQuantity(0,1);expect(component().positions.at(0).controls.quantity.value).toBe('1');render();http.expectNone(()=>true);});
   it.each<UserRole>(['ADMIN','MANAGER'])('should show a read-only draft form for %s', role => {
     user.set({...TEST_CURRENT_USER,role});load();
     expect(root().querySelector('h1')!.textContent).toContain('Auftragsannahme');
@@ -84,13 +91,13 @@ describe('AssignmentIntake draft', () => {
     component().retryCustomers();vi.advanceTimersByTime(0);render();http.expectOne('/api/customers/search?q=Awa&page=0&size=10').flush({data:createCustomerPage([])});render();expect(component().customerError()).toBeNull();
   });
   it('should confirm and discard customer drafts when changing customer type', () => {
-    load();input('firstName','Unsaved');vi.mocked(window.confirm).mockReturnValue(false);component().setCustomerMode('existing');expect(component().customerMode()).toBe('new');
-    vi.mocked(window.confirm).mockReturnValue(true);component().setCustomerMode('existing');render();expect(component().customerForm.controls.firstName.value).toBe('');expect(root().querySelector('#firstName')).toBeNull();
+    load();input('firstName','Unsaved');vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));component().setCustomerMode('existing');expect(component().customerMode()).toBe('new');
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));component().setCustomerMode('existing');render();expect(component().customerForm.controls.firstName.value).toBe('');expect(root().querySelector('#firstName')).toBeNull();
   });
   it('should add once, edit quantity and remove a selected job through DOM controls', () => {
     load();root().querySelector<HTMLButtonElement>('.job-choice')!.click();render();component().addJob(component().jobs()[0]);expect(component().positions.length).toBe(1);
     input('quantity-'+TEST_JOB.id,'3');expect(component().positions.at(0).controls.quantity.valid).toBe(true);
-    root().querySelector<HTMLButtonElement>('.position button')!.click();render();expect(component().positions.length).toBe(0);
+    root().querySelector<HTMLButtonElement>('.position .remove-position')!.click();render();expect(component().positions.length).toBe(0);
   });
   it.each(['0','-1','1.5','1000000000','1e3'])('should reject invalid piece quantities %s', value => {
     load();component().addJob(component().jobs()[0]);component().positions.at(0).controls.quantity.setValue(value);render();expect(component().positions.at(0).invalid).toBe(true);
@@ -101,8 +108,8 @@ describe('AssignmentIntake draft', () => {
   it('should reject four decimal places for kg', () => {load();component().addJob(component().jobs()[1]);component().positions.at(0).controls.quantity.setValue('1.2345');expect(component().positions.at(0).invalid).toBe(true);});
   it('should never add unreturned or invalid catalogue jobs', () => {load();component().addJob({...TEST_JOB,id:999});expect(component().positions.length).toBe(0);});
   it('should confirm before refreshing and discarding selected positions', () => {
-    load();component().addJob(component().jobs()[0]);vi.mocked(window.confirm).mockReturnValue(false);component().loadJobs();http.expectNone(()=>true);expect(component().positions.length).toBe(1);
-    vi.mocked(window.confirm).mockReturnValue(true);component().loadJobs();http.expectOne('/api/jobs').flush({data:[]});render();expect(component().positions.length).toBe(0);expect(root().textContent).toContain('Keine Leistungen vorhanden');
+    load();component().addJob(component().jobs()[0]);vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));component().loadJobs();http.expectNone(()=>true);expect(component().positions.length).toBe(1);
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));component().loadJobs();http.expectOne('/api/jobs').flush({data:[]});render();expect(component().positions.length).toBe(0);expect(root().textContent).toContain('Keine Leistungen vorhanden');
   });
   it('should show a catalogue error and support retry without duplicate loads', () => {
     render();const pending=http.expectOne('/api/jobs');component().loadJobs();http.expectNone(()=>true);pending.flush({}, {status:500,statusText:'Error'});render();
@@ -113,11 +120,11 @@ describe('AssignmentIntake draft', () => {
     old.flush({data:[TEST_JOB]});expect(component().jobs()).toEqual([]);render();http.expectOne('/api/jobs').flush({data:[]});render();expect(component().customerForm.controls.firstName.value).toBe('');
   });
   it('should cancel requests and clear the form after logout without a confirmation trap', () => {
-    load();const request=search();version++;user.set(null);expect(component().canLeave()).toBe(true);render();expect(request.cancelled).toBe(true);expect(root().querySelector('form')).toBeNull();expect(component().selectedCustomer()).toBeNull();
+    load();const request=search();version++;user.set(null);expect(readLeave(component().canLeave())).toBe(true);render();expect(request.cancelled).toBe(true);expect(root().querySelector('form')).toBeNull();expect(component().selectedCustomer()).toBeNull();
   });
   it('should protect dirty navigation but allow leaving a clean draft', () => {
-    load();expect(component().canLeave()).toBe(true);input('orderTitle','Other');vi.mocked(window.confirm).mockReturnValue(false);expect(component().canLeave()).toBe(false);
-    vi.mocked(window.confirm).mockReturnValue(true);expect(component().canLeave()).toBe(true);
+    load();expect(readLeave(component().canLeave())).toBe(true);input('orderTitle','Other');vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));expect(readLeave(component().canLeave())).toBe(false);
+    vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(true));expect(readLeave(component().canLeave())).toBe(true);
   });
   it('should cancel catalogue loading on destroy', () => {render();const pending=http.expectOne('/api/jobs');fixture.destroy();expect(pending.cancelled).toBe(true);});
 
@@ -131,8 +138,8 @@ describe('AssignmentIntake draft', () => {
     validNewDraft();input('quantity-'+TEST_JOB.id,'2');
     const priority=root().querySelector<HTMLSelectElement>('#intakePriority')!;priority.value='EXPRESS';priority.dispatchEvent(new Event('change',{bubbles:true}));render();
     root().querySelector<HTMLInputElement>('#intakePaid')!.click();render();
-    expect(root().querySelector('.price-preview')!.textContent).toContain('1.500,00 FCFA');openReview();
-    const panel=root().querySelector('.review-panel')!;expect(panel.textContent).toContain('Test Kunde');expect(panel.textContent).toContain('+221709123456');expect(panel.textContent).toContain('EXPRESS');expect(panel.textContent).toContain('1.500,00 FCFA');
+    expect(root().querySelector('.price-preview')!.textContent).toContain('1.500,00 f');openReview();
+    const panel=root().querySelector('.review-panel')!;expect(panel.textContent).toContain('Test Kunde');expect(panel.textContent).toContain('+221709123456');expect(panel.textContent).toContain('EXPRESS');expect(panel.textContent).toContain('1.500,00 f');
     expect(root().querySelector('form')).toBeNull();expect(component().review()?.balance).toBe(0n);expect(root().querySelector('button[type=submit]')).toBeNull();
     http.expectNone(()=>true);root().querySelector<HTMLButtonElement>('.back-to-edit')!.click();render();
     expect(root().querySelector<HTMLInputElement>('#firstName')!.value).toBe('Test');expect(component().positions.at(0).controls.quantity.value).toBe(2);expect(component().optionsForm.controls.paid.value).toBe(true);
@@ -170,7 +177,7 @@ describe('AssignmentIntake draft', () => {
     component().positions.at(0).controls.quantity.setValue('1');openReview();expect(component().review()?.total).toBe(999999999999n);
   });
   it('should protect navigation when only payment or priority is changed', () => {
-    load();root().querySelector<HTMLInputElement>('#intakePaid')!.click();render();vi.mocked(window.confirm).mockReturnValue(false);expect(component().canLeave()).toBe(false);
+    load();root().querySelector<HTMLInputElement>('#intakePaid')!.click();render();vi.mocked(ConfirmationService.prototype.confirm).mockReturnValue(confirmationResult(false));expect(readLeave(component().canLeave())).toBe(false);
   });
   it('should never issue a write from repeated review requests or review navigation', () => {
     validNewDraft();component().openReview();component().openReview();render();component().backToEditing();component().openReview();render();http.expectNone(()=>true);
@@ -201,8 +208,8 @@ describe('AssignmentIntake draft', () => {
     expect(request.newCustomer).toMatchObject({firstName:'Test',phone:'709123456'});
     pending.flush({data:storedFixture(request,600)});render();
     expect(root().querySelector('.saved-panel')!.textContent).toContain('INV-SYNTHETIC-ACCEPTANCE');
-    expect(root().querySelector('.saved-panel')!.textContent).toContain('600,00 FCFA');
-    expect(root().querySelector('.review-panel')).toBeNull();expect(component().canLeave()).toBe(true);
+    expect(root().querySelector('.saved-panel')!.textContent).toContain('600,00 f');
+    expect(root().querySelector('.review-panel')).toBeNull();expect(readLeave(component().canLeave())).toBe(true);
   });
   it('should freeze uncertain submissions and replay the same bytes and key deliberately', () => {
     validNewDraft();openReview();const first=confirmIntake();

@@ -1,3 +1,6 @@
+import { ConfirmationService, LeaveDecision } from '../../../../shared/ui/confirmation.service';
+import { DestroyRef as ConfirmationScope, inject as injectConfirmation } from '@angular/core';
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -30,6 +33,10 @@ function quantityValidator(unit: string): ValidatorFn {
 @Component({selector: 'app-assignment-intake', imports: [ReactiveFormsModule, JobIllustration, RouterLink],
   templateUrl: './assignment-intake.html', styleUrl: './assignment-intake.scss', changeDetection: ChangeDetectionStrategy.OnPush})
 export class AssignmentIntake implements OnInit {
+ private readonly confirmations=injectConfirmation(ConfirmationService);
+ private readonly confirmationScope=injectConfirmation(ConfirmationScope);
+
+ readonly i18n=inject(I18nService);
   private readonly auth = inject(AuthService);
   private readonly customerService = inject(CustomerService);
   private readonly jobService = inject(JobService);
@@ -54,6 +61,9 @@ export class AssignmentIntake implements OnInit {
   readonly customerError = computed(() => {const state = this.customerState(); return this.canEdit() && state.status === 'error' ? state.message : null;});
   readonly jobsLoading = computed(() => this.canEdit() && this.jobState().status === 'loading');
   readonly jobs = computed(() => {const state = this.jobState(); return this.canEdit() && state.status === 'success' ? state.data : [];});
+  readonly jobQuery=signal('');
+  readonly filteredJobs=computed(()=>{const q=this.jobQuery().trim().toLocaleLowerCase('de');return this.jobs().filter(job=>!q||(job.name+' '+job.description).toLocaleLowerCase('de').includes(q));});
+  readonly draftCustomerName=computed(()=>{this.customerValues();if(!this.canEdit())return '';if(this.customerMode()==='existing'){const customer=this.selectedCustomer();return customer?customer.firstName+' '+customer.lastname:this.i18n.message('Noch kein Kunde gewählt');}const value=this.customerForm.getRawValue();return (value.firstName+' '+value.lastName).trim()||this.i18n.message('Neukunde');});
   readonly jobsLoaded = computed(() => this.canEdit() && this.jobState().status === 'success');
   readonly jobsError = computed(() => {const state = this.jobState(); return this.canEdit() && state.status === 'error' ? state.message : null;});
   readonly customerForm = this.fb.group({
@@ -63,7 +73,7 @@ export class AssignmentIntake implements OnInit {
     email: ['', [trimmed(Validators.email), trimmed(Validators.maxLength(255))]],
     address: ['', [trimmed(Validators.maxLength(255))]]
   });
-  readonly orderForm = this.fb.group({title: ['Wäscheauftrag', [trimmed(Validators.required), Validators.maxLength(255)]], description: ['', Validators.maxLength(2000)]});
+  readonly orderForm = this.fb.group({title: [this.i18n.message('Wäscheauftrag'), [trimmed(Validators.required), Validators.maxLength(255)]], description: ['', Validators.maxLength(2000)]});
   readonly positions = this.fb.array<ReturnType<typeof this.createPosition>>([]);
   private readonly positionValues = toSignal(this.positions.valueChanges, {initialValue: this.positions.getRawValue()});
   readonly lines = computed(() => {this.positionValues(); return this.canEdit() ? this.positions.controls : [];});
@@ -81,8 +91,8 @@ export class AssignmentIntake implements OnInit {
   readonly attemptedReview = signal(false);
   private readonly reviewState = signal<IntakeReview | null>(null);
   private readonly previewClock = signal(new Date());
-  readonly money = formatCents;
-  quantityLabel(value: unknown): string {return String(value).replace('.', ',');}
+  readonly money = (cents:bigint)=>this.i18n.money(cents);
+  quantityLabel(value: unknown): string {return String(value).replace('.', this.i18n.decimalSeparator());}
   readonly priority = computed(() => {this.optionValues(); return this.optionsForm.controls.priority.value;});
   readonly paymentSelected = computed(() => {this.optionValues(); return this.optionsForm.controls.paid.value;});
   readonly dueDate = computed(() => provisionalDueDate(this.priority(), this.previewClock()));
@@ -174,7 +184,7 @@ export class AssignmentIntake implements OnInit {
     return state.phase==='success' && (amountCents(state.result.invoice.amountTotal)!==state.attempt.review.total ||
       state.result.invoice.lines.some(line=>{const original=state.attempt.review.lines.find(item=>item.job.id===line.jobId);return !original || line.unit!==original.job.unit || amountCents(line.unitPrice)!==original.unitCents;}));
   });
-  serverMoney(value: number): string {return formatCents(amountCents(value)!);}
+  serverMoney(value: number): string {return this.i18n.money(amountCents(value)!);}
   serverDate(value: string): string {return new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));}
   saveIntake(): void {
     if (!this.canEdit()) return;
@@ -203,8 +213,8 @@ export class AssignmentIntake implements OnInit {
   }
 
   private readonly price = new Intl.NumberFormat('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  formatPrice(value: number): string {return this.price.format(value);}
-  unitLabel(unit: string): string {return unit === 'piece' ? 'Stück' : unit;}
+  formatPrice(value: number): string {const cents=amountCents(value);return cents===null?'—':this.i18n.money(cents);}
+  unitLabel(unit: string): string {return unit === 'piece' ? this.i18n.message('Stück') : unit;}
   private validId(value: unknown): value is number {return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;}
   private owns(session: Session): boolean {return this.canUse() && this.auth.currentUser() === session.user && this.auth.getSessionVersion() === session.version;}
 
@@ -241,10 +251,14 @@ export class AssignmentIntake implements OnInit {
   private matches(session: Session, term: string): boolean {return this.owns(session) && this.customerMode() === 'existing' && this.searchTerm().trim() === term;}
   setCustomerMode(mode: 'new' | 'existing'): void {
     if (!this.canEdit() || this.draftLocked() || this.review() || mode === this.customerMode()) return;
-    if ((this.customerForm.dirty || this.selectedCustomer()) && !window.confirm('Kundenauswahl und erfasste Kundendaten verwerfen?')) return;
+
+const proceed=()=>{
     this.customerForm.reset(); this.selectedCustomer.set(null); this.searchTerm.set(''); this.customerMode.set(mode);
     this.searches.next({term: '', page: 0});
-  }
+
+};
+if(this.customerForm.dirty || this.selectedCustomer())this.confirmations.run(this.i18n.message('Kundenauswahl und erfasste Kundendaten verwerfen?'),proceed,this.confirmationScope);else proceed();
+}
   searchCustomers(value: string): void {
     if (!this.canEdit() || this.draftLocked() || this.review() || this.customerMode() !== 'existing') return;
     this.searchTerm.set(value); this.selectedCustomer.set(null); this.customerState.set({status: 'idle'});
@@ -272,28 +286,39 @@ export class AssignmentIntake implements OnInit {
     if (existing) return; // One editable row per catalogue item.
     this.positions.push(this.createPosition(job)); this.positions.markAsDirty();
   }
+  adjustQuantity(index:number,delta:number):void {
+    if(!this.canEdit()||this.draftLocked()||this.review()||!Number.isInteger(index)||index<0||index>=this.positions.length||![-1,1].includes(delta))return;
+    const line=this.positions.at(index);if(!line||line.controls.job.value.unit!=='piece')return;
+    const value=Number(line.controls.quantity.value);if(!Number.isSafeInteger(value)||value<1||value+delta<1||value+delta>999999999)return;
+    line.controls.quantity.setValue(String(value+delta));line.controls.quantity.markAsDirty();this.positions.markAsDirty();
+  }
   removeJob(index: number): void {if (this.canEdit() && !this.draftLocked() && !this.review() && Number.isInteger(index) && index >= 0 && index < this.positions.length) {this.positions.removeAt(index); this.positions.markAsDirty();}}
   isSelected(id: number): boolean {this.positionValues(); return this.positions.controls.some(line => line.controls.job.value.id === id);}
   loadJobs(): void {
     if (!this.canEdit() || this.draftLocked() || this.review() || this.jobsLoading()) return;
-    if (this.positions.length && !window.confirm('Leistungen neu laden und bisherige Positionen verwerfen?')) return;
+
+const proceed=()=>{
     this.positions.clear(); this.refreshJobs.next();
-  }
+
+};
+if(this.positions.length)this.confirmations.run(this.i18n.message('Leistungen neu laden und bisherige Positionen verwerfen?'),proceed,this.confirmationScope);else proceed();
+}
   private clearDraft(): void {
+    this.jobQuery.set('');
     this.preflightError.set(null);this.restorationNotice.set(null);this.restoredPositions=null;
     this.reviewState.set(null); this.attemptedReview.set(false); this.optionsForm.reset({priority: 'NORMAL', paid: false});
-    this.customerForm.reset(); this.orderForm.reset({title: 'Wäscheauftrag', description: ''}); this.positions.clear(); this.positions.markAsPristine(); this.positions.markAsUntouched();
+    this.customerForm.reset(); this.orderForm.reset({title: this.i18n.message('Wäscheauftrag'), description: ''}); this.positions.clear(); this.positions.markAsPristine(); this.positions.markAsUntouched();
     this.customerMode.set('new'); this.selectedCustomer.set(null); this.searchTerm.set('');
     this.customerState.set({status: 'idle'}); this.jobState.set({status: 'idle'});
   }
-  canLeave(): boolean {
+  canLeave(): LeaveDecision {
     const context = this.context();
     if (!context || !this.owns(context)) return true; // Session end must never be trapped by a draft.
     const phase=this.submissionState().phase;
     if (phase==='success') return true;
-    if (phase==='sending' || phase==='uncertain') return window.confirm('Der Speicherzustand ist noch nicht geklärt. Der Auftrag kann gespeichert werden. Innerhalb dieser Sitzung kannst du zur Aufnahme zurückkehren; Seite wirklich verlassen?');
-    if (phase==='rejected') return window.confirm('Die Aufnahme wurde abgelehnt. Prüfansicht verlassen?');
-    return !(this.customerForm.dirty || this.orderForm.dirty || this.positions.dirty || this.optionsForm.dirty || this.selectedCustomer()) || window.confirm('Ungespeicherten Entwurf verwerfen?');
+    if (phase==='sending' || phase==='uncertain') return this.confirmations.confirm(this.i18n.message('Der Speicherzustand ist noch nicht geklärt. Der Auftrag kann gespeichert werden. Innerhalb dieser Sitzung kannst du zur Aufnahme zurückkehren; Seite wirklich verlassen?'));
+    if (phase==='rejected') return this.confirmations.confirm(this.i18n.message('Die Aufnahme wurde abgelehnt. Prüfansicht verlassen?'));
+    return !(this.customerForm.dirty || this.orderForm.dirty || this.positions.dirty || this.optionsForm.dirty || this.selectedCustomer()) || this.confirmations.confirm(this.i18n.message('Ungespeicherten Entwurf verwerfen?'));
   }
   @HostListener('window:beforeunload', ['$event']) beforeUnload(event: BeforeUnloadEvent): void {
     if (this.submissionState().phase!=='success' && this.context() && this.owns(this.context()!) && (this.draftLocked() || this.customerForm.dirty || this.orderForm.dirty || this.positions.dirty || this.optionsForm.dirty || this.selectedCustomer())) {event.preventDefault(); event.returnValue = '';}

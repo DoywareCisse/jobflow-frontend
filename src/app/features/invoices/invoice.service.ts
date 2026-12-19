@@ -55,12 +55,15 @@ export function validInvoicePage(value:unknown,page:number,size:number):value is
 @Injectable({providedIn:'root'})
 export class InvoiceService {
  private readonly http=inject(HttpClient);
- findAll(page:number,size=10) {
-  return this.http.get<{data:unknown}>('/api/invoices',{params:{page,size}}).pipe(map(response=>{
+ findAll(page:number,size=10,q='',payment='') {
+  const params:Record<string,string|number>={page,size};if(q.trim())params['q']=q.trim();if(payment)params['payment']=payment;
+  return this.http.get<{data:unknown}>('/api/invoices',{params}).pipe(map(response=>{
    if(!validInvoicePage(response?.data,page,size))throw new Error('Invalid invoice page response');
    return response.data;
   }));
  }
+ revokeLogin(id:number){return this.http.post('/api/invoices/'+id+'/revoke-login',{});}
+ cancel(invoice:InvoiceDetail) {return this.http.post('/api/invoices/'+invoice.id+'/cancel',{expected:{total:invoice.amountTotal,paid:invoice.amountPaid,revision:invoice.revision,paymentVersion:invoice.paymentVersion}});}
  changeAssignmentStatus(id:number,status:AssignmentStatus) {
   return this.http.patch<{data:unknown}>('/api/assignments/'+id+'/status',{status}).pipe(map(response=>{
    const data=response?.data;

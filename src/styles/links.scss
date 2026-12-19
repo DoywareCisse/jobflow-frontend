@@ -1,0 +1,48 @@
+/* Shared link language: inline references, page navigation and compact table links. */
+a {
+  color: #1d4ed8;
+  text-decoration-line: underline;
+  text-decoration-color: #93b4ee;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+a:visited { color: #1d4ed8; }
+a:hover { color: #163b91; text-decoration-color: currentColor; }
+a:focus-visible { outline: 3px solid #0f766e; outline-offset: 4px; border-radius: 3px; }
+
+/* Navigation actions keep their native anchor semantics and normal browser behavior. */
+:where(.toolbar, .actions, .page-links, .search, .delivery-actions, .pdf-tools, .page-header) > a,
+a.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 42px;
+  max-width: 100%;
+  padding: .6rem .9rem;
+  border: 1px solid #cedbf1;
+  border-radius: .55rem;
+  background: #f0f5ff;
+  color: #214a91;
+  font-size: .925rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  text-align: left;
+}
+:where(.toolbar, .actions, .page-links, .search, .delivery-actions, .pdf-tools, .page-header) > a:hover,
+a.page-link:hover {
+  background: #e2edff;
+  border-color: #8faee0;
+  color: #163b91;
+}
+.page-links { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 0 0 1.25rem; }
+:where(td) a { font-weight: 600; line-height: 1.6; }
+:where(td) small a { font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) { a { transition: none; } }
+@media print {
+  a, a:visited { color: #000; }
+  a.page-link, .page-links { display: none !important; }
+}

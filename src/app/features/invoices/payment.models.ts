@@ -8,15 +8,17 @@ export interface PaymentEntry {
  recordedAt:string;legacyPaidAt:string|null;source:'MANUAL'|'LEGACY_API'|'INTAKE'|'MIGRATION';
  invoiceRevisionBefore:number|null;invoiceRevisionAfter:number|null;
 }
+export type PaymentOperation='PAYMENT'|'REVERSAL'|'REFUND';
+export interface PaymentInspection {payment:PaymentEntry;availableAmount:number;reversible:boolean;invoice:InvoiceDetail;}
 export interface PaymentCommand {
- amount:number;method:PaymentMethod;reason:null;reference:string|null;
+ amount:number;method:PaymentMethod|'UNSPECIFIED';reason:string|null;reference:string|null;
  expected:{total:number;paid:number;revision:number;paymentVersion:number};
 }
 export interface PaymentReceipt {entry:PaymentEntry;invoice:InvoiceDetail;}
 export interface PaymentSession {user:CurrentUser;version:number;}
 export interface PaymentAttempt {
  session:PaymentSession;invoiceId:number;invoiceNumber:string;assignmentId:number;amountReduction:number;
- body:string;key:string;
+ body:string;key:string;operation?:PaymentOperation;originalPaymentId?:number;cancelled?:boolean;
 }
 export type PaymentState = {phase:'idle'} | {
  phase:'sending'|'checking'|'uncertain'|'rejected'|'verified';attempt:PaymentAttempt;

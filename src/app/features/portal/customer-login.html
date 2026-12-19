@@ -1,0 +1,20 @@
+<section class="login-container">
+  <app-language-picker/>
+  <img class="site-logo" src="/images/brand/ma-foote-ci-conservative.jpeg" alt="Ma Foote Ci" width="1254" height="1254"/>
+  <h1 class="login-title">{{i18n.text('auth.customerTitle')}}</h1>
+  <p class="login-intro">{{i18n.text('auth.customerIntro')}}</p>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div>
+      <label for="customer-login-phone">{{i18n.text('auth.localPhone')}}</label>
+      <input id="customer-login-phone" type="tel" formControlName="loginPhone" inputmode="tel" autocomplete="username" placeholder="771234567"/>
+    </div>
+    <div>
+      <label for="customer-invoice-number">{{i18n.text('auth.invoiceNumber')}}</label>
+      <input id="customer-invoice-number" formControlName="invoiceNumber" type="password" autocomplete="off" placeholder="INV-…"/>
+    </div>
+    @if(error()){
+      <p class="error" role="alert">{{i18n.message(error())}}</p>
+    }
+    <button type="submit" class="customer-login-submit" [disabled]="busy()"><app-icon name="login"/> {{i18n.text(busy()?'auth.customerLoading':'auth.signIn')}}</button>
+  </form>
+</section>
