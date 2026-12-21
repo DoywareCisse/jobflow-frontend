@@ -1,5 +1,20 @@
 # JobFlow – Frontend-Kontext für Codex
 
+## Aktueller Stand: 10.4.1 genehmigt
+
+10.4.1 vom Nutzer abschließend genehmigt: zuletzt Listensuche/Seitenwechsel korrekt und Ausgabenanzahl/Finanzsummen unverändert. Vorherige Einzelbefunde für monatliche/variable/vierteljährliche/jährliche Vorlagen, Monatsende/Schaltjahr, historische Fassungen, Idempotenz, Pause/Resume, Pflichtgrund/Retroaktivschutz und Rollen bleiben erhalten. Klarstellung am tatsächlichen Code geprüft: Intervall MONTHLY/QUARTERLY/YEARLY (1/3/12 Monate) ist unabhängig von expense categoryId (z.B.Miete/Strom/Wasser). Keine Einschränkung von Kategorien auf drei Werte und keine automatische Geldbewegung. Gesamter10.4-Frontend-/Übernahmeumfang damit nicht fertig. Nächster Schritt10.4.2: sichere Übernahme/Überspringen von Perioden und bestehende Ausgabenintegration, separat beauftragen. Verbleibende manuelle Einschränkung: mehrtägige Pause ohne Nachholen nicht real nachgestellt, gleicher-Tag-Resume bestätigt; automatisierter Kalenderfall bestanden.30 neue/573 gesamte Backendtests im Implementierungslauf bestanden; keine neuen Tests für reine Abnahmedokumentation. Ältere10.3-Prüflücken (Ausgabenlistenpagination, archivierte Rechnungslinks) nicht automatisch durch Vorlagenlistentest geschlossen. Kein Staging/Commit durch Agenten; Git-Befehle bereitgestellt.
+
+
+## Aktueller Stand: 10.4.1 Backend implementiert
+
+10.4-Anforderungen vom Nutzer als Umsetzungsgrundlage akzeptiert; Praktikabilität/Einfachheit nach Umsetzung erneut bewerten. 10.4.1 ausdrücklich beauftragt und Backend implementiert, manuelle Abnahme offen. Neue V26__recurring_cost_templates.sql (V1–V25 unverändert): eigene Vorlagen, unveränderliche zeitlich gültige Fassungen, Pausen, append-only Audit. ADMIN-only HTTP und Service /api/finance/recurring-costs: create/list/read/edit/pause/resume/events/suggestions. MONTHLY/QUARTERLY/YEARLY, FIXED/VARIABLE mit optionalem Richtwert, Startanker/Endmonat, Tag31/Monatsletzter, keine Wochenendverschiebung. Vorschlagsbereich maximal120 Kalendermonate, due/overdue standardmäßig bis heute Dakar, future/paused explizit einschaltbar; GET ohne Writes. Revisionen nur ab zukünftiger Intervallperiode nach laufendem Monat/letzter Fassung, historische Vorschläge unverändert. Pausen nach Dakar-Kalendertag [pausedOn,resumedOn): ältere offene Fälligkeiten bleiben, pausierte Fälligkeiten werden nicht nachgeholt. Gleicher Key/Body gleicher Receipt, geänderter Body409, expectedVersion, atomare Änderung/Audit/Receipt; Requeststripe vor einer Vorlage. Keine automatische Anlage/Auszahlung, keine RECURRING-Erweiterung der expenses in V26, keine Übernahme/Überspringen/Frontend in diesem Schritt (10.4.2/10.4.3 folgen). Keine Gehälter/Export/Upload. Vollsuite Maven:573 Tests bestanden,0 Fehler/0 übersprungen;30 neue Tests (11 Kalender,17 Integration inklusive Rollenparameter,2 echte Paralleltests), isolierte jobflow_test/jobflow_regression und bestehende isolierte Migrationstests. Zwei anfängliche MockMvc-Testauthentifizierungsfehler korrigiert, Produktionsguards unverändert; alter Migrationstest erwartet26, bisherige Checksumprüfung erhalten. Frontendcode unverändert, daher keine neuen Frontendtests/Build. Backend-Neustart nötig für V26 auf Nutzerlaufzeit; Agent hat normale Anwendungsdatenbank nicht migriert. API/Postman-Beispiele in docs/finance-10.4.1-api.md; Anforderungen aktualisiert. Kein Commit/Staging/Deployment.
+
+
+## Aktueller Arbeitsschritt: 10.4 Anforderungen zur Freigabe
+
+10.4 beauftragt: zunächst nur Anforderungen festlegen, keine Implementierung. Bestehendes MANUAL-only-Ausgabenmodell geprüft: Herkunft/Periodenbezug benötigen bei späterer Umsetzung neue Migration. Entwurf docs/finance-10.4-requirements.md angelegt (Backend); ADMIN-only, keine automatische Ausgabe/Auszahlung und Zahlungsbasiswirkung erst bei Geldbewegung bleiben verbindlich. Detailvorschläge zu Intervallen/fest-variabel/Kalender/Pause/Überspringen/Versionen/Übernahme zur Nutzerfreigabe, nicht als genehmigt behandeln. 10.3 weiter genehmigt mit dokumentierten Prüflücken, Zwischenstand laut Nutzer committet. Keine Codeänderung, Migration, Anwendungstests oder Commits ausgeführt.
+
+
 ## Aktueller Stand: 10.3 genehmigt
 
 10.3 vom Nutzer abschließend genehmigt, einschließlich Zeitraumfilter und Ergebnisformel. Manuelle Ausgabenanlage, Auszahlungen/Restzahlung, Fehlbuchungsrücknahme, aktive und stornierte Lieferantenrefunds, Pflichtgründe/Audit, Schutzregeln, veraltete Version, Offline-Replay, Rollen/API403, Listenfilter, Zahlungsarten, Datum, I18n/Bedienung, Rechnungslinks und finale Aktionsbuttongestaltung bestanden gemäß Nutzerbefunden. Bewusst verbleibende Prüflücken: Seitenwechsel mangels Daten; archivierte Rechnungslinks. Tatsächlicher Antwortverlust nach Servercommit nicht manuell nachgestellt; Offline-Replay beweist diesen Sonderfall nicht. Bestehende automatisierte Absicherung getrennt behandeln. Letzte Verifikation unverändert: 543 Backendtests/1412 Frontendtests im vollen Implementierungslauf; spätere Aktionsdesignänderung mit 15 ExpensePage-Tests, TypeScript und Produktionsbuild, anschließende reine CSS-Größe/Position mit erfolgreichem Build, bekannte pako-Warnung. Keine neuen Tests bei dieser Dokumentationsfreigabe. Kein Commit durch Agenten. Nächster geplanter fachlicher Schritt: 10.4 wiederkehrende Kosten als Vorschläge, ohne automatische Buchung/Auszahlung; separate Beauftragung/Detailprüfung.
@@ -2012,3 +2027,43 @@ Teilabnahme 10.3: Nutzer bestätigt Rechnungslinks gut lesbar, korrektes Rechnun
 ## Teilabnahme: vollständige Restzahlung
 
 Teilabnahme 10.3: Nutzer bestätigt volle Restzahlung korrekt: netto 460 f, Rest 0 f, Status Bezahlt, weitere Auszahlungen gesperrt, Journal/Finanzübersicht korrekt. Nächster abschließender fachlicher Abnahmeschritt: Tages-/Wochen-/Monatsübersicht und Ergebnisformel mit Auszahlungen/Erstattungen abgleichen; keine automatischen Buchungen durch Filterwechsel. Gesamtabnahme noch nicht abschließend genehmigt. Manuell ungeprüft bleiben Seitenwechsel mangels Daten, archivierte Rechnungsquelle und tatsächlicher Antwortverlust nach Servercommit (letzterer automatisiert abgesichert). Keine Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: monatliche Mietvorlage
+
+Teilabnahme 10.4.1: Nutzer bestätigt monatliche Mietvorlage korrekt angelegt, vier Fälligkeiten angezeigt, Ausgabenanzahl und Finanzsummen unverändert. Nächster manueller Schritt: denselben POST mit identischem Body und ursprünglichem Idempotency-Key wiederholen; gleicher templateId/version Receipt, keine zweite Vorlage oder zusätzlicher CREATED-Auditeintrag. Kein Bestehen dieses nächsten Falls behaupten. 10.4.1 insgesamt weiterhin manuell offen; keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme10.4.1: identische Wiederholung
+
+Teilabnahme10.4.1: Nutzer bestätigt identischen Create-Replay mit gleicher templateId/Version, keine zweite Vorlage, totalElements1, Ausgabenanzahl und Finanzsummen unverändert. Nächster manueller Schritt: VARIABLE-Vorlage ohne Richtbetrag mit Monatsletztem und Vorschlägen Januar–März2027 (31.01/28.02/31.03). Manuelle Gesamtabnahme weiterhin offen; keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme10.4.1: variable Monatsendkosten
+
+Teilabnahme10.4.1: Nutzer bestätigt VARIABLE-Vorlage ohne Richtbetrag, Fälligkeiten31.01/28.02/31.03.2027, amount null, Ausgabenanzahl und Finanzsummen unverändert. Vorheriger401 durch neuen ADMIN-Token behoben, kein Backendfehler daraus ableiten. Nächster manueller Schritt: QUARTERLY ab Februar2027 mit EndmonatAugust2027; Vorschläge Februar/Mai/August und passende dreimonatige Perioden. Gesamtabnahme offen; keine Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: Quartalsintervall und Endmonat
+
+Teilabnahme10.4.1: Nutzer bestätigt vierteljährliche Fälligkeiten und Perioden korrekt, genau drei Vorschläge, November ausgeschlossen, Ausgabenanzahl und Finanzsummen unverändert. Nächster manueller Schritt: ursprüngliche monatliche Mietvorlage versioniert ab Januar2027 auf110000 f ändern, Dezember2026 bleibt100000 f, Änderungsgrund und Audit prüfen. Monatsbeispiele gelten für Testvorlage ab Dezember2026; zukünftige Gültigkeit relativ zum aktuellen Dakar-Monat beachten. Gesamtabnahme offen; keine Anwendungstests für Dokumentationspflege.
+
+## Teilabnahme10.4.1: zeitlich gültige Mietänderung
+
+Teilabnahme10.4.1: Nutzer bestätigt Änderung mit aktueller Version erfolgreich: Dezember100000 f, ab Januar110000 f, Version/Verlauf korrekt, Ausgabenanzahl/Finanzsummen unverändert. Zuvor gemeldeter Versionskonflikt wurde nach Lesen des aktuellen Stands gelöst; kein pauschales Bestehen zusätzlicher Konflikttests behaupten. Nächster manueller Schritt: Pause der Mietvorlage mit aktueller expectedVersion/Pflichtgrund, ältere offene Fälligkeiten sichtbar und zukünftige PAUSED nur bei includePaused=true prüfen. Gesamtfreigabe10.4.1 weiter offen; keine Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: Vorlage pausiert
+
+Teilabnahme10.4.1: Nutzer bestätigt Pause korrekt, ältere Fälligkeiten sichtbar, pausierte Termine mit includePaused=true als PAUSED, Ausgabenanzahl und Finanzsummen unverändert. Nächster manueller Schritt: Resume mit aktueller Version/Pflichtgrund, paused=false, geschlossener Pausenzeitraum, RESUMED-Audit. Tagbasierte Semantik beachten: Pause und Resume am selben Dakar-Tag ergeben leeres Intervall, daher kein manueller Beweis für mehrtägiges Nichtnachholen; dieser Kalenderfall automatisiert geprüft. Gesamtabnahme weiter offen; keine neuen Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: Fortsetzen
+
+Teilabnahme10.4.1: Nutzer bestätigt Resume korrekt: paused=false, Version/Verlauf stimmen, Termine wieder verfügbar, Ausgabenanzahl/Finanzsummen unverändert. Mehrtägiges Nichtnachholen nicht zusätzlich manuell bewiesen (tagbasierte Pause/Resume, automatisierter Kalenderfall bleibt getrennt). Nächster manueller Schritt: fehlenden Pflichtgrund und rückwirkende Revision ablehnen, Vorlage/Version/Verlauf/Geldsummen unverändert. Gesamtabnahme weiterhin offen; keine Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: Pflichtgrund und historische Änderungen
+
+Teilabnahme10.4.1: Nutzer bestätigt fehlender Pflichtgrund und rückwirkende Revision jeweils HTTP400, Version/Fassungen/Audit unverändert, ebenso Ausgabenanzahl und Finanzsummen. Nächster manueller Schritt: neue recurring-costs API für MANAGER/ACCOUNTING/EMPLOYEE/CUSTOMER lesen und schreiben jeweils403, danach ADMIN-Zugriff200. Gesamtabnahme weiter offen; keine neuen Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: Rollenprüfung
+
+Teilabnahme10.4.1: Nutzer bestätigt Nicht-ADMIN-Rollen HTTP403, ADMIN200, Vorlage aktiv, Version und Finanzsummen unverändert. Nächster manueller Schritt: YEARLY-Vorlage ab Februar2024 mit dueDay29, endMonthFebruar2028; fünf Vorschläge2024–2028 mit29/28/28/28/29Februar, ohne Ausgaben-/Geldanlage. Gesamtabnahme weiter offen; keine Anwendungstests bei Dokumentationspflege.
+
+## Teilabnahme10.4.1: jährliches Intervall und Schaltjahre
+
+Teilabnahme10.4.1: Nutzer meldet zum Jahres-/Schaltjahrtest alles läuft perfekt; als Bestehen dieses zuletzt beschriebenen Falls erfasst. Keine pauschale Endfreigabe10.4.1 ableiten. Nächster abschließender manueller Schritt: Vorlagenlistensuche und Pagination mit size2 anhand vorhandener Testvorlagen. Frühere Prüflücke Ausgabenlistenpagination10.3 bleibt getrennt; Vorlagenpagination bestätigt diese nicht automatisch. Gesamtabnahme10.4.1 noch offen; keine Anwendungstests bei Dokumentationspflege.
