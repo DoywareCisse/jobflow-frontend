@@ -1,0 +1,686 @@
+<section class="recurring-page">
+  <header class="page-heading">
+    <div>
+      <nav class="back-links">
+        <a routerLink="/finance">{{ i18n.text('finance.title') }}</a><a
+          routerLink="/finance/expenses"
+          >{{ i18n.text('finance.expenses') }}</a
+        >
+        @if (!listMode()) {
+          <a routerLink="/finance/recurring-costs">{{ text('templates') }}</a>
+        }
+      </nav>
+      <h1>
+        {{ text(creating() ? 'new' : period() ? 'review' : listMode() ? 'title' : 'detail') }}
+      </h1>
+      <p>{{ text('intro') }}</p>
+    </div>
+    @if (allowed()) {
+      <div class="actions">
+        @if (!creating()) {
+          <a class="button primary" routerLink="/finance/recurring-costs/create">{{
+            text('new')
+          }}</a>
+        }
+        <button
+          class="icon-button"
+          type="button"
+          (click)="refresh()"
+          [attr.aria-label]="i18n.text('expense.refresh')"
+        >
+          <app-icon name="refresh" />
+        </button>
+      </div>
+    }
+  </header>
+  @if (!allowed()) {
+    <p role="alert">{{ text('noPermission') }}</p>
+  } @else {
+    <p class="scope-note">{{ text('noCash') }}</p>
+    @if (otherOperation(); as pending) {
+      <section class="notice warning" role="alert">
+        <strong>{{ text('blocked') }}</strong><a
+          class="button primary"
+          [routerLink]="pending.returnTo"
+          >{{ text('return') }}</a
+        >
+      </section>
+    }
+    @if (submission.state(); as s) {
+      @if (s.phase !== 'idle') {
+        <section
+          class="notice"
+          [class.warning]="s.phase === 'uncertain' || s.phase === 'rejected'"
+          [attr.role]="s.phase === 'uncertain' || s.phase === 'rejected' ? 'alert' : 'status'"
+        >
+          <strong>{{
+            s.phase === 'verified'
+              ? text(s.recorded ? 'success' : 'rejectedVerified')
+              : text(s.phase)
+          }}</strong>
+          <div class="notice-actions">
+            @if (s.phase === 'uncertain' && !s.receipt) {
+              <p>{{ i18n.text('expense.replayHint') }}</p>
+              <button
+                class="button primary next-action"
+                type="button"
+                (click)="submission.replay()"
+              >
+                <app-icon name="refresh" />{{ i18n.text('expense.replay') }}
+              </button>
+            }
+            @if (s.phase === 'rejected' || (s.phase === 'uncertain' && s.receipt)) {
+              <button
+                class="button primary next-action"
+                type="button"
+                (click)="submission.refresh()"
+              >
+                <app-icon name="refresh" />{{ i18n.text('expense.check') }}
+              </button>
+            }
+            @if (s.phase === 'verified' || (s.phase === 'rejected' && !s.attempt.templateId)) {
+              <p>{{ i18n.text('expense.closeHint') }}</p>
+              <button class="button primary next-action" type="button" (click)="acknowledge()">
+                {{ i18n.text('expense.close') }}
+              </button>
+            }
+          </div>
+          <div class="result-links">
+            @if (s.receipt?.templateId; as target) {
+              <a [routerLink]="['/finance/recurring-costs', target]"
+                >{{ text('detail') }} #{{ target }}</a
+              >
+            }
+            @if (s.expense; as expense) {
+              <a class="button" [routerLink]="['/finance/expenses', expense.id]"
+                ><app-icon name="invoice" />{{ text('expense') }} #{{ expense.id }}</a
+              >
+            }
+          </div>
+        </section>
+      }
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ text('invalid') }}</p>
+    }
+    @if (invalidRoute()) {
+      <p role="alert">{{ text('invalidRoute') }}</p>
+    }
+    @if (categories.state()?.status === 'error') {
+      <p role="alert">{{ text('failed') }}</p>
+    }
+    @if (listMode()) {
+      <div class="list-toolbar">
+        <div class="search">
+          <app-icon name="search" /><input
+            type="search"
+            [formControl]="query"
+            maxlength="100"
+            [placeholder]="text('search')"
+            [attr.aria-label]="text('search')"
+          />
+        </div>
+        <select
+          [value]="stateFilter()"
+          (change)="filterState($any($event.target).value)"
+          [attr.aria-label]="text('status')"
+        >
+          <option value="">{{ text('all') }}</option>
+          <option value="ACTIVE">{{ text('active') }}</option>
+          <option value="PAUSED">{{ text('paused') }}</option>
+        </select>
+      </div>
+      @if (list.loading()) {
+        <p role="status">{{ text('loading') }}</p>
+      }
+      @if (list.state()?.status === 'error') {
+        <p role="alert">{{ text('failed') }}</p>
+      }
+      @if (list.data(); as data) {
+        <section class="card">
+          @if (!data.content.length) {
+            <p>{{ text('empty') }}</p>
+          } @else {
+            <div
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="text('templates')"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>{{ text('name') }}</th>
+                    <th>{{ i18n.text('expense.category') }}</th>
+                    <th>{{ text('interval') }}</th>
+                    <th class="money">{{ i18n.text('expense.amount') }}</th>
+                    <th>{{ text('status') }}</th>
+                    <th class="action-cell">{{ text('action') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (t of data.content; track t.id) {
+                    <tr>
+                      <td>#{{ t.id }}</td>
+                      <td>
+                        <strong>{{ terms(t).description }}</strong><small>{{
+                          terms(t).recipient
+                        }}</small>
+                      </td>
+                      <td>{{ category(terms(t).categoryId) }}</td>
+                      <td>
+                        {{ text(t.interval)
+                        }}<small>{{ text('from') }} {{ month(t.startMonth) }}</small>
+                      </td>
+                      <td class="money">
+                        {{ money(terms(t).amount) }}<small>{{ text(terms(t).amountMode) }}</small>
+                      </td>
+                      <td>
+                        <span class="badge" [class.muted]="t.paused">{{
+                          text(t.paused ? 'paused' : 'active')
+                        }}</span>
+                      </td>
+                      <td class="action-cell">
+                        <a
+                          class="button row-action"
+                          [routerLink]="['/finance/recurring-costs', t.id]"
+                          ><app-icon name="invoice" />{{ text('detail') }}</a
+                        >
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <nav class="paging">
+            <button
+              type="button"
+              [disabled]="data.first || list.loading()"
+              (click)="move('list', -1)"
+            >
+              {{ i18n.text('management.previous') }}</button><span
+              >{{ data.number + 1 }} / {{ data.totalPages || 1 }}</span
+            ><button
+              type="button"
+              [disabled]="data.last || list.loading()"
+              (click)="move('list', 1)"
+            >
+              {{ i18n.text('management.next') }}
+            </button>
+          </nav>
+        </section>
+      }
+    }
+    @if (detail.loading()) {
+      <p role="status">{{ text('loading') }}</p>
+    }
+    @if (detail.state()?.status === 'error') {
+      <p role="alert">{{ text('failed') }}</p>
+    }
+    @if (detail.data(); as t) {
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>{{ terms(t).description }}</h2>
+            <p>
+              {{ category(terms(t).categoryId) }} · {{ text(t.interval) }} ·
+              {{ money(terms(t).amount) }}
+            </p>
+          </div>
+          <span class="badge" [class.muted]="t.paused">{{
+            text(t.paused ? 'paused' : 'active')
+          }}</span>
+        </div>
+        <div class="facts">
+          <div>
+            <small>{{ text('start') }}</small><strong>{{ month(t.startMonth) }}</strong>
+          </div>
+          <div>
+            <small>{{ text('dueDay') }}</small><strong>{{
+              terms(t).monthEnd ? text('monthEnd') : terms(t).dueDay
+            }}</strong>
+          </div>
+          <div>
+            <small>{{ text('mode') }}</small><strong>{{ text(terms(t).amountMode) }}</strong>
+          </div>
+        </div>
+        @if (!period() && !editing() && !stateChange()) {
+          <div class="actions">
+            <button type="button" [disabled]="!mutable()" (click)="beginEdit()">
+              {{ text('edit') }}</button><button
+              type="button"
+              [disabled]="!mutable()"
+              (click)="chooseState(t.paused ? 'RESUME' : 'PAUSE')"
+            >
+              {{ text(t.paused ? 'resume' : 'pause') }}
+            </button>
+          </div>
+        }
+        @if (period()) {
+          <a [routerLink]="['/finance/recurring-costs', t.id]">{{ text('periodsFor') }}</a>
+        }
+      </section>
+      @if (stateChange(); as action) {
+        <section class="card">
+          <h2>{{ text(action === 'PAUSE' ? 'pause' : 'resume') }}</h2>
+          <p class="hint">{{ text('pauseHint') }}</p>
+          <label
+            >{{ i18n.text('expense.reason')
+            }}<textarea [formControl]="reason" maxlength="500" [readOnly]="!mutable()"></textarea>
+          </label>
+          <div class="form-actions">
+            <button
+              type="button"
+              [disabled]="!mutable()"
+              (click)="stateChange.set(null); reason.reset('')"
+            >
+              {{ i18n.text('expense.cancel') }}</button><button
+              class="primary"
+              type="button"
+              [disabled]="!mutable()"
+              (click)="submitState()"
+            >
+              {{ i18n.text('expense.confirm') }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+    @if (creating() || editing()) {
+      <form class="card" [formGroup]="templateForm" (ngSubmit)="saveTemplate()">
+        <h2>{{ text(creating() ? 'new' : 'edit') }}</h2>
+        <p class="hint">{{ text(editing() ? 'revisionHint' : 'immutable') }}</p>
+        <fieldset class="fields" [disabled]="!mutable()">
+          <label
+            >{{ text('name')
+            }}<input formControlName="description" maxlength="255" required /></label
+          ><label
+            >{{ i18n.text('expense.category')
+            }}<select formControlName="categoryId" required>
+              <option value="">{{ i18n.text('expense.choose') }}</option>
+              @for (c of categories.data() ?? []; track c.id) {
+                <option [value]="c.id">{{ category(c.id) }}</option>
+              }
+            </select></label
+          >
+          <label
+            >{{ i18n.text('expense.recipient') }}<input formControlName="recipient" maxlength="255"
+          /></label>
+          @if (creating()) {
+            <label
+              >{{ text('interval')
+              }}<select formControlName="interval">
+                @for (value of ['MONTHLY', 'QUARTERLY', 'YEARLY']; track value) {
+                  <option [value]="value">{{ text(value) }}</option>
+                }
+              </select></label
+            >
+            <div class="month-field">
+              <span>{{ text('start') }}</span>
+              <app-localized-month-input
+                formControlName="startMonth"
+                [label]="text('start')"
+                [monthLabel]="text('monthLabel')"
+                [yearLabel]="text('yearLabel')"
+              />
+            </div>
+          }
+          @if (editing()) {
+            <div class="month-field">
+              <span>{{ text('effective') }}</span>
+              <app-localized-month-input
+                formControlName="effectiveFrom"
+                [label]="text('effective')"
+                [monthLabel]="text('monthLabel')"
+                [yearLabel]="text('yearLabel')"
+              />
+            </div>
+          }
+          <label
+            >{{ text('mode')
+            }}<select formControlName="amountMode">
+              <option value="FIXED">{{ text('FIXED') }}</option>
+              <option value="VARIABLE">{{ text('VARIABLE') }}</option>
+            </select></label
+          ><label
+            >{{
+              templateForm.controls.amountMode.value === 'FIXED'
+                ? i18n.text('expense.amountDue')
+                : text('estimate')
+            }}<input
+              inputmode="decimal"
+              formControlName="amount"
+              maxlength="13"
+              [attr.aria-required]="templateForm.controls.amountMode.value === 'FIXED'"
+          /></label>
+          <label
+            >{{ text('dueDay')
+            }}<input
+              type="number"
+              min="1"
+              max="31"
+              formControlName="dueDay"
+              [readOnly]="templateForm.controls.monthEnd.value" /></label
+          ><label class="check"
+            ><input type="checkbox" formControlName="monthEnd" />{{ text('monthEnd') }}</label
+          >
+          <div class="month-field">
+            <span>{{ text('end') }}</span>
+            <app-localized-month-input
+              formControlName="endMonth"
+              [label]="text('end')"
+              [optional]="true"
+              [monthLabel]="text('monthLabel')"
+              [yearLabel]="text('yearLabel')"
+              [clearLabel]="text('clearMonth')"
+            />
+          </div>
+          @if (editing()) {
+            <label class="wide"
+              >{{ i18n.text('expense.reason')
+              }}<textarea formControlName="reason" maxlength="500" required></textarea>
+            </label>
+          }
+        </fieldset>
+        <p class="hint">{{ text('calendarHint') }}</p>
+        <div class="form-actions">
+          @if (editing()) {
+            <button type="button" (click)="closeEdit()">{{ i18n.text('expense.cancel') }}</button>
+          } @else {
+            <a class="button" routerLink="/finance/recurring-costs">{{
+              i18n.text('expense.cancel')
+            }}</a>
+          }
+          <button class="primary" type="submit" [disabled]="!mutable()">
+            {{ i18n.text('expense.save') }}
+          </button>
+        </div>
+      </form>
+    }
+    @if (detail.data(); as t) {
+      @if (!period()) {
+        <section class="card">
+          <h2>{{ text('periods') }}</h2>
+          <form class="range-form" [formGroup]="filterForm" (ngSubmit)="applyRange()">
+            <label
+              >{{ i18n.text('finance.from') }}<input type="date" formControlName="from" /></label
+            ><label>{{ i18n.text('finance.to') }}<input type="date" formControlName="to" /></label
+            ><button type="submit">{{ text('applied') }}</button>
+            <div class="checks">
+              <label class="check"
+                ><input type="checkbox" formControlName="future" />{{ text('future') }}</label
+              ><label class="check"
+                ><input type="checkbox" formControlName="paused" />{{ text('showPaused') }}</label
+              ><label class="check"
+                ><input type="checkbox" formControlName="decided" />{{ text('decided') }}</label
+              >
+            </div>
+          </form>
+          <p class="hint">{{ text('rangeHint') }}</p>
+          @if (periods.loading()) {
+            <p role="status">{{ text('loading') }}</p>
+          }
+          @if (periods.state()?.status === 'error') {
+            <p role="alert">{{ text('failed') }}</p>
+          }
+          @if (periods.data(); as rows) {
+            @if (!rows.length) {
+              <p>{{ text('emptyPeriods') }}</p>
+            } @else {
+              <div
+                class="table-wrap"
+                tabindex="0"
+                role="region"
+                [attr.aria-label]="text('periods')"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{{ text('period') }}</th>
+                      <th>{{ i18n.text('expense.dueDate') }}</th>
+                      <th class="money">{{ i18n.text('expense.amount') }}</th>
+                      <th>{{ text('status') }}</th>
+                      <th class="action-cell">{{ text('action') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of rows; track p.suggestion.periodStart) {
+                      <tr>
+                        <td>
+                          <strong>{{ month(p.suggestion.periodStart) }}</strong><small
+                            >{{ text('until') }} {{ date(p.suggestion.periodEnd) }}</small
+                          >
+                        </td>
+                        <td>{{ date(p.suggestion.dueDate) }}</td>
+                        <td class="money">
+                          {{ money(p.suggestion.terms.amount)
+                          }}<small>{{ text(p.suggestion.terms.amountMode) }}</small>
+                        </td>
+                        <td>
+                          <span class="badge" [class.muted]="!p.actionable">{{
+                            text(p.state === 'AVAILABLE' ? p.suggestion.status : p.state)
+                          }}</span>
+                        </td>
+                        <td class="action-cell">
+                          <a
+                            class="button row-action"
+                            [routerLink]="[
+                              '/finance/recurring-costs',
+                              t.id,
+                              'periods',
+                              p.suggestion.periodStart,
+                            ]"
+                            ><app-icon name="invoice" />{{ text('review') }}</a
+                          >
+                          @if (p.expenseId) {
+                            <a class="sub-link" [routerLink]="['/finance/expenses', p.expenseId]">{{
+                              text('expense')
+                            }}</a>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </section>
+        <details class="card">
+          <summary>{{ text('revisions') }}</summary>
+          @for (r of t.revisions; track r.id) {
+            <article class="history-row">
+              <strong>{{ text('from') }} {{ month(r.effectiveFrom) }}</strong>
+              <p>
+                {{ r.terms.description }} · {{ money(r.terms.amount) }} ·
+                {{ category(r.terms.categoryId) }}
+              </p>
+              @if (r.terms.endMonth) {
+                <small>{{ text('end') }}: {{ month(r.terms.endMonth) }}</small>
+              }
+            </article>
+          }
+        </details>
+      }
+    }
+    @if (period()) {
+      @if (preview.loading()) {
+        <p role="status">{{ text('loading') }}</p>
+      }
+      @if (preview.state()?.status === 'error') {
+        <p role="alert">{{ text('failed') }}</p>
+      }
+      @if (preview.data(); as p) {
+        <section class="card">
+          <div class="section-heading">
+            <h2>{{ text('period') }} {{ month(p.suggestion.periodStart) }}</h2>
+            <span class="badge" [class.muted]="!p.actionable">{{
+              text(p.state === 'AVAILABLE' ? p.suggestion.status : p.state)
+            }}</span>
+          </div>
+          <p>
+            <strong>{{ p.suggestion.terms.description }}</strong>
+          </p>
+          <div class="facts">
+            <div>
+              <small>{{ i18n.text('expense.dueDate') }}</small><strong>{{
+                date(p.suggestion.dueDate)
+              }}</strong>
+            </div>
+            <div>
+              <small>{{ text('original') }}</small><strong>{{
+                money(p.suggestion.terms.amount)
+              }}</strong>
+            </div>
+            <div>
+              <small>{{ text('mode') }}</small><strong>{{
+                text(p.suggestion.terms.amountMode)
+              }}</strong>
+            </div>
+          </div>
+          @if (p.state === 'ADOPTED') {
+            <p class="hint">{{ text('adoptedHint') }}</p>
+            <a class="button primary" [routerLink]="['/finance/expenses', p.expenseId]"
+              ><app-icon name="invoice" />{{ text('expense') }}</a
+            >
+          } @else if (!operation()) {
+            <div class="actions">
+              @if (p.state === 'SKIPPED') {
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="!mutable()"
+                  (click)="choosePeriod('restore')"
+                >
+                  {{ text('restore') }}
+                </button>
+              } @else if (p.actionable) {
+                <button type="button" [disabled]="!mutable()" (click)="choosePeriod('skip')">
+                  {{ text('skip') }}</button><button
+                  class="primary"
+                  type="button"
+                  [disabled]="!mutable()"
+                  (click)="choosePeriod('adopt')"
+                >
+                  {{ text('adopt') }}
+                </button>
+              } @else {
+                <p class="hint">{{ text('unavailable') }}</p>
+              }
+            </div>
+          }
+          @if (p.reason) {
+            <p>{{ p.reason }}</p>
+          }
+        </section>
+        @if (operation(); as action) {
+          <form class="card review-card" [formGroup]="occurrenceForm" (ngSubmit)="submitPeriod()">
+            <h2>
+              {{ text(action === 'adopt' ? 'adopt' : action === 'skip' ? 'skip' : 'restore') }}
+            </h2>
+            <fieldset class="fields" [disabled]="!mutable()">
+              @if (action === 'adopt') {
+                <label
+                  >{{ text('actual')
+                  }}<input
+                    inputmode="decimal"
+                    formControlName="amount"
+                    maxlength="13"
+                    required /></label
+                ><label
+                  >{{ i18n.text('expense.documentDate')
+                  }}<input type="date" formControlName="documentDate" required /></label
+                ><label
+                  >{{ i18n.text('expense.dueDate')
+                  }}<input type="date" formControlName="dueDate" required /></label
+                ><label
+                  >{{ i18n.text('expense.reference')
+                  }}<input formControlName="reference" maxlength="120"
+                /></label>
+              }
+              <label class="wide"
+                >{{ i18n.text('expense.reason')
+                }}<textarea
+                  formControlName="reason"
+                  maxlength="500"
+                  [attr.aria-required]="reasonRequired()"
+                ></textarea>
+              </label>
+            </fieldset>
+            @if (action === 'adopt' && p.suggestion.terms.amountMode === 'VARIABLE') {
+              <p class="hint">{{ text('actualHint') }}</p>
+            }
+            <p class="hint">{{ text('reasonHint') }}</p>
+            <p class="scope-note">{{ text('noCash') }}</p>
+            <div class="form-actions">
+              <button type="button" (click)="closePeriod()">
+                {{ i18n.text('expense.cancel') }}</button><button
+                class="primary"
+                type="submit"
+                [disabled]="!mutable()"
+              >
+                {{ i18n.text('expense.confirm') }}
+              </button>
+            </div>
+          </form>
+        }
+      }
+    }
+    @if (id() && !invalidRoute()) {
+      <section class="card">
+        <h2>{{ text(period() ? 'periodHistory' : 'templateHistory') }}</h2>
+        @if (events.loading()) {
+          <p role="status">{{ text('loading') }}</p>
+        }
+        @if (events.state()?.status === 'error') {
+          <p role="alert">{{ text('failed') }}</p>
+        }
+        @if (events.data(); as data) {
+          @if (!data.content.length) {
+            <p>{{ text('emptyHistory') }}</p>
+          }
+          @for (e of data.content; track e.id) {
+            <article class="history-row">
+              <div class="section-heading">
+                <strong>{{ text(e.action) }}</strong><small
+                  >{{ time(e.recordedAt) }} · {{ e.actorName }}</small
+                >
+              </div>
+              @if (e.reason) {
+                <p>{{ e.reason }}</p>
+              }
+              <details>
+                <summary>{{ text('changes') }}</summary>
+                <p>
+                  <strong>{{ i18n.text('expense.before') }}:</strong> {{ snapshot(e.beforeState) }}
+                </p>
+                <p>
+                  <strong>{{ i18n.text('expense.after') }}:</strong> {{ snapshot(e.afterState) }}
+                </p>
+              </details>
+            </article>
+          }
+          <nav class="paging">
+            <button
+              type="button"
+              [disabled]="data.first || events.loading()"
+              (click)="move('events', -1)"
+            >
+              {{ i18n.text('management.previous') }}</button><span
+              >{{ data.number + 1 }} / {{ data.totalPages || 1 }}</span
+            ><button
+              type="button"
+              [disabled]="data.last || events.loading()"
+              (click)="move('events', 1)"
+            >
+              {{ i18n.text('management.next') }}
+            </button>
+          </nav>
+        }
+      </section>
+    }
+    <p class="hint">{{ text('noAutomatic') }}</p>
+  }
+</section>

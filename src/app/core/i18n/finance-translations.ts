@@ -1,5 +1,8 @@
 export const FINANCE_DE = {
   "finance.expenses": "Ausgaben",
+  "finance.recurring": "Wiederkehrende Kosten",
+  "finance.pending": "Ein Finanzvorgang ist noch ungeklärt. Diesen zuerst prüfen, bevor du weitere Buchungen erfasst.",
+  "finance.pendingLink": "Offenen Vorgang prüfen",
   "finance.operatingPayouts": "Betriebsauszahlungen",
   "finance.expenseRefunds": "Ausgabenerstattungen",
   "finance.cashBasisResult": "Gewinn auf Zahlungsbasis",
@@ -44,6 +47,9 @@ export const FINANCE_DE = {
 } as const;
 export const FINANCE_FR = {
   "finance.expenses": "Dépenses",
+  "finance.recurring": "Coûts récurrents",
+  "finance.pending": "Une opération financière reste incertaine. Vérifiez-la avant tout nouvel enregistrement.",
+  "finance.pendingLink": "Vérifier l’opération en attente",
   "finance.operatingPayouts": "Décaissements professionnels",
   "finance.expenseRefunds": "Remboursements de dépenses",
   "finance.cashBasisResult": "Résultat sur encaissements/décaissements",
@@ -88,6 +94,9 @@ export const FINANCE_FR = {
 } as const;
 export const FINANCE_EN = {
   "finance.expenses": "Expenses",
+  "finance.recurring": "Recurring costs",
+  "finance.pending": "A financial operation remains unresolved. Inspect it before recording further transactions.",
+  "finance.pendingLink": "Inspect pending operation",
   "finance.operatingPayouts": "Operating payouts",
   "finance.expenseRefunds": "Expense refunds",
   "finance.cashBasisResult": "Cash-basis result",

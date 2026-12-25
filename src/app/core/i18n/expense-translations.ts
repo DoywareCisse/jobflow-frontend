@@ -77,6 +77,7 @@ export const EXPENSE_DE = {
   "expense.kind.REVERSAL": "Fehlbuchungsrücknahme",
   "expense.kind.REFUND": "Lieferantenerstattung",
   "expense.kind.CREATED": "Angelegt",
+  "expense.kind.CREATED_FROM_RECURRING": "Aus Kostenvorlage übernommen",
   "expense.kind.EDITED": "Geändert",
   "expense.kind.CANCELLED": "Storniert"
 } as const;
@@ -159,6 +160,7 @@ export const EXPENSE_FR = {
   "expense.kind.REVERSAL": "Annulation d’écriture",
   "expense.kind.REFUND": "Remboursement fournisseur",
   "expense.kind.CREATED": "Créé",
+  "expense.kind.CREATED_FROM_RECURRING": "Créée depuis un modèle de coût",
   "expense.kind.EDITED": "Modifié",
   "expense.kind.CANCELLED": "Annulé"
 } as const;
@@ -241,6 +243,7 @@ export const EXPENSE_EN = {
   "expense.kind.REVERSAL": "Erroneous entry reversal",
   "expense.kind.REFUND": "Supplier refund",
   "expense.kind.CREATED": "Created",
+  "expense.kind.CREATED_FROM_RECURRING": "Created from cost template",
   "expense.kind.EDITED": "Edited",
   "expense.kind.CANCELLED": "Cancelled"
 } as const;

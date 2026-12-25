@@ -43,7 +43,7 @@ export class ApplicationLayout {
   private readonly host=inject<ElementRef<HTMLElement>>(ElementRef);
   readonly menuOpen=signal(false);
   private readonly contentPath=signal(this.router.url);
-  readonly contentLanguage=computed(()=>/^\/(?:dashboard|jobs(?:\/create|\/\d+\/edit)?|assignments(?:\/create|\/\d+)?|invoices(?:\/\d+)?|employees(?:\/create|\/\d+\/edit)?|accounts(?:\/create|\/\d+\/permissions)?|customers(?:\/\d+)?|archive|finance(?:\/expenses(?:\/create|\/\d+)?)?|portal(?:\/profile|\/invoices\/\d+)?)$/.test(this.contentPath().split(/[?#]/)[0])?this.i18n.renderedLanguage():'de');
+  readonly contentLanguage=computed(()=>/^\/(?:dashboard|jobs(?:\/create|\/\d+\/edit)?|assignments(?:\/create|\/\d+)?|invoices(?:\/\d+)?|employees(?:\/create|\/\d+\/edit)?|accounts(?:\/create|\/\d+\/permissions)?|customers(?:\/\d+)?|archive|finance(?:\/(?:expenses(?:\/create|\/\d+)?|recurring-costs(?:\/create|\/\d+(?:\/periods\/\d{4}-\d{2})?)?))?|portal(?:\/profile|\/invoices\/\d+)?)$/.test(this.contentPath().split(/[?#]/)[0])?this.i18n.renderedLanguage():'de');
   readonly roleLabel=computed(()=>this.i18n.text(('role.'+(this.role()??'EMPLOYEE')) as TranslationKey));
   readonly roleIcon=computed<IconName>(()=>this.role()==='ADMIN'?'shield':this.role()==='MANAGER'?'manager':'person');
   constructor(){this.router.events.pipe(takeUntilDestroyed()).subscribe(event=>{if(event instanceof NavigationEnd)this.contentPath.set(event.urlAfterRedirects);if((event instanceof NavigationEnd||event instanceof NavigationSkipped)&&this.menuOpen()){this.closeMenu();this.host.nativeElement.querySelector<HTMLElement>('.content')?.focus({preventScroll:true});}});}

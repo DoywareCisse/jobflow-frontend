@@ -11,11 +11,14 @@ import { sessionResource } from '../../shared/workflow/session-resource';
 import { routeId } from '../../shared/workflow/contracts';
 import { ExpenseApi,ExpenseEntry } from './expense-api';
 import { ExpenseSubmissionService } from './expense-submission.service';
+import { FinanceCommandLock } from './finance-command-lock';
+import { expenseAmount } from './finance-amount';
+export { expenseAmount } from './finance-amount';
 import { todayInDakar } from './finance-page';
 import { paymentMethodLabel,PaymentEntry } from '../invoices/payment.models';
-export function expenseAmount(text:string):number|null{if(!/^\d{1,10}(?:[.,]\d{1,2})?$/.test(text))return null;const value=Number(text.replace(',','.'));return value<=9999999999.99?value:null;}
 @Component({selector:'app-expense-page',imports:[RouterLink,ReactiveFormsModule,AppIcon],templateUrl:'./expense-page.html',styleUrl:'./expense-page.scss',changeDetection:ChangeDetectionStrategy.OnPush})
 export class ExpensePage {
+ readonly commands=inject(FinanceCommandLock);
  readonly i18n=inject(I18nService);private readonly auth=inject(AuthService);private readonly api=inject(ExpenseApi);private readonly route=inject(ActivatedRoute);private readonly router=inject(Router);private readonly destroy=inject(DestroyRef);private readonly confirmations=inject(ConfirmationService);readonly submission=inject(ExpenseSubmissionService);
  readonly allowed=computed(()=>this.auth.isAuthenticated()&&this.auth.role()==='ADMIN');readonly id=signal<number|null>(null);readonly creating=signal(false);readonly page=signal(0);readonly paymentPage=signal(0);readonly eventPage=signal(0);readonly term=signal('');readonly status=signal('');readonly query=new FormControl('',{nonNullable:true});readonly error=signal(false);readonly counter=signal<{entry:ExpenseEntry;kind:'REVERSAL'|'REFUND'}|null>(null);readonly cancelling=signal(false);
  readonly listMode=computed(()=>!this.creating()&&this.id()===null);
@@ -24,7 +27,7 @@ export class ExpensePage {
  readonly detail=sessionResource(computed(()=>this.allowed()&&this.id()!==null),computed(()=>String(this.id())),()=>this.api.read(this.id()!));
  readonly journal=sessionResource(computed(()=>this.allowed()&&this.id()!==null),computed(()=>this.id()+':'+this.paymentPage()),()=>this.api.entries(this.id()!,this.paymentPage()));
  readonly events=sessionResource(computed(()=>this.allowed()&&this.id()!==null),computed(()=>this.id()+':'+this.eventPage()),()=>this.api.events(this.id()!,this.eventPage()));
- readonly idle=computed(()=>this.submission.state().phase==='idle');readonly mutable=computed(()=>this.allowed()&&this.idle()&&!this.detail.data()?.cancelled);
+ readonly idle=computed(()=>this.submission.state().phase==='idle'&&!this.commands.current());readonly mutable=computed(()=>this.allowed()&&this.idle()&&!this.detail.data()?.cancelled);
  readonly form=new FormGroup({categoryId:new FormControl('',{nonNullable:true,validators:Validators.required}),description:new FormControl('',{nonNullable:true,validators:[Validators.required,Validators.maxLength(255)]}),recipient:new FormControl('',{nonNullable:true,validators:Validators.maxLength(255)}),amountDue:new FormControl('',{nonNullable:true,validators:Validators.required}),documentDate:new FormControl(todayInDakar(),{nonNullable:true,validators:Validators.required}),dueDate:new FormControl('',{nonNullable:true}),reference:new FormControl('',{nonNullable:true,validators:Validators.maxLength(120)}),reason:new FormControl('',{nonNullable:true,validators:Validators.maxLength(500)})});
  readonly payment=new FormGroup({amount:new FormControl('',{nonNullable:true}),method:new FormControl('',{nonNullable:true}),reason:new FormControl('',{nonNullable:true}),reference:new FormControl('',{nonNullable:true})});readonly cancelReason=new FormControl('',{nonNullable:true});private processed='';
  constructor(){combineLatest([this.route.paramMap,this.route.data]).pipe(takeUntilDestroyed()).subscribe(([params,data])=>{this.id.set(routeId(params.get('id')));this.creating.set(data['create']===true);this.counter.set(null);this.cancelling.set(false);this.page.set(0);this.paymentPage.set(0);this.eventPage.set(0);this.payment.reset();this.error.set(false);});

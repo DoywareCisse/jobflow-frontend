@@ -1,5 +1,5 @@
 <section class="finance-page" [attr.aria-busy]="resource.loading()">
- <header class="page-heading"><div><h1>{{i18n.text('finance.title')}}</h1><p>{{i18n.text('finance.intro')}}</p></div>@if(allowed()){<div class="heading-actions"><a class="expense-link" routerLink="/finance/expenses"><app-icon name="finance"/>{{i18n.text('finance.expenses')}}</a><button class="icon-button" type="button" [disabled]="resource.loading()" (click)="refresh()" [attr.aria-label]="i18n.text('management.refresh')"><app-icon name="refresh"/></button></div>}</header>
+ <header class="page-heading"><div><h1>{{i18n.text('finance.title')}}</h1><p>{{i18n.text('finance.intro')}}</p></div>@if(allowed()){<div class="heading-actions"><a class="expense-link" routerLink="/finance/recurring-costs"><app-icon name="refresh"/>{{i18n.text('finance.recurring')}}</a><a class="expense-link" routerLink="/finance/expenses"><app-icon name="finance"/>{{i18n.text('finance.expenses')}}</a><button class="icon-button" type="button" [disabled]="resource.loading()" (click)="refresh()" [attr.aria-label]="i18n.text('management.refresh')"><app-icon name="refresh"/></button></div>}</header>
  @if(!allowed()){<p role="alert">{{i18n.message('Keine Berechtigung.')}}</p>}
  @else{
  <p class="scope-note" role="note">{{i18n.text('finance.warning')}}</p>

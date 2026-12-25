@@ -2,6 +2,7 @@ import { LeaveDecision } from './shared/ui/confirmation.service';
 import { inject } from '@angular/core';
 import { I18nService } from './core/i18n/i18n.service';
 const expenseTranslations = {translations:() => inject(I18nService).loadExpenses()};
+const recurringTranslations = {translations:() => {const i18n=inject(I18nService);return Promise.all([i18n.loadExpenses(),i18n.loadRecurring()]);}};
 const documentTranslations = {translations:() => inject(I18nService).loadDocuments()};
 import { Routes } from '@angular/router';
 
@@ -38,6 +39,10 @@ export const routes: Routes = [
     canActivateChild: [authGuard],
 
     children: [
+      {path:'finance/recurring-costs/create',resolve:recurringTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance,create:true},loadComponent:()=>import('./features/finance/recurring-page').then(m=>m.RecurringPage)},
+      {path:'finance/recurring-costs/:id/periods/:period',resolve:recurringTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance},loadComponent:()=>import('./features/finance/recurring-page').then(m=>m.RecurringPage)},
+      {path:'finance/recurring-costs/:id',resolve:recurringTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance},loadComponent:()=>import('./features/finance/recurring-page').then(m=>m.RecurringPage)},
+      {path:'finance/recurring-costs',resolve:recurringTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance},loadComponent:()=>import('./features/finance/recurring-page').then(m=>m.RecurringPage)},
       {path:'finance/expenses/create',resolve:expenseTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance,create:true},loadComponent:()=>import('./features/finance/expense-page').then(m=>m.ExpensePage)},
       {path:'finance/expenses/:id',resolve:expenseTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance},loadComponent:()=>import('./features/finance/expense-page').then(m=>m.ExpensePage)},
       {path:'finance/expenses',resolve:expenseTranslations,canActivate:[roleGuard],canDeactivate:[(c:{canLeave():LeaveDecision})=>c.canLeave()],data:{roles:ACCESS_POLICY.finance},loadComponent:()=>import('./features/finance/expense-page').then(m=>m.ExpensePage)},

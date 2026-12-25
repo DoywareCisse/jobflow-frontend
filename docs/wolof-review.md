@@ -189,3 +189,7 @@ Aktuell936 Schlüssel. Vorhandene Vorschläge/Status bleiben erhalten; keine Wol
 
 
 Finanz-Ausgaben10.3: Neue expense.*-Beschriftungen sind in einem lazy FR/EN/DE-Katalog enthalten und verwenden für Wolof französischen Ersatz. Frühere Wortlisten decken diese neuen Begriffe noch nicht vollständig ab; keine Woloffreigabe behaupten. Wortlistenübernahme als eigener Schritt, Benutzerübersetzungen unverändert.
+
+10.4.3: Neue recurring.*-Begriffe (Kostenvorlage, Fälligkeit, Richtwert, Periodenübernahme, Überspringen/Wiederfreigabe und sichere Speichermeldungen) verwenden französischen Ersatz. Bestehende Wortlisten/Excel decken diese neuen Texte noch nicht vollständig ab. Keine automatische Wolof-Freigabe behaupten und Benutzerübersetzungen nicht überschreiben.
+
+Monatsauswahl10.4.3: monthLabel/yearLabel/clearMonth ergänzt; Wolof zeigt weiterhin französische Labels und Monatsnamen, keine unbestätigte Wolofübersetzung. Bestehende Benutzereinträge/Wortlisten unverändert.

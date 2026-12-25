@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 const PATHS = {
+ calendar:'M5 5h14v16H5V5Zm3-3v6m8-6v6M5 10h14M8 14h2m4 0h2m-8 3h2',
+ search:'M21 21l-5-5m2-6a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
  finance:'M3 4h18v16H3V4Zm4 4h10M7 12h4m-4 4h4m6-4v4m-2-2h4',
  refresh:'M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1',
  undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v3',

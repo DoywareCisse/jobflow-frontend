@@ -1,0 +1,101 @@
+import type { RecurringTemplate, RecurringPreview, RecurringEvent } from '../recurring-api';
+export const termsFixture = {
+  categoryId: 1,
+  description: 'Synthetic rent',
+  recipient: 'Synthetic supplier',
+  amountMode: 'FIXED' as const,
+  amount: 1000,
+  dueDay: 5,
+  monthEnd: false,
+  endMonth: null,
+};
+export const templateFixture = (version = 0): RecurringTemplate => ({
+  id: 1,
+  interval: 'MONTHLY',
+  startMonth: '2020-01',
+  version,
+  paused: false,
+  createdAt: '2020-01-01T10:00:00Z',
+  actorName: 'Synthetic admin',
+  revisions: [{ id: 10, effectiveFrom: '2020-01', terms: { ...termsFixture } }],
+  pauses: [],
+});
+export const previewFixture = (
+  templateVersion = 0,
+  occurrenceVersion = 0,
+  state: 'AVAILABLE' | 'ADOPTED' | 'SKIPPED' = 'AVAILABLE',
+): RecurringPreview => ({
+  suggestion: {
+    templateId: 1,
+    templateVersion,
+    revisionId: 10,
+    periodStart: '2020-01',
+    periodEnd: '2020-01-31',
+    dueDate: '2020-01-05',
+    terms: { ...termsFixture },
+    status: 'OVERDUE',
+  },
+  state,
+  occurrenceVersion,
+  expenseId: state === 'ADOPTED' ? 4 : null,
+  reason: state === 'SKIPPED' ? 'Synthetic skip' : null,
+  actionable: state === 'AVAILABLE',
+});
+export const pageFixture = <T>(content: T[]) => ({
+  content,
+  number: 0,
+  size: 20,
+  totalElements: content.length,
+  totalPages: content.length ? 1 : 0,
+  numberOfElements: content.length,
+  first: true,
+  last: true,
+  empty: !content.length,
+});
+export const eventFixture = (
+  action: string,
+  after: unknown,
+  reason: string | null = null,
+): RecurringEvent => ({
+  id: 1,
+  action,
+  reason,
+  beforeState: null,
+  afterState: JSON.stringify(after),
+  actorName: 'Synthetic admin',
+  recordedAt: '2020-01-01T10:00:00Z',
+});
+export const occurrenceSnapshot = (state = 'ADOPTED', version = 1) => ({
+  templateId: 1,
+  periodStart: '2020-01',
+  revisionId: 10,
+  snapshot: JSON.stringify(previewFixture().suggestion),
+  state,
+  version,
+  expenseId: state === 'ADOPTED' ? 4 : null,
+  reason: state === 'SKIPPED' ? 'Synthetic skip' : null,
+});
+export const adoptedExpenseFixture = () => ({
+  id: 4,
+  category: 'RENT',
+  description: 'Synthetic rent',
+  recipient: 'Synthetic supplier',
+  amountDue: 1000,
+  netPaid: 0,
+  balance: 1000,
+  status: 'OPEN',
+  cancelled: false,
+  documentDate: '2020-01-06',
+  dueDate: '2020-01-05',
+  reference: null,
+  version: 0,
+  createdAt: '2020-01-06T10:00:00Z',
+  actorName: 'Synthetic admin',
+  source: {
+    origin: 'RECURRING',
+    templateId: 1,
+    revisionId: 10,
+    periodStart: '2020-01',
+    templateSnapshot: JSON.stringify(previewFixture().suggestion),
+  },
+});

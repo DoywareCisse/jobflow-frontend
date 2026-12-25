@@ -1,4 +1,5 @@
 import type { ExpenseTranslationKey } from './expense-translations';
+import type { RecurringTranslationKey } from './recurring-translations';
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { DE, TranslationKey } from './de';
@@ -13,6 +14,9 @@ type Parameters=Record<string,string|number>;
 const interpolate=(source:string,parameters:Parameters):string=>source.replace(/\{(\w+)\}/g,(placeholder,name:string)=>parameters[name]===undefined?placeholder:String(parameters[name]));
 @Injectable({providedIn:'root'})
 export class I18nService {
+ private readonly recurring=signal<typeof import('./recurring-translations')|null>(null);
+ private recurringLoading:Promise<void>|null=null;
+ loadRecurring():Promise<void>{return this.recurringLoading??=import('./recurring-translations').then(value=>{this.recurring.set(value);}).catch(error=>{this.recurringLoading=null;throw error;});}
  private readonly document=inject(DOCUMENT);
  private readonly documents=signal<{DE:Record<string,string>;FR:Record<string,string>;EN:Record<string,string>}|null>(null);
  private documentsLoading:Promise<void>|null=null;
@@ -28,8 +32,9 @@ export class I18nService {
  constructor(){effect(()=>{this.document.documentElement.lang=this.renderedLanguage();});}
  private savedLanguage():Language {try{const stored=this.document.defaultView?.localStorage.getItem(LANGUAGE_STORAGE_KEY);return validLanguage(stored)?stored:'fr';}catch{return 'fr';}}
  setLanguage(value:unknown):void {if(!validLanguage(value))return;this.current.set(value);try{this.document.defaultView?.localStorage.setItem(LANGUAGE_STORAGE_KEY,value);}catch{/* Language switching still works without storage. */}}
- text(key:TranslationKey|ExpenseTranslationKey,parameters:Parameters={}):string {
+ text(key:TranslationKey|ExpenseTranslationKey|RecurringTranslationKey,parameters:Parameters={}):string {
   const language=this.language();
+  if(key.startsWith('recurring.')){const entries=this.recurring();const group=language==='de'?entries?.RECURRING_DE:language==='en'?entries?.RECURRING_EN:entries?.RECURRING_FR;return interpolate(group?.[key as RecurringTranslationKey]??'',parameters);}
   if(key.startsWith('expense.')){const entries=this.expenses();const group=language==='de'?entries?.EXPENSE_DE:language==='en'?entries?.EXPENSE_EN:entries?.EXPENSE_FR;return interpolate(group?.[key as ExpenseTranslationKey]??'',parameters);}
   const baseKey=key as TranslationKey;const source=language==='de'?DE[baseKey]:language==='en'?EN[baseKey]:language==='wo'?(WO[baseKey]??FR[baseKey]):FR[baseKey];
   return interpolate(source,parameters);
